@@ -205,8 +205,11 @@ function useAct(s: Session) {
     if (r.status !== "success") throw Object.assign(new Error("reverted"), { hash });
     const peek = (async () => {
       const h = await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "lastPeekOf", args: [BigInt(s.wallet.accountId)] });
-      const [v] = await decrypt(peekKey, C, [h as Hex]);
-      return v;
+      // A failed request leaves no record at the gateway, so retry until it is recorded, like every other action.
+      for (let i = 0; ; i++) {
+        try { const [v] = await decrypt(peekKey, C, [h as Hex]); return v; }
+        catch (err) { if (i >= 3) throw err; await new Promise((ok) => setTimeout(ok, 3000 * (i + 1))); }
+      }
     })().catch(() => null);
     return { hash, peek };
   }, [s]);

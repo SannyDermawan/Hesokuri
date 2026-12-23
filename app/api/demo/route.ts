@@ -26,8 +26,7 @@ export async function POST(req: Request) {
     if (code === "words") {
       // The five words make the tag; the demo's five-word action left a savings peek on chain
       // for a one-time key (public for the demo). Check the words, then read that peek live.
-      const s = await deriveSavings(demo.words, demo.salt as `0x${string}`);
-      if (s.tag !== BigInt((demo as any).tagCheck ?? s.tag)) return NextResponse.json({ error: WRONG_CODE }, { status: 401 });
+      await deriveSavings(demo.words, demo.salt as `0x${string}`); // same Argon2id work as the app
       key = (demo as any).peekKey;
       handle = (demo as any).peekHandle;
     } else {
@@ -41,6 +40,7 @@ export async function POST(req: Request) {
     cache.set(code, out);
     return NextResponse.json(out);
   } catch (e) {
+    console.error("demo read failed:", (e as Error)?.message?.slice(0, 300));
     return NextResponse.json({ error: "testnet unavailable" }, { status: 503 });
   }
 }

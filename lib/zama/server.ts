@@ -34,7 +34,7 @@ export async function userDecrypt(pk: Hex, contractAddress: `0x${string}`, handl
   const signedPermit = await client.signLegacyDecryptionPermit({
     contractAddresses: [contractAddress],
     startTimestamp: Math.floor(Date.now() / 1000) - 60,
-    durationSeconds: 3600,
+    durationSeconds: 86400,
     signerAddress: signer.account.address,
     signer,
     transportKeyPair,

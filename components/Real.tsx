@@ -17,7 +17,7 @@ export default function Real() {
       <div className={`two ${seen ? "seen" : ""}`} ref={ref}>
         <div className="bars">
           <h3>Money at stake in verified physical attacks on crypto holders</h3>
-          <div className="plot"><div><b>$10.5M</b></div><div><b>$124.1M</b></div></div>
+          <div className="plot"><div style={{ height: "6.35%" }}><b>$10.5M</b></div><div style={{ height: "75%" }}><b>$124.1M</b></div></div>
           <div className="bl"><span>Jan–Jun 2025</span><span>Jan–Jun 2026</span></div>
           <p className="src">52 attacks in six months. Source: <a href={SOURCES.certik.url} target="_blank" rel="noreferrer">CertiK</a></p>
         </div>

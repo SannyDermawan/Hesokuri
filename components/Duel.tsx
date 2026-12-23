@@ -12,7 +12,7 @@ export default function Duel() {
   useEffect(() => {
     setN(innerWidth <= 900 ? 15 : 20);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !ref.current) return;
-    const io = new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => setRobbed(true), 1200); } }, { threshold: .6 });
+    const io = new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => setRobbed(true), 1200); } }, { threshold: .25 });
     io.observe(ref.current);
     return () => io.disconnect();
   }, []);

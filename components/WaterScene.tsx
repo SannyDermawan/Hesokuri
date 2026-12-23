@@ -71,7 +71,7 @@ export default function WaterScene({ state, srcs, onReady }: { state: SceneState
       try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" }); }
       catch { return; }
       const loader = new THREE.TextureLoader();
-      const load = (u: string) => new Promise<any>((res, rej) => loader.load(u, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; res(t); }, undefined, rej));
+      const load = (u: string) => new Promise<any>((res, rej) => loader.load(u, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearFilter; t.flipY = false; t.needsUpdate = true; res(t); }, undefined, rej));
       let tex: any[];
       try { tex = await Promise.all([load(srcs.closed), load(srcs.open), load(srcs.solo)]); } catch { renderer.dispose(); return; }
       if (disposed) { renderer.dispose(); return; }

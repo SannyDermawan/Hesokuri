@@ -122,6 +122,7 @@ export async function wrapDaily(secret: string, salt: Hex, keys: DailyKeys): Pro
 
 /** Tries a secret against both wraps. Returns the daily keys or null. Same work either way. */
 export async function unwrapDaily(secret: string, salt: Hex, wraps: Wrap[]): Promise<DailyKeys | null> {
+  if (!secret) return null;
   const key = await argon(secret, salt, "hesokuri/v1/daily-wrap");
   let found: DailyKeys | null = null;
   for (const w of wraps) {

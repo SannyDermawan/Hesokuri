@@ -77,8 +77,8 @@ export default function Hero({ repoUrl }: { repoUrl: string }) {
 }
 
 function ChainLine({ cur, s }: { cur?: { live: boolean; pending?: boolean; handle?: string; contract?: string; readAt: string; error?: string }; s: SceneState }) {
-  if (s === "all" || !cur) return <p className="chainline"><span className="tag">Tap a code. The demo wallet is read from BNB testnet.</span></p>;
-  if (cur.pending && !cur.readAt) return <p className="chainline"><span className="tag"><i className="dot wait" />Reading BNB testnet…</span></p>;
+  if (s === "all" || !cur || (!cur.readAt && !cur.pending)) return <p className="chainline"><span className="tag">Tap a code. The demo wallet is read from BNB testnet.</span></p>;
+  if (!cur.readAt) return <p className="chainline"><span className="tag"><i className="dot wait" />Reading BNB testnet…</span></p>;
   const when = cur.readAt ? new Date(cur.readAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
   return (
     <p className="chainline">

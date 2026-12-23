@@ -1,1 +1,43 @@
-{ "stub": true, "contract": "0x0000000000000000000000000000000000000000", "accountId": "1", "salt": "0x00", "pin": "", "password": "", "words": "", "wraps": [], "txs": {}, "peekKey": "0x00", "peekHandle": "0x00" }
+{
+  "label": "DEMO ACCOUNT. Test money on BNB testnet only. These codes are public on purpose.",
+  "chainId": 97,
+  "contract": "0x442cC1dee0453428e73A84ee794Bda3E2DEeb7b1",
+  "salt": "0x337e41ac7d58921c17d2669be8fc2c9bd82ab8b70b6ea4afd98777599758760d",
+  "pin": "482916",
+  "password": "harbor-lights-at-dusk",
+  "words": "thong virus boxy drainable certified",
+  "wraps": [
+    {
+      "v": 1,
+      "iv": "0x3c78c30f6a8723d1a201249b",
+      "ct": "0x6c18464a6ef57beb75e4f277324abee8597763ee0017dc71e034c567743a73f8faf47eaaf980511d1257658c268593d52843f01e07713e95371ee2ebd77e50cd03c94fc76003d502858d5ea2e0d48893c57c9a367654efac347326d6c89e2a2ee9960a5530e6368d1cc22554b5a0dfca2feb9bd67a4a5015de341d1f98f2fabcfdc65b27562b69b447019ad57e4256372a8048b1d09fbeef0f104f538ff7eca80be60bf36b2476978b323f44a6da582bdcc3941d2d2fc8"
+    },
+    {
+      "v": 1,
+      "iv": "0x70eb2939660be3894240c104",
+      "ct": "0x9ae99b350f809c50e0ce5d6ea6e100210ff3fc52406ff9bc36bac87f133559e8876d0da467c435c0b608c1d13d0ccc84305752180f88d1b83f1afcaa0a752fe849f06b1e2b6b01bd249f38a302e849c7f1eb937113aff639ca1ddda98c2d93a36a306e2436abd592814d087b03192683929dd8c0dab3e8869eed7135beabb9bc2e74301e3996748d8ed5bd07c620ef17285b66508fe0f9bd0ad06acfe2650eaaa841fc457a24156cbd3d29c674f74b4690b4543a432605"
+    }
+  ],
+  "phoneKeyAddress": "0x885f2135621Ad19ccD4eda70e9d59fA4a9eBf99F",
+  "dailyViewer": "0x3373e48adB2a54f9CbF668b8c7Dd1622f1D9B336",
+  "recovery": "0x36C0422C834DAAe32E88Af612f45997b2495677b",
+  "txs": {
+    "fundPhone": "0x80b01395c3bce450916625d64493755b6dd16bb9f203125aa2c1a2821947e2bc",
+    "createAccount": "0x2a10d7b843300aebff6c9eb997b13c8f6814f9d94aaf8e13e19b0f5aedc88b6b",
+    "deposit": "0x67c5b0f898d161f309bbd68b668fbc9b5d9a319647680f78f810218194e1a41d",
+    "move": "0x35b645ab6db95d981ecd81cc2fe6c5fb0e10455a00a72cc2b533340ce7be468c",
+    "refresh": "0x1186588f8d311180ba99e4619e3805a525135b238dec6b75ac3d42b5e4627319"
+  },
+  "accountId": "1",
+  "moveSlot": 0,
+  "peekKey": "0xdba429b9c70a0cebf2914b6e8902df8e50a449afe6963c8777af54f89ae36784",
+  "peekHandle": "0x1cb6c19cbc6631f4203b437aa7d34cedfb4afffc66ff00000000000000610500",
+  "check": {
+    "at": "2026-12-23T08:16:41.143Z",
+    "daily": "300000000",
+    "savings": "250000000000",
+    "dailyHandle": "0xa78c7e5ec185684876d62862b04031f8dd8807356dff00000000000000610500",
+    "savingsPeekHandle": "0x1cb6c19cbc6631f4203b437aa7d34cedfb4afffc66ff00000000000000610500",
+    "savingsHandle": "0x8a438d3c3c14b7e45b3635362d1e09eca97bf571b1ff00000000000000610500"
+  }
+}

@@ -39,7 +39,7 @@ export async function decrypt(pk: Hex, contract: `0x${string}`, handles: Hex[]):
   const signer = localSigner(pk, BSC_RPC);
   const transportKeyPair = await c.generateTransportKeyPair();
   const signedPermit = await c.signLegacyDecryptionPermit({
-    contractAddresses: [contract], startTimestamp: Math.floor(Date.now() / 1000) - 60, durationSeconds: 3600,
+    contractAddresses: [contract], startTimestamp: Math.floor(Date.now() / 1000) - 60, durationSeconds: 86400,
     signerAddress: signer.account.address, signer, transportKeyPair,
   });
   const vals = await c.decryptValues({ encryptedValues: handles, contractAddress: contract, transportKeyPair, signedPermit });

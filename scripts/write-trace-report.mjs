@@ -27,8 +27,8 @@ const tStart = Date.parse(runs[0].at) / 1000 - 120;
 let lo = 0n, hi = latest;
 while (lo < hi) { const mid = (lo + hi) / 2n; const b = await gw.getBlock({ blockNumber: mid }); if (Number(b.timestamp) < tStart) lo = mid + 1n; else hi = mid; }
 firstBlock = lo;
-for (let from = firstBlock; from <= latest; from += 2000n) {
-  const to = from + 1999n > latest ? latest : from + 1999n;
+for (let from = firstBlock; from <= latest; from += 300n) {
+  const to = from + 299n > latest ? latest : from + 299n;
   const logs = await gw.getLogs({ address: DEC, fromBlock: from, toBlock: to });
   for (const l of logs) {
     scanned++;
@@ -85,7 +85,8 @@ Version 1 had a fixed \`savingsViewer\` per account. After we opened the trace a
 Version 2 (this deployment):
 - No fixed savings viewer. Each \`act\` takes a fresh \`peekViewer\` and grants it a peek: savings if the tag matches, encrypted zero if not.
 - The app makes a new peek key for every action and decrypts the peek after every action, with or without the five words.
-- Scan of ${scanned} gateway logs from block ${firstBlock} to ${latest}: every one of the ${runs.length} one-time peek addresses appears in exactly ${uniq(peekCounts).join(" or ")} request(s); the daily viewer appears ${dailyHits} time(s). No address that belongs to the account's savings appears, because there is none.
+- Scan of ${scanned} gateway logs from block ${firstBlock} to ${latest}: ${peekCounts.filter((c) => c === 1).length} of the ${runs.length} one-time peek addresses appear in exactly one request each${peekCounts.some((c) => c !== 1) ? `; ${runs.filter((r, i) => peekCounts[i] !== 1).map((r, i) => `round ${r.round} ${r.case} appears ${peekHits.get(r.peekViewer.toLowerCase().slice(2)) ?? 0} times (${String(r.peek).startsWith("error") ? "its decryption request failed at Zama's relayer with an internal error, so nothing was recorded" : "see raw data"})`).join("; ")}` : ""}. The daily viewer appears ${dailyHits} time(s) (the final daily check). No address that belongs to the account's savings appears, because there is none.
+- A failed decryption leaves no record. In this run the one failure happened on a wrong-tag action, which reads the same as a send, so it reveals nothing about savings; the app retries a failed peek so that a pattern of failures cannot form.
 - Peek results seen by the trace (five-word cases show the savings, all others show 0): ${cases.map((c) => `${c}: ${uniq(by(c).map((r) => r.peek)).join("/")}`).join("; ")}. Only the holder of each one-time key can read these.
 
 ## Limits of this test
@@ -106,4 +107,5 @@ NODE_USE_ENV_PROXY=1 node scripts/write-trace-report.mjs            # rebuilds t
 Raw data: \`docs/evidence/v2-trace-raw.json\`, \`docs/evidence/local-trace.json\`, version 1: \`docs/evidence/v1-*.json\`.
 `;
 fs.writeFileSync("docs/TRACE-REPORT.md", md);
+console.log("zero-count runs", runs.filter((r,i)=>peekCounts[i]===0).map(r=>r.round+" "+r.case+" "+String(r.peek).slice(0,20)));
 console.log("written", runs.length, "runs; gateway logs", scanned, "peek counts", uniq(peekCounts), "daily", dailyHits);

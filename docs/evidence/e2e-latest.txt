@@ -1,0 +1,3 @@
+  ✓  28 [w768] › e2e/site.spec.ts:40:1 › site is not indexed (625ms)
+
+  28 passed (1.7m)
