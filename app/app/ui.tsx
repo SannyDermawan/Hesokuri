@@ -58,22 +58,15 @@ export function Qr({ address }: { address: string }) {
   return <svg className="qr" viewBox={`-3 -3 ${QR_SIZE + 6} ${QR_SIZE + 6}`} role="img" aria-label="QR code of this address" shapeRendering="crispEdges"><path d={`M-3 -3h${QR_SIZE + 6}v${QR_SIZE + 6}h-${QR_SIZE + 6}z`} fill="#fff" /><path d={qrPath(address)} fill="#150504" /></svg>;
 }
 
-/** A code box with a show button. The value stays in the caller. */
-export function Secret({ id, label, value, onChange, onEnter, numeric, maxLength, eye, focus, mono, hint }: {
-  id: string; label: string; value: string; onChange: (v: string) => void; onEnter?: () => void;
-  numeric?: boolean; maxLength?: number; eye: string; focus?: boolean; mono?: boolean; hint?: string;
-}) {
+/** The 12 words of the recovery sheet. Stays in the box: React only learns how many words there are. */
+export function SheetBox({ id, label, box, count, onCount, onEnter }: { id: string; label: string; box: RefObject<HTMLTextAreaElement | null>; count: number; onCount: (n: number) => void; onEnter: () => void }) {
   const [show, setShow] = useState(false);
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <div className="box">
-        <input id={id} className={`inp${mono ? " mono" : ""}`} type={show ? "text" : "password"} inputMode={numeric ? "numeric" : undefined} maxLength={maxLength} autoFocus={focus}
-          autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" value={value}
-          onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && value) onEnter?.(); }} />
-        <button type="button" className="eye" aria-label={eye} aria-pressed={show} onClick={() => setShow(!show)}><Icon n={show ? "eyeOff" : "eye"} /></button>
-      </div>
-      {hint ? <p className="hint">{hint}</p> : null}
+      <div className="lrow"><label htmlFor={id}>{label}</label><button type="button" className="eye2" aria-label="Show what I type" aria-pressed={show} onClick={() => setShow(!show)}><Icon n={show ? "eyeOff" : "eye"} /></button></div>
+      <textarea id={id} ref={box} className={`inp${show ? "" : " mask"}`} rows={3} autoFocus autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" placeholder="12 words, in order"
+        onInput={(e) => onCount(/^\s*0x/i.test(e.currentTarget.value) ? 12 : (e.currentTarget.value.match(/[a-z]+/gi) ?? []).length)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEnter(); } }} />
+      <div className="count twelve" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} className={count > i ? "on" : ""} />)}<span>{Math.min(count, 12)} of 12</span></div>
     </div>
   );
 }

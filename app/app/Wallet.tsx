@@ -11,10 +11,11 @@ import { privateKeyToAccount } from "viem/accounts";
 import deploy from "../../deployments/bscTestnet.json";
 import { CUSDC, USDC, hesokuriAbi, tokenAbi, addrUrl } from "../../lib/zama/chain";
 import {
-  generateTwoSets, normalizeWords, deriveSavings, randomSavingsSlot, newDailyKeys, newRecoveryKey, makeBoxes, openWallet,
+  generateTwoSets, normalizeWords, deriveSavings, randomSavingsSlot, newDailyKeys, makeBoxes, openWallet,
   isValidPin, randomSalt, randomTag, newPeekKey, WRONG_CODE, type StoredWallet, type DailyKeys,
 } from "../../lib/keys";
-import { Choice, Copy, Gate, Head, Icon, Logo, PinBox, Qr, Secret, StatusLine, WordList, WordsBox, short, type Art, type IconName, type Status } from "./ui";
+import { newRecoveryPhrase, readSheet, recoveryKeyOf, type SheetError } from "../../lib/keys/recovery";
+import { Choice, Copy, Gate, Head, Icon, Logo, PinBox, Qr, SheetBox, StatusLine, WordList, WordsBox, short, type Art, type IconName, type Status } from "./ui";
 
 type Which = "Hesokuri" | "HesokuriDemo";
 const CONTRACTS: Record<Which, `0x${string}`> = { Hesokuri: (deploy as any).Hesokuri.address, HesokuriDemo: (deploy as any).HesokuriDemo.address };
@@ -125,13 +126,35 @@ function Practice({ everyday, secret, done, back }: { everyday: string[]; secret
   </>;
 }
 
+/** Two taps that show the sheet is really on paper. */
+function SheetCheck({ phrase, done, back }: { phrase: string[]; done: () => void; back: () => void }) {
+  const [qs] = useState(() => {
+    const mix = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    return mix([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]).slice(0, 2).sort((a, b) => a - b).map((at) => ({ at, from: mix([phrase[at], ...mix([...new Set(phrase)].filter((w) => w !== phrase[at])).slice(0, 2)]) }));
+  });
+  const [picked, setPicked] = useState<(string | null)[]>([null, null]); const [err, setErr] = useState("");
+  const check = () => { if (qs.every((q, i) => picked[i] === phrase[q.at])) done(); else { setErr("Not the same. Look at your sheet and try again."); setPicked([null, null]); } };
+  return <>
+    <Head title="Check your sheet">Look at the paper, not the screen.</Head>
+    {qs.map((q, i) => <div key={q.at} className="ask" role="group" aria-label={`Word ${q.at + 1}`}><p className="lbl">Which is word {q.at + 1}?</p><div>{q.from.map((w) => <button key={w} type="button" aria-pressed={picked[i] === w} className={picked[i] === w ? "on" : ""} onClick={() => { setErr(""); setPicked((p) => p.map((x, k) => (k === i ? w : x))); }}>{w}</button>)}</div></div>)}
+    <div className="err" role="alert">{err}</div>
+    <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" disabled={picked.includes(null)} onClick={check}>Check</button></div>
+    <p className="note">Only trying the demo? <button className="link" onClick={done}>Skip this</button></p>
+  </>;
+}
+
+const SHEET_SAYS = (e: SheetError) => e.why === "count" ? `The sheet has 12 words. You typed ${e.n}.`
+  : e.why === "word" ? `Word ${e.at}, “${e.word}”, is not a recovery word. Check the spelling.`
+  : e.why === "key" ? "This key is not complete. It has 0x and then 64 characters."
+  : "Every word exists, but together they are not a valid sheet. Check the order, and look for one wrong word.";
+
 const EverydayWords = ({ words }: { words: string[] }) => <>
-  <Head title="Your everyday password">These 5 words open the same small balance as your PIN. If someone asks for your password, type these.</Head>
+  <Head title="Your everyday password">The wallet made these 5 words for you, on this device. They open the same small balance as your PIN. If someone asks for your password, type these.</Head>
   <WordList words={words} />
   <ul className="plain"><li>Learn them, or keep them on a card you carry.</li></ul>
 </>;
 const SecretWords = ({ words }: { words: string[] }) => <>
-  <Head title="Your 5 secret words">These open your savings. Type them in the same password box, but only when you are alone.</Head>
+  <Head title="Your 5 secret words">The wallet made these 5 words too. They open your savings. Type them in the same password box, but only when you are alone.</Head>
   <WordList words={words} />
   <ul className="plain"><li>Write them on a different paper. Keep it with your recovery sheet, away from home.</li><li>Do not write what they are for. We never store them.</li></ul>
 </>;
@@ -153,9 +176,13 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
   const [sets, setSets] = useState<ReturnType<typeof generateTwoSets> | null>(null);
   const [skip, setSkip] = useState(false);
   const [err, setErr] = useState("");
-  const keys = useMemo(() => ({ daily: newDailyKeys(), recovery: newRecoveryKey(), salt: randomSalt() }), []);
+  const keys = useMemo(() => ({ daily: newDailyKeys(), salt: randomSalt() }), []);
   const phoneAddr = privateKeyToAccount(keys.daily.phoneKey).address;
-  const recAddr = privateKeyToAccount(keys.recovery).address;
+  // The phrase exists only until it is on paper. After that only the public address of its key is kept.
+  const [phrase, setPhrase] = useState<string[] | null>(null);
+  const [recAddr, setRecAddr] = useState<`0x${string}` | null>(null);
+  const [asked, setAsked] = useState(false);
+  useEffect(() => { const p = newRecoveryPhrase(); setPhrase(p); setRecAddr(privateKeyToAccount(recoveryKeyOf(p)).address); }, []);
   const [st, setSt] = useState<Status>(null);
   const [bal, setBal] = useState<bigint | null>(null);
 
@@ -173,7 +200,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
     try {
       const { encrypt, walletFor, pc, gasPrice } = await lib();
       const C = CONTRACTS[which];
-      if (!sets) throw new Error("no words");
+      if (!sets || !recAddr) throw new Error("no words");
       const everyday = sets.everyday.join(" "), secret = skip ? null : sets.secret.join(" ");
       const slot = secret === null ? randomSavingsSlot() : await deriveSavings(secret, keys.salt);
       const { encryptedValues, inputProof } = await encrypt(C, phoneAddr, [{ type: "euint128", value: slot.tag }]);
@@ -197,7 +224,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
   return (
     <Gate art={CREATE_ART[step][0]} caption={CREATE_ART[step][1]} top={<Progress n={step} names={["PIN", "Everyday password", "Secret words", "Try them", "Waiting time", "Recovery sheet", "Test fees"]} />} link>
       {step === 0 && <>
-        <Head title="Choose a PIN">You use it every day. It opens the small balance.</Head>
+        <Head title="Choose a PIN">You choose this one. You use it every day, and it opens the small balance.</Head>
         <PinBox id="pin" label="6-digit PIN" value={pin} onChange={(x) => { setPin(x); setErr(""); }} onEnter={toWords} />
         <div className="err" role="alert">{err}</div>
         <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" onClick={toWords}>Next</button></div>
@@ -217,11 +244,14 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
         <Choice on={which === "Hesokuri"} name="Main contract" text="Waits 72 hours. No one can change it." pick={() => setWhich("Hesokuri")} />
         <div className="row2"><button className="pill out" onClick={() => setStep(3)}>Back</button><button className="pill hot" onClick={() => setStep(5)}>Next</button></div>
       </>}
-      {step === 5 && <>
-        <Head title="Recovery sheet">If your phone is taken, this sheet cuts it off and cancels every pending move. Keep it away from your home and your phone.</Head>
-        <div className="sheet printable"><b>Hesokuri recovery sheet</b><small>BNB testnet</small><dl><dt>Contract</dt><dd>{CONTRACTS[which]}</dd><dt>Recovery key</dt><dd className="addr">{keys.recovery}</dd></dl></div>
-        <div className="row2"><button className="pill out" onClick={() => window.print()}>Print</button><button className="pill hot" onClick={() => setStep(6)}>I saved it</button></div>
+      {step === 5 && phrase && !asked && <>
+        <Head title="Recovery sheet">The wallet made these 12 words for you. If your phone is taken, they cut it off. Keep them on paper, away from home.</Head>
+        <div className="sheet printable"><b>Hesokuri recovery sheet</b><small>BNB testnet</small>
+          <ol>{phrase.map((w, i) => <li key={i}><i>{i + 1}</i>{w}</li>)}</ol>
+          <p>Only for “Use recovery sheet”. The lock screen never asks for 12 words. Whoever has this sheet can take over the wallet.</p></div>
+        <div className="row2"><button className="pill out" onClick={() => window.print()}>Print</button><button className="pill hot" onClick={() => setAsked(true)}>I saved it</button></div>
       </>}
+      {step === 5 && phrase && asked && <SheetCheck phrase={phrase} back={() => setAsked(false)} done={() => { setPhrase(null); setStep(6); }} />}
       {step === 6 && <>
         <Head title="Add test fees">Your phone key pays the network fee in test BNB. Send about 0.01 tBNB from the <a className="link" href={FAUCET} target="_blank" rel="noreferrer">official faucet</a> to this address.</Head>
         <div className="fund"><Qr address={phoneAddr} /><div><code className="addr">{phoneAddr}</code><Copy text={phoneAddr} /></div></div>
@@ -569,21 +599,35 @@ function Recover({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => 
   const [err, setErr] = useState(""); const [st, setSt] = useState<Status>(null);
   const [finding, setFinding] = useState(false);
   const [acct, setAcct] = useState<bigint | null>(null);
-  const recAddr = /^0x[0-9a-fA-F]{64}$/.test(rec) ? privateKeyToAccount(rec as Hex).address : null;
-  const find = async () => {
-    if (!recAddr) return setErr("Check the recovery key.");
-    const { pc } = await lib();
-    // Find the account whose recovery key matches (scan; the demo has few accounts).
-    const C = CONTRACTS[which];
-    const n = Number(await pc.readContract({ address: C, abi: [{ type: "function", name: "accountCount", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] }] as const, functionName: "accountCount" }));
-    for (let i = n; i >= 1; i--) {
+  const box = useRef<HTMLTextAreaElement>(null); const [n, setN] = useState(0);
+  const [both, setBoth] = useState<Record<Which, bigint> | null>(null);
+  const recAddr = useMemo(() => (rec ? privateKeyToAccount(rec as Hex).address : null), [rec]);
+  // Finds the account whose recovery key matches (scan; the testnet contracts hold few accounts).
+  const scan = async (w: Which, addr: string): Promise<bigint | null> => {
+    const { pc } = await lib(); const C = CONTRACTS[w];
+    const total = Number(await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "accountCount" }));
+    for (let i = total; i >= 1; i--) {
       const a: any = await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "getAccount", args: [BigInt(i)] });
-      if (a[1].toLowerCase() === recAddr.toLowerCase()) { setAcct(BigInt(i)); setErr(""); setStep(1); return; }
+      if (a[1].toLowerCase() === addr.toLowerCase()) return BigInt(i);
     }
-    setErr("No account uses this recovery key on that contract.");
+    return null;
   };
-  // A network error must not leave the button silent.
-  const search = async () => { if (finding) return; setErr(""); setFinding(true); try { await find(); } catch { setErr("Could not reach BNB testnet. Try again."); } finally { setFinding(false); } };
+  const use = (w: Which, id: bigint) => { setWhich(w); setAcct(id); setErr(""); setStep(1); };
+  const search = async () => {
+    if (finding || !box.current) return;
+    const got = readSheet(box.current.value);
+    if ("error" in got) return setErr(SHEET_SAYS(got.error)); // the words stay in the box, so one typo is easy to fix
+    setErr(""); setFinding(true);
+    try {
+      const addr = privateKeyToAccount(got.key).address;
+      const [demo, main] = await Promise.all([scan("HesokuriDemo", addr), scan("Hesokuri", addr)]);
+      if (demo === null && main === null) return setErr("The words are fine, but no wallet on BNB testnet uses them. Is this the right sheet?");
+      if (box.current) box.current.value = ""; setN(0); setRec(got.key);
+      if (demo !== null && main !== null) setBoth({ HesokuriDemo: demo, Hesokuri: main });
+      else if (demo !== null) use("HesokuriDemo", demo); else use("Hesokuri", main!);
+    } catch { setErr("Could not reach BNB testnet. Try again."); } finally { setFinding(false); }
+  };
+  const restart = () => { setRec(""); setBoth(null); setErr(""); setStep(0); };
   const toWords = () => { if (!isValidPin(pin)) return setErr("Use exactly 6 digits for the PIN."); setErr(""); setStep(2); };
   const finish = async () => {
     setSt({ kind: "wait", text: "Replacing your keys and cancelling every pending move…" });
@@ -603,19 +647,24 @@ function Recover({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => 
   const waiting = st?.kind === "wait" || st?.kind === "ok";
   return (
     <Gate art="sea" top={<Progress n={step} names={["Your sheet", "New PIN", "Everyday password", "Secret words", "Try them", "Fee"]} />}>
-      {step === 0 && <>
-        <Head title="Use your recovery sheet">This cuts off the old phone and sets new codes.</Head>
-        <Secret id="rk" label="Recovery key from your sheet" mono value={rec} onChange={(x) => { setRec(x.trim()); setErr(""); }} onEnter={search} eye="Show the key" focus />
-        <p className="lbl">Contract on your sheet</p>
-        <div className="pair"><Choice on={which === "HesokuriDemo"} name="Demo contract" text={short(CONTRACTS.HesokuriDemo)} pick={() => setWhich("HesokuriDemo")} /><Choice on={which === "Hesokuri"} name="Main contract" text={short(CONTRACTS.Hesokuri)} pick={() => setWhich("Hesokuri")} /></div>
+      {step === 0 && !both && <>
+        <Head title="Use your recovery sheet">Type the 12 words from your sheet. This cuts off the old phone and sets new codes.</Head>
+        <SheetBox id="rk" label="12 recovery words" box={box} count={n} onCount={(x) => { setN(x); setErr(""); }} onEnter={search} />
+        <p className="hint">Older sheets have one long key that starts with 0x. It works here too.</p>
         <div className="err" role="alert">{err}</div>
-        <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" disabled={finding} onClick={search}>{finding ? <><i className="spin" />Searching…</> : "Next"}</button></div>
+        <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" disabled={finding || !n} onClick={search}>{finding ? <><i className="spin" />Searching…</> : "Next"}</button></div>
+      </>}
+      {step === 0 && both && <>
+        <Head title="Two wallets use this sheet">Choose the one to recover. You can come back for the other.</Head>
+        <Choice on={which === "HesokuriDemo"} name="Demo contract" text={short(CONTRACTS.HesokuriDemo)} pick={() => setWhich("HesokuriDemo")} />
+        <Choice on={which === "Hesokuri"} name="Main contract" text={short(CONTRACTS.Hesokuri)} pick={() => setWhich("Hesokuri")} />
+        <div className="row2"><button className="pill out" onClick={restart}>Back</button><button className="pill hot" onClick={() => use(which, both[which])}>Next</button></div>
       </>}
       {step === 1 && <>
         <Head title="Choose a new PIN">The old PIN and both old passwords stop working.</Head>
         <PinBox id="np" label="New 6-digit PIN" value={pin} onChange={(x) => { setPin(x); setErr(""); }} onEnter={toWords} />
         <div className="err" role="alert">{err}</div>
-        <div className="row2"><button className="pill out" onClick={() => setStep(0)}>Back</button><button className="pill hot" onClick={toWords}>Next</button></div>
+        <div className="row2"><button className="pill out" onClick={restart}>Back</button><button className="pill hot" onClick={toWords}>Next</button></div>
       </>}
       {step === 2 && <>
         <EverydayWords words={sets.everyday} />

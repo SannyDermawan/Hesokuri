@@ -21,9 +21,12 @@ test("the words never leave the screen", async ({ page }) => {
   await page.getByLabel(/^5 secret words/).fill(secret.join(" "));
   await page.getByRole("button", { name: "Check" }).click();
   await page.getByRole("button", { name: "Next" }).click();
+  const sheet = (await page.locator(".sheet li").allInnerTexts()).map((t) => t.replace(/^\d+\s*/, "").trim());
+  expect(sheet).toHaveLength(12);
   await page.getByRole("button", { name: "I saved it" }).click();
+  await page.getByRole("button", { name: "Skip this" }).click();
   const store = await page.evaluate(() => JSON.stringify({ l: { ...localStorage }, s: { ...sessionStorage }, u: location.href, c: document.cookie }));
-  for (const w of [...everyday, ...secret, "482916"]) {
+  for (const w of [...everyday, ...secret, ...sheet, "482916"]) {
     const re = new RegExp(`\\b${w}\\b`);
     expect(re.test(store), `storage contains "${w}"`).toBe(false);
     expect(seen.some((x) => re.test(x)), `network or console contains "${w}"`).toBe(false);
@@ -41,7 +44,7 @@ test("wrong code always says the same thing, and the lock screen gives no hint",
   await expect(page.locator(".err[role=alert]")).toHaveText("Wrong code");
   await page.getByRole("button", { name: "Use password" }).click();
   expect(await page.locator(".wl").innerText()).not.toMatch(hint);
-  for (const code of ["a long wrong password", "abacus abdomen abdominal abide abiding"]) {
+  for (const code of ["a long wrong password", "abacus abdomen abdominal abide abiding", "test test test test test test test test test test test junk"]) {
     await page.getByLabel("Password", { exact: true }).fill(code);
     await page.getByRole("button", { name: "Open" }).click();
     await expect(page.locator(".err[role=alert]")).toHaveText("Wrong code");
