@@ -70,7 +70,7 @@ export function createChain(canvas: HTMLCanvasElement, windows: () => Window3D[]
   const step = (dt: number) => { t += dt; B.forEach((b, i) => b.step(t, dt, half[i])); };
   const draw = () => { win.forEach(({ card: c }, i) => { r.setViewport(c.x, H - c.y - c.h, c.w, c.h); r.setScissor(c.x, H - c.y - c.h, c.w, c.h); r.render(B[i].scene, cam[i]); }); };
   size();
-  const loop = () => { cancelAnimationFrame(raf); if (!vis || document.hidden) return; raf = requestAnimationFrame((now) => { const dt = Math.min((now - last) / 1000, .05); last = now; step(dt); draw(); if (first) { first = false; onFirstFrame(); } loop(); }); };
+  const loop = () => { cancelAnimationFrame(raf); if (!vis || document.hidden) return; raf = requestAnimationFrame((now) => { let el = Math.min((now - last) / 1000, .4); last = now; for (; el > .05; el -= .05) step(.05); step(Math.max(0, el)); draw(); /* a slow device drops frames, not story time */ if (first) { first = false; onFirstFrame(); } loop(); }); };
   const ro = new ResizeObserver(() => { size(); if (!first) draw(); }); ro.observe(canvas);
   const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { last = performance.now(); loop(); } }, { threshold: .08 }); io.observe(canvas);
   const onVis = () => { if (!document.hidden) { last = performance.now(); loop(); } }; document.addEventListener("visibilitychange", onVis);

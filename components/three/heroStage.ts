@@ -152,7 +152,7 @@ export function createHero(canvas: HTMLCanvasElement, onFirstFrame: () => void) 
   };
   size(); let raf = 0, last = performance.now(), vis = true, first = true;
   const draw = () => r.render(scene, cam);
-  const loop = () => { cancelAnimationFrame(raf); if (!vis || document.hidden) return; raf = requestAnimationFrame((now) => { const dt = Math.min((now - last) / 1000, .05); last = now; step(dt); draw(); if (first) { first = false; onFirstFrame(); } loop(); }); };
+  const loop = () => { cancelAnimationFrame(raf); if (!vis || document.hidden) return; raf = requestAnimationFrame((now) => { let el = Math.min((now - last) / 1000, .4); last = now; for (; el > .05; el -= .05) step(.05); step(Math.max(0, el)); draw(); /* a slow device drops frames, not story time */ if (first) { first = false; onFirstFrame(); } loop(); }); };
   const ro = new ResizeObserver(() => { size(); if (!first) draw(); }); ro.observe(canvas);
   const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { last = performance.now(); loop(); } }); io.observe(canvas);
   const onVis = () => { if (!document.hidden) { last = performance.now(); loop(); } }; document.addEventListener("visibilitychange", onVis);

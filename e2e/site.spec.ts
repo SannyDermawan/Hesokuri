@@ -22,7 +22,9 @@ test("rob both wallets, the 72-hour slider and cancel", async ({ page }) => {
   await page.goto("/");
   const rob = page.getByRole("button", { name: /Rob both wallets|Reset/ });
   await rob.scrollIntoViewIfNeeded();
-  await expect(page.getByText("Lost $300", { exact: true })).toBeVisible({ timeout: 8000 });
+  // the pictures change at once; the live 3D scene needs about 5 s of story to put the $300 in the sack
+  await rob.click();
+  await expect(page.getByText("Lost $300", { exact: true })).toBeVisible({ timeout: 30_000 });
   const slider = page.getByRole("slider", { name: "Hours passed" });
   await slider.fill("72");
   await expect(page.locator(".hrs")).toHaveText("0h");
