@@ -6,7 +6,7 @@ import { connect, loadDeploy, rand128, userDecrypt, ensureKey, walletFor, sleep 
 import { ensureAccount, deposit, act } from "./testnet-account.ts";
 
 const ROUNDS = Number(process.env.ROUNDS ?? 5);
-const RAW = "deployments/trace-raw.json";
+const RAW = "docs/evidence/v2-trace-raw.json";
 const base = await connect();
 const d = loadDeploy();
 const t = { ...base, d };
@@ -40,6 +40,13 @@ for (let round = 0; round < ROUNDS; round++) {
   for (const n of order) {
     if (done(n) > round) continue;
     const res = await act(t, "Hesokuri", phone, acc.id, cases[n]());
+    // Like the app: after every action, decrypt this action's peek with its one-time key.
+    const peekH = await (await base.viem.getContractAt("Hesokuri", d.Hesokuri.address)).read.lastPeekOf([acc.id]);
+    const t1 = Date.now();
+    let peek = "";
+    try { peek = String((await userDecrypt(base.fhevm, res.peekKey, d.Hesokuri.address, [peekH]))[0]); } catch (e: any) { peek = "error: " + String(e.message ?? e).slice(0, 80); }
+    const peekMs = Date.now() - t1;
+    const peekViewer = (await import("viem/accounts")).privateKeyToAccount(res.peekKey).address;
     const tx = await base.pc.getTransaction({ hash: res.hash });
     let hcu: any = null;
     try { hcu = await base.fhevm.raw.computeTransactionHCU(res.hash); } catch (e: any) { hcu = { error: String(e.message ?? e).slice(0, 120) }; }
@@ -49,6 +56,7 @@ for (let round = 0; round < ROUNDS; round++) {
       gasUsed: Number(res.receipt.gasUsed), calldataLen: (tx.input.length - 2) / 2, proofLen: res.proofLen,
       logCount: logs.length, logShape: logs.map((l: any) => `${l.address.slice(0, 8)}:${l.topic0.slice(0, 10)}:${l.topics}:${l.dataLen}`).join(" "),
       hcu: hcu?.globalHCU ?? null, hcuDepth: hcu?.maxHCUDepth ?? null, hcuError: hcu?.error ?? null, encMs: res.encMs,
+      peekViewer, peek, peekMs, at: new Date().toISOString(),
     });
     writeFileSync(RAW, JSON.stringify(raw, null, 2));
     console.log(round, n, res.receipt.status, res.receipt.gasUsed, logs.length);
@@ -59,9 +67,9 @@ for (let round = 0; round < ROUNDS; round++) {
 const dailyH = await (await base.viem.getContractAt("Hesokuri", d.Hesokuri.address)).read.dailyOf([acc.id]);
 const savH = await (await base.viem.getContractAt("Hesokuri", d.Hesokuri.address)).read.savingsOf([acc.id]);
 raw.finalDaily = String((await userDecrypt(base.fhevm, acc.keys.dailyViewer, d.Hesokuri.address, [dailyH]))[0]);
-raw.finalSavings = String((await userDecrypt(base.fhevm, acc.keys.savingsViewer, d.Hesokuri.address, [savH]))[0]);
 let dailyOnSavings = "rejected";
 try { await userDecrypt(base.fhevm, acc.keys.dailyViewer, d.Hesokuri.address, [savH]); dailyOnSavings = "ALLOWED (bug)"; } catch { }
 raw.dailyViewerOnSavings = dailyOnSavings;
+raw.dailyViewer = (await import("viem/accounts")).privateKeyToAccount(acc.keys.dailyViewer).address;
 writeFileSync(RAW, JSON.stringify(raw, null, 2));
 console.log("final", raw.finalDaily, raw.finalSavings, "dailyViewer on savings:", dailyOnSavings);

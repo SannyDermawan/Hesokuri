@@ -1,0 +1,16 @@
+.env*
+internal
+video
+node_modules
+artifacts
+cache
+test
+e2e
+scripts
+contracts
+docs/evidence
+*.log
+Hesokuri-PRD.*
+PROMPT-Hesokuri.md
+REFERENSI.md
+referensi

@@ -14,20 +14,22 @@ export const hesokuriAbi = [
   { type: "function", name: "slotOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }, { name: "index", type: "uint256" }], outputs: [{ name: "amount", type: "bytes32" }, { name: "readyAt", type: "uint64" }] },
   { type: "function", name: "accountOfPhoneKey", stateMutability: "view", inputs: [{ name: "", type: "address" }], outputs: [{ type: "uint256" }] },
   { type: "function", name: "delay", stateMutability: "pure", inputs: [], outputs: [{ type: "uint64" }] },
+  { type: "function", name: "lastPeekOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { type: "function", name: "accountCount", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { type: "function", name: "getAccount", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [
     { name: "phoneKey", type: "address" }, { name: "recoveryKey", type: "address" }, { name: "dailyViewer", type: "address" },
-    { name: "savingsViewer", type: "address" }, { name: "salt", type: "bytes32" }, { name: "head", type: "uint64" }, { name: "tail", type: "uint64" } ] },
+    { name: "salt", type: "bytes32" }, { name: "head", type: "uint64" }, { name: "tail", type: "uint64" } ] },
   { type: "function", name: "createAccount", stateMutability: "nonpayable", inputs: [
-    { name: "recoveryKey", type: "address" }, { name: "dailyViewer", type: "address" }, { name: "savingsViewer", type: "address" },
+    { name: "recoveryKey", type: "address" }, { name: "dailyViewer", type: "address" },
     { name: "salt", type: "bytes32" }, { name: "encTag", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [{ type: "uint256" }] },
   { type: "function", name: "deposit", stateMutability: "nonpayable", inputs: [
     { name: "accountId", type: "uint256" }, { name: "encAmount", type: "bytes32" }, { name: "encToSavings", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [] },
   { type: "function", name: "act", stateMutability: "nonpayable", inputs: [
-    { name: "accountId", type: "uint256" }, { name: "to", type: "address" }, { name: "encAmount", type: "bytes32" }, { name: "encMove", type: "bytes32" },
+    { name: "accountId", type: "uint256" }, { name: "to", type: "address" }, { name: "peekViewer", type: "address" }, { name: "encAmount", type: "bytes32" }, { name: "encMove", type: "bytes32" },
     { name: "encTag", type: "bytes32" }, { name: "encCancel", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [] },
   { type: "function", name: "recover", stateMutability: "nonpayable", inputs: [
     { name: "accountId", type: "uint256" }, { name: "newPhoneKey", type: "address" }, { name: "newDailyViewer", type: "address" },
-    { name: "newSavingsViewer", type: "address" }, { name: "newSalt", type: "bytes32" }, { name: "encNewTag", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [] },
+    { name: "newSalt", type: "bytes32" }, { name: "encNewTag", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [] },
 ] as const;
 
 export const tokenAbi = [

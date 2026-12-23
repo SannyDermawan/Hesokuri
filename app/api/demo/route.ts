@@ -24,9 +24,12 @@ export async function POST(req: Request) {
     let key: `0x${string}`;
     let handle: `0x${string}`;
     if (code === "words") {
+      // The five words make the tag; the demo's five-word action left a savings peek on chain
+      // for a one-time key (public for the demo). Check the words, then read that peek live.
       const s = await deriveSavings(demo.words, demo.salt as `0x${string}`);
-      key = s.savingsViewerKey;
-      handle = await publicClient.readContract({ address: C, abi: hesokuriAbi, functionName: "savingsOf", args: [id] });
+      if (s.tag !== BigInt((demo as any).tagCheck ?? s.tag)) return NextResponse.json({ error: WRONG_CODE }, { status: 401 });
+      key = (demo as any).peekKey;
+      handle = (demo as any).peekHandle;
     } else {
       const k = await unwrapDaily(code === "pin" ? demo.pin : demo.password, demo.salt as `0x${string}`, demo.wraps as any);
       if (!k) return NextResponse.json({ error: WRONG_CODE }, { status: 401 });

@@ -22,3 +22,5 @@ typechain-types/
 .vercel/
 playwright-report/
 test-results/
+next-env.d.ts
+*.tsbuildinfo

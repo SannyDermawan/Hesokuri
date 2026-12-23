@@ -80,19 +80,22 @@ function toPrivateKey(material: Uint8Array, info: string): Hex {
   throw new Error("key derivation failed");
 }
 
-/** Five words -> savings viewer key and the 128-bit savings tag. */
-export async function deriveSavings(words: string, salt: Hex): Promise<{ savingsViewerKey: Hex; savingsViewer: `0x${string}`; tag: bigint }> {
+/** Five words -> the 128-bit savings tag. Savings are read through a one-time peek key per action. */
+export async function deriveSavings(words: string, salt: Hex): Promise<{ tag: bigint }> {
   const seed = await argon(normalizeWords(words), salt, "hesokuri/v1/savings");
-  const savingsViewerKey = toPrivateKey(seed, "hesokuri/v1/savings-viewer");
   const tag = BigInt(bytesToHex(hkdf(sha256, seed, undefined, enc.encode("hesokuri/v1/savings-tag"), 16)));
   seed.fill(0);
-  return { savingsViewerKey, savingsViewer: privateKeyToAccount(savingsViewerKey).address, tag };
+  return { tag };
 }
 
-/** For users who skip the five words: a random viewer and tag whose keys are thrown away. */
-export function randomSavingsSlot(): { savingsViewer: `0x${string}`; tag: bigint } {
-  const k = toPrivateKey(randomBytes(32), "hesokuri/v1/discarded");
-  return { savingsViewer: privateKeyToAccount(k).address, tag: BigInt(bytesToHex(randomBytes(16))) };
+/** For users who skip the five words: a random tag that is thrown away. */
+export function randomSavingsSlot(): { tag: bigint } {
+  return { tag: BigInt(bytesToHex(randomBytes(16))) };
+}
+
+/** A fresh one-time key that may read the peek of a single action. */
+export function newPeekKey(): Hex {
+  return toPrivateKey(randomBytes(32), "hesokuri/v1/peek");
 }
 
 export function randomTag(): bigint {

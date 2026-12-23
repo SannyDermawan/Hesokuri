@@ -2,16 +2,31 @@
   "chainId": 97,
   "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
   "deployer": "0x751d37b0e18b1d2ba230c048906149534ffef6d4",
+  "v1": {
+    "Hesokuri": {
+      "address": "0x33D73F5a6780B5A2Ed4c9c1B0315d8d9ef857E0b",
+      "tx": "0x5da83ac1df9f76a28d846fff9cf144d5306a8126fc3a2ec39c3734eb029b59b3",
+      "block": 150111843,
+      "gasUsed": 1621675
+    },
+    "HesokuriDemo": {
+      "address": "0x137DE80f1dD3833648831369DfffB6C3713d5A86",
+      "tx": "0x52471b48a1fc40b9fb71832fc9b4c2ea0e9cc927b4ef600262e85e5cb93839a9",
+      "block": 150111854,
+      "gasUsed": 1635457
+    },
+    "note": "v1: fixed savingsViewer. Replaced because user decryption requests are public on the Zama gateway."
+  },
   "Hesokuri": {
-    "address": "0x33D73F5a6780B5A2Ed4c9c1B0315d8d9ef857E0b",
-    "tx": "0x5da83ac1df9f76a28d846fff9cf144d5306a8126fc3a2ec39c3734eb029b59b3",
-    "block": 150111843,
-    "gasUsed": 1621675
+    "address": "0xdE37F5D952Af2ea20C527bBeBeed781839a0f535",
+    "tx": "0x10cf1a7c79abf50119072d03a9e1d58a89b130415f5507383df6f043402d2342",
+    "block": 150115194,
+    "gasUsed": 1621219
   },
   "HesokuriDemo": {
-    "address": "0x137DE80f1dD3833648831369DfffB6C3713d5A86",
-    "tx": "0x52471b48a1fc40b9fb71832fc9b4c2ea0e9cc927b4ef600262e85e5cb93839a9",
-    "block": 150111854,
-    "gasUsed": 1635457
+    "address": "0x442cC1dee0453428e73A84ee794Bda3E2DEeb7b1",
+    "tx": "0x7dd3cdf823ff3b36451e7733fc0b1622b21ad9494f8d2af4a1861ce5c5f4b046",
+    "block": 150115206,
+    "gasUsed": 1634365
   }
 }
