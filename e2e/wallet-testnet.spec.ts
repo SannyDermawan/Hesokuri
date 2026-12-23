@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import { createWalletClient, createPublicClient, http, parseEther, type Hex } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
+import { mnemonicToAccount, privateKeyToAccount } from "viem/accounts";
 import { bscTestnet } from "viem/chains";
 
 // Real wallet flow on BNB testnet (HesokuriDemo, 2-minute wait). Run with TESTNET_E2E=1.
@@ -44,8 +44,10 @@ test("create, add money, send, two passwords, move after 2 min, cancel, recover"
   await page.getByRole("button", { name: "Skip this" }).click();
   await page.getByRole("button", { name: /Demo/ }).click();
   await page.getByRole("button", { name: "Next" }).click();
-  const recovery = (await page.locator(".sheet .addr").innerText()).trim();
+  const sheet = (await page.locator(".sheet li").allInnerTexts()).map((t) => t.replace(/^\d+\s*/, "").trim()).join(" ");
+  const recoveryAddress = mnemonicToAccount(sheet).address;
   await page.getByRole("button", { name: "I saved it" }).click();
+  await page.getByRole("button", { name: "Skip this" }).click();
   const phone = (await page.locator("code.addr").innerText()).trim();
   await fund(phone, "0.01");
   await expect(page.getByText(/Balance: 0\.01/)).toBeVisible({ timeout: 60_000 });
@@ -60,7 +62,7 @@ test("create, add money, send, two passwords, move after 2 min, cancel, recover"
 
   // Send 50 to the recovery address (any address works)
   await page.getByRole("button", { name: "Send" }).click();
-  await page.getByLabel("To address").fill(privateKeyToAccount(recovery as Hex).address);
+  await page.getByLabel("To address").fill(recoveryAddress);
   await page.getByLabel("Amount (test USD)").fill("50");
   await page.getByRole("button", { name: "Review" }).click();
   await page.getByRole("button", { name: "Send" }).click();
@@ -113,15 +115,14 @@ test("create, add money, send, two passwords, move after 2 min, cancel, recover"
   // Recovery sheet: new phone keys, new PIN, two new passwords
   await page.getByRole("button", { name: "Lock" }).click();
   await page.getByRole("button", { name: "Use your recovery sheet" }).click();
-  await page.getByRole("button", { name: /Demo/ }).click();
-  await page.getByLabel("Recovery key from your sheet").fill(recovery);
+  await page.getByLabel("12 recovery words").fill(sheet);
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("New 6-digit PIN").fill("246810");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "I have them" }).click();
   await page.getByRole("button", { name: "I wrote them down" }).click();
   await page.getByRole("button", { name: "Skip this" }).click();
-  await fund(privateKeyToAccount(recovery as Hex).address, "0.004");
+  await fund(recoveryAddress, "0.004");
   await page.getByRole("button", { name: "Replace keys" }).click();
   await expect(page.locator(".status.ok")).toContainText("old phone is cut off", { timeout: 240_000 });
   txs.push({ step: "recover", tx: (await page.locator(".status.ok a").getAttribute("href")) ?? "" });
