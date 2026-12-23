@@ -237,7 +237,7 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
   .gate-r { display: none; }
   .gate-m { justify-content: flex-start; padding: 32px 0 28px; }
   .wl h1 { font-size: 30px; }
-  .gate.tall .gate-r { display: block; order: -1; position: relative; height: 40vh; height: 40svh; min-height: 250px; margin: 0; border-radius: 0; }
+  .gate.tall .gate-r { display: block; order: -1; position: relative; height: 34vh; height: 34svh; min-height: 220px; margin: 0; border-radius: 0; }
   .gate.tall .gate-r::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(transparent, var(--ink)); }
   .gate.tall .gate-r .a-savings { object-position: 88% 50%; }
   .gate.tall .gate-r .a-sea { object-position: 70% 34%; }
