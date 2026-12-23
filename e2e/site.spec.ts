@@ -50,6 +50,8 @@ test("navbar floats after scrolling and its buttons have names", async ({ page }
   await expect(page.getByRole("link", { name: "Try the wallet" }).first()).toBeVisible();
   await page.mouse.wheel(0, 600);
   await expect(page.locator(".bar")).toHaveClass(/float/);
+  const link = page.locator(".bar a[href='/#wait']");
+  if (await link.isVisible()) { await link.click(); await expect(link).toHaveAttribute("aria-current", "location"); await expect(page.locator(".pil")).toHaveClass(/on/); }
 });
 
 test("on a desktop every section fills one screen", async ({ page, viewport }) => {

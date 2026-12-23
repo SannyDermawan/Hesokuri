@@ -6,7 +6,6 @@ const CAN: [string, string][] = [
 ];
 const CANNOT: [string, string][] = [
   ["Protect people", "It only protects money. It cannot stop someone from hurting you."],
-  ["Skip the wait for you", "You wait 72 hours too. Keep emergency money in your everyday balance."],
   ["Stop him from asking", "If he knows this app, he can ask for a second password. It gives no sign that you use one."],
   ["Hold out for more than 3 days", "If he has the secret words and holds you longer than that, you can lose the savings."],
   ["Hold real money yet", "It is a test version and has not been audited."],
