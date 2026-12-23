@@ -5,7 +5,7 @@ const QA: [string, string][] = [
   ["I need my savings today. Can I skip the wait?", "No, and neither can he. Keep a little emergency money in your everyday balance."],
   ["What is the difference between the two passwords?", "Both are 5 words picked by the app, and you type them in the same box. The everyday one opens the small balance, like your PIN. The secret one opens your savings."],
   ["What if I mix them up?", "Your savings would show. They still can’t move for 72 hours, and you can cancel. You practise once when you make the wallet. The app can’t warn you later, because a warning would give you away."],
-  ["What if I forget the words?", "Use your recovery sheet to set new ones. Keep that sheet away from your home and your phone."],
+  ["What if I forget the words?", "Use your recovery sheet to set new ones. It holds 12 other words, on paper. Keep it away from your home and your phone."],
   ["Can your team see or freeze my money?", "No. We don’t hold your keys, and the contract has no owner, no pause and no upgrade. Nobody can change the 72-hour rule. Not even us."],
   ["Can I use it with real money?", "Not yet. It runs on a test network and hasn’t been audited."],
 ];

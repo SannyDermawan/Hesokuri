@@ -39,6 +39,7 @@ export default function Privacy() {
         <ul className="list">
           <li>Three sealed boxes of the same size, in random order. Your PIN opens one, your everyday password opens one, your 5 secret words open the third. If you skipped the secret words, the third box is random bytes, so the phone does not show whether you use savings.</li>
           <li>No code is ever stored. Every code you type, right or wrong, costs the phone the same work, and anything wrong gets the same answer: “Wrong code”.</li>
+          <li>The 12 words of your recovery sheet are not kept on the phone. They exist only on the paper you write them on.</li>
           <li>No history of your transactions. Everyone sees the same line: “History is not kept on this device”.</li>
         </ul>
         <h2>Who holds what</h2>

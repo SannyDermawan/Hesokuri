@@ -642,7 +642,7 @@ function Recover({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => 
       const w: StoredWallet = { v: 2, chainId: 97, contract: C, accountId: String(acct), salt, wraps: await makeBoxes({ pin, everyday: sets.everyday.join(" "), secret, tag: d.tag, salt, keys: daily }) };
       save(w); setPin(""); setRec(""); setSt({ kind: "ok", text: "Done. The old phone is cut off. Send a little test BNB to your new phone key for fees.", tx: hash });
       setTimeout(() => onDone(w, daily), 1500);
-    } catch { setSt({ kind: "bad", text: "Recovery failed. The recovery key needs a little test BNB for the fee." }); }
+    } catch { setSt({ kind: "bad", text: "Recovery failed. The recovery address needs a little test BNB for the fee." }); }
   };
   const waiting = st?.kind === "wait" || st?.kind === "ok";
   return (
@@ -676,7 +676,7 @@ function Recover({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => 
       </>}
       {step === 4 && <Practice everyday={sets.everyday} secret={sets.secret} done={() => setStep(5)} back={() => setStep(3)} />}
       {step === 5 && <>
-        <Head title="Replace the old keys">This also cancels every move that is still waiting. The recovery key pays the fee, so send it a little test BNB first.</Head>
+        <Head title="Replace the old keys">This also cancels every move that is still waiting. The recovery address pays the fee, so send it a little test BNB first.</Head>
         {recAddr ? <div className="fund"><Qr address={recAddr} /><div><code className="addr">{recAddr}</code><Copy text={recAddr} /></div></div> : null}
         <div className="gap" />
         <div className="row2"><button className="pill out" disabled={waiting} onClick={() => setStep(4)}>Back</button><button className="pill hot" disabled={waiting} onClick={finish}>Replace keys</button></div>

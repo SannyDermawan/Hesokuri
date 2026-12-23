@@ -24,7 +24,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 
 ## 4 clicks for judges
 
-1. [Be the robber](https://hesokuri-liart.vercel.app). Tap **PIN**, then **Password**. Both show $300, read from BNB testnet. Now tap **5 secret words**.
+1. [Be the robber](https://hesokuri-liart.vercel.app). Tap **PIN**, then **Everyday password**. Both show $300, read from BNB testnet. Now tap **5 secret words**.
 2. Scroll down and press **Rob both wallets** to see the same robbery on a normal wallet and on Hesokuri.
 3. Open [a payment](https://testnet.bscscan.com/tx/0xeab58e312258e86732bbb428b29b69b963643ad4047ad804004a3811c45dce53) and [a request to move savings](https://testnet.bscscan.com/tx/0x2f88d6b8f91072fdf8f05f78daa5bb9e03c3752017762c1b31b00f31ea6d2495) side by side. Same function, same 44 logs, and no amount in either.
 4. [The trace report](docs/TRACE-REPORT.md) has all 30 transactions, and the leak we found in our own first version.
@@ -44,7 +44,7 @@ An ordinary wallet has one door. Once it is open, everything is visible, in the 
 | You are forced to unlock your phone | The PIN and the everyday password open the same $300, and the screen never mentions savings | A robber who knows the app can ask for a second password |
 | You are forced to send money now | Only the everyday balance can be sent at once | You can lose the everyday balance |
 | You are held for hours | Savings move only 72 hours after a request | Held for longer than that, you can lose the savings |
-| Your phone is taken | Your recovery sheet cuts off the old phone and cancels every request | The sheet must not be kept at home |
+| Your phone is taken | Your recovery sheet, 12 words on paper, cuts off the old phone and cancels every request | The sheet must not be kept at home |
 
 These are reports by victims and police, not court findings ([sources](#sources-opened-23-december-2026)).
 
@@ -61,7 +61,7 @@ The app picks both sets of words. Anything else gets "Wrong code".
 1. **Every wallet looks the same**, with or without savings. The phone keeps three sealed boxes of equal size, and the contract gives everyone a savings slot.
 2. **Every action is the same call.** Sending, asking to move savings, cancelling and Refresh all use one function, `act`. Fields that an action does not need still go out encrypted, holding a zero or a random value.
 3. **Savings wait 72 hours.** The time is fixed in the code and nobody can change it, us included.
-4. **The recovery sheet is the way out.** It moves the account to a new phone and cancels every pending request.
+4. **The recovery sheet is the way out.** Its 12 words, the standard kind (BIP-39), work only on the recovery screen. The lock screen never asks for them. The sheet moves the account to a new phone and cancels every pending request.
 
 | The secret words open savings | Same robbery, two wallets | The wallet app |
 |---|---|---|
@@ -173,7 +173,7 @@ Hesokuri protects money, not people. It cannot stop violence.
 **What no app can solve**
 - A robber who knows you are rich, or knows this app, can keep pushing or ask for a second password. The app gives no sign of one, but you cannot prove there is none. Keep an everyday balance that fits your life, for example about $2,000.
 - If someone gets your five secret words and holds you for more than 72 hours, you can lose the savings.
-- A robber who finds your recovery sheet can use it. Keep it in a bank box or with family.
+- A robber who finds the 12 words of your recovery sheet can take over the wallet. Keep it in a bank box or with family.
 
 **What we chose**
 - You can lose the everyday balance. Keep only what you can afford to lose there.
@@ -204,7 +204,7 @@ Solidity, Zama FHEVM, Hardhat 3, viem, Next.js 16, React 19, Three.js, Playwrigh
 
 ```
 contracts/     HesokuriCore (all the logic), Hesokuri (72 hours), HesokuriDemo (2 minutes)
-lib/keys/      PIN and the two sets of five words (Argon2id, AES-GCM)
+lib/keys/      PIN and the two sets of five words (Argon2id, AES-GCM), recovery words (BIP-39)
 lib/zama/      encryption and decryption through Zama's relayer
 app/           the site, the wallet (app/app) and the demo API
 test/, e2e/    contract, key and browser tests
