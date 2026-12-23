@@ -2,11 +2,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import HeroScene from "./HeroScene";
 import type { Beat } from "./three/heroStage";
-import { useDemo, fmtUsd, short, type Code, type Reading } from "./useDemo";
+import { Icon } from "./Icons";
+import { useDemo, fmtUsd, type Code, type Reading } from "./useDemo";
 import { addrUrl } from "../lib/zama/chain";
 
 const ORDER: Beat[] = ["all", "pin", "pw", "w"];
 const CODE_OF: Record<Exclude<Beat, "all">, Code> = { pin: "pin", pw: "password", w: "words" };
+// What the three buttons say. "or" shows until the testnet answers.
+const KEYS: { beat: Exclude<Beat, "all">; label: string; or: string }[] = [
+  { beat: "pin", label: "PIN", or: "$300" },
+  { beat: "pw", label: "Everyday password", or: "$300" },
+  { beat: "w", label: "5 secret words", or: "$250,000" },
+];
 const DUR: Record<Beat, number> = { all: 4200, pin: 4400, pw: 5800, w: 8600 };
 const usd = (r: Reading | undefined, or: string) => (r && Number.isFinite(r.usd) ? fmtUsd(r.usd) : or);
 
@@ -37,21 +44,16 @@ export default function Hero() {
     <header className={`hero s-${s}${gl && !touched ? " auto" : ""}`} id="demo">
       <div className="col w">
         <div className="txt">
-          <h1>Robbers see $300.<br />Your savings<br />stay hidden.</h1>
-          <p className="lede">A crypto wallet for the day someone forces you to open it. Your savings need 5 secret words and a 72-hour wait.</p>
-          <p className="try">Tap a code to open Leo&apos;s demo wallet</p>
-          <div className="codes" role="group" aria-label="Try the three codes on the demo wallet">
-            {(["pin", "pw", "w"] as const).map((k) => {
-              const rd = readings[CODE_OF[k]];
-              return (
-                <button key={k} className={s === k ? "a" : ""} onClick={() => pick(k)} aria-pressed={s === k} style={{ ["--dur" as any]: `${DUR[k]}ms` }}>
-                  <span>{k === "pin" ? "PIN" : k === "pw" ? "Password" : "5 secret words"}</span>
-                  <b>{rd && Number.isFinite(rd.usd) ? fmtUsd(rd.usd) : k === "w" ? "$250,000" : "$300"}</b>
-                </button>
-              );
-            })}
+          <h1>Robbers see $300.<br />You keep the rest.</h1>
+          <p className="lede">The crypto wallet that hides your savings when someone forces you to open it.</p>
+          <div className="try"><h2 id="try">Open Leo&apos;s wallet with</h2><Source r={cur ?? readings.words ?? readings.pin} /></div>
+          <div className="codes" role="group" aria-labelledby="try">
+            {KEYS.map(({ beat: k, label, or }) => (
+              <button key={k} className={`k-${k}${s === k ? " a" : ""}`} onClick={() => pick(k)} aria-pressed={s === k} style={{ ["--dur" as any]: `${DUR[k]}ms` }}>
+                <span>{label}</span><b>{usd(readings[CODE_OF[k]], or)}</b><i><Icon n="arrow" /></i>
+              </button>
+            ))}
           </div>
-          <ChainLine cur={cur} s={s} />
         </div>
       </div>
       <div className={`scene${gl ? " live" : ""}`}>
@@ -64,17 +66,9 @@ export default function Hero() {
   );
 }
 
-function ChainLine({ cur, s }: { cur?: { live: boolean; pending?: boolean; handle?: string; contract?: string; readAt: string; error?: string }; s: Beat }) {
-  if (s === "all" || !cur || (!cur.readAt && !cur.pending)) return <p className="chainline"><span className="tag">Prototype. Read from BNB testnet, test money only.</span></p>;
-  if (!cur.readAt) return <p className="chainline"><span className="tag"><i className="dot wait" />Reading BNB testnet…</span></p>;
-  const when = cur.readAt ? new Date(cur.readAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-  return (
-    <p className="chainline">
-      <span className="tag">
-        <i className={`dot ${cur.live ? "" : "rec"}`} />
-        {cur.live ? "Live from BNB testnet" : `Recorded result, ${when}`}
-        {cur.handle ? <> · encrypted balance on chain <a className="u mono" href={addrUrl(cur.contract ?? "")} target="_blank" rel="noreferrer">{short(cur.handle)}</a></> : null}
-      </span>
-    </p>
-  );
+/** says whether the amounts are live, and links to the contract they come from */
+function Source({ r }: { r?: Reading }) {
+  if (!r?.readAt) return <span className="tag"><i className="dot wait" />Reading BNB testnet</span>;
+  const day = new Date(r.readAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return <a className="tag" href={addrUrl(r.contract ?? "")} target="_blank" rel="noreferrer"><i className={`dot${r.live ? "" : " rec"}`} />{r.live ? "Live from BNB testnet" : `Recorded ${day}`}</a>;
 }
