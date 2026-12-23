@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("hero: headline, three codes, no sideways scroll", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Robbers see $300.");
-  for (const name of ["PIN", "Password", "5 secret words"]) await expect(page.getByRole("button", { name: new RegExp(name) })).toBeVisible();
+  for (const name of ["PIN", "Everyday password", "5 secret words"]) await expect(page.getByRole("button", { name: new RegExp(name) })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
