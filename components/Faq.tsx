@@ -1,5 +1,5 @@
 const QA: [string, string][] = [
-  ["What if the robber already knows this app?", "He can guess, but he can’t prove anything. Every wallet has a savings slot, and an empty one looks just like a full one."],
+  ["What if the robber already knows this app?", "He can guess, but the app and the chain show him nothing that proves savings exist. Every wallet has a savings slot, and an empty one looks just like a full one."],
   ["Can he force me to say the 5 words?", "He could. The money still won’t move for 72 hours. Once you’re safe, use your recovery sheet to cancel it."],
   ["Won’t $300 look fake?", "It might, if people know you’re rich. Keep an amount that fits your life. For some people, that’s $2,000."],
   ["I need my savings today. Can I skip the wait?", "No, and neither can he. Keep a little emergency money in your everyday balance."],

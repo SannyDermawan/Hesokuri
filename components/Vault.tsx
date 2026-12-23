@@ -25,9 +25,11 @@ export default function Vault({ progress, cancelled }: { progress: number; cance
       const scene = new THREE.Scene();
       const pm = new THREE.PMREMGenerator(r);
       scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
-      const cam = new THREE.PerspectiveCamera(32, 1, .1, 50); cam.position.set(0, 0, 9.2);
+      // The room is white; keep only a little of it so the steel picks up the warm lights instead.
+      scene.environmentIntensity = .07;
+      const cam = new THREE.PerspectiveCamera(32, 1, .1, 50); cam.position.set(0, 0, 11.5);
 
-      const steel = new THREE.MeshStandardMaterial({ color: 0x8d8583, metalness: 1, roughness: .34 });
+      const steel = new THREE.MeshStandardMaterial({ color: 0x6e6461, metalness: 1, roughness: .3 });
       const dark = new THREE.MeshStandardMaterial({ color: 0x2a2322, metalness: 1, roughness: .45 });
       const brass = new THREE.MeshStandardMaterial({ color: 0xe2c7b8, metalness: 1, roughness: .18 });
       const red = new THREE.MeshStandardMaterial({ color: 0x3a0c05, metalness: .2, roughness: .8 });
@@ -56,8 +58,8 @@ export default function Vault({ progress, cancelled }: { progress: number; cance
           const a = (i / 3) * Math.PI + Math.PI / 2; k.position.set(Math.cos(a) * 1.05 * sgn, Math.sin(a) * 1.05 * sgn, 0); wheel.add(k);
         }
       }
-      const key = new THREE.PointLight(0xff8a5c, 30, 20); key.position.set(-3, 3, 5); scene.add(key);
-      const rim = new THREE.PointLight(0xff4b1f, 40, 20); rim.position.set(4, -2, 3); scene.add(rim);
+      const key = new THREE.PointLight(0xff8a5c, 60, 20); key.position.set(-3, 3, 5); scene.add(key);
+      const rim = new THREE.PointLight(0xff4b1f, 70, 20); rim.position.set(4, -2, 3); scene.add(rim);
       scene.add(new THREE.AmbientLight(0x401008, 1.2));
 
       const size = () => { const b = el.getBoundingClientRect(); r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); };

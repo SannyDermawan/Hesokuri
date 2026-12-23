@@ -2,14 +2,14 @@
 
 **A crypto wallet that hides your savings when someone forces you to open it.**
 
-![Robbers see $300. Your savings stay hidden.](docs/hero.png)
+![Robbers see $300. Your savings stay hidden.](docs/hero.jpg)
 
 Your PIN and your password both open the same small everyday balance. Five secret words open your savings, which can only move after 72 hours. Both balances are encrypted on BNB Chain with Zama's FHE, so a robber who checks the blockchain sees nothing either.
 
 > Testnet prototype for the BNB Privacy Hackathon (Zama track: Confidential Onchain Finance). Not audited. Do not store real money.
 
-- **Live demo:** __SITE__ (no wallet, no account: tap PIN, Password, 5 secret words)
-- **Wallet app:** __SITE__/app (BNB testnet, test money)
+- **Live demo:** https://hesokuri.vercel.app (no wallet, no account: tap PIN, Password, 5 secret words)
+- **Wallet app:** https://hesokuri.vercel.app/app (BNB testnet, test money)
 - **Contracts:** [Hesokuri, 72 hours](https://testnet.bscscan.com/address/0xdE37F5D952Af2ea20C527bBeBeed781839a0f535) · [HesokuriDemo, 2 minutes](https://testnet.bscscan.com/address/0x442cC1dee0453428e73A84ee794Bda3E2DEeb7b1)
 
 ## The problem
@@ -33,7 +33,7 @@ The Japanese have a word for money you keep in secret: *hesokuri*. We built a wa
 
 ## Try it in 60 seconds
 
-1. Open __SITE__. You are the robber.
+1. Open https://hesokuri.vercel.app. You are the robber.
 2. Tap **PIN**, then **Password**. Both show $300, read live from BNB testnet.
 3. Tap **5 secret words**. The safe opens: $250,000.
 4. Scroll: rob both wallets, drag the 72 hours, check the blockchain.
@@ -79,7 +79,17 @@ Without encryption, a robber only needs the wallet address to see every dollar, 
 | Test results, as they came | [docs/TEST-REPORT.md](docs/TEST-REPORT.md) |
 | Research notes | [docs/RESEARCH.md](docs/RESEARCH.md) |
 
-__PROOF_TXS__
+One run of the real wallet app on `HesokuriDemo` (2-minute wait), driven by Playwright on 2026-12-23 ([docs/evidence/wallet-e2e-run1.json](docs/evidence/wallet-e2e-run1.json)):
+
+| Action | Transaction |
+|---|---|
+| Add money to savings | [0x80b39727…](https://testnet.bscscan.com/tx/0x80b39727c6e407874e67ff28e446485d5f4a7408588c62515b8a0e648e60d6b0) |
+| Send | [0xad6c7b5e…](https://testnet.bscscan.com/tx/0xad6c7b5e368147ccc20e3c0c9f79641b933322eebed063026a7eae28a52ed5cc) |
+| Open savings (looks like Refresh) | [0xa9bbef7b…](https://testnet.bscscan.com/tx/0xa9bbef7b38f1644a6ab2d87d709d1fc03bc72217a3e972da745bdd88b04ad350) |
+| Ask to move from savings | [0xd7f8e2ef…](https://testnet.bscscan.com/tx/0xd7f8e2ef88b36427d64d40ed03aa7f5c4905b78f3d7b90a62bff9fe8540b318a) |
+| Refresh: the move settles after the wait | [0x4fc56da8…](https://testnet.bscscan.com/tx/0x4fc56da89b3adb01c67ea17e3b6250e073228ffd466acc87e2820dd3133f1423) |
+| Cancel all requests | [0x10049782…](https://testnet.bscscan.com/tx/0x10049782853eec8d1a2d6aaf24bee0f8ea1976f030044f7bd2d2fed187ba6842) |
+| Recovery sheet: new phone, requests cancelled | [0xa659843a…](https://testnet.bscscan.com/tx/0xa659843ad9556eadcc4ae05e12e8d1c1c7c97d12b67ad17f0993452ca795cc06) |
 
 ## Limits
 
@@ -96,6 +106,8 @@ Hesokuri protects money, not people. It cannot stop violence.
 | The recovery sheet is found | The risk remains | Keep it in a bank box or with family |
 | You forget the five words | Reduced by the recovery sheet | Keep the sheet safe |
 | The first deposit amount is public | Reduced by private transfers after it | Deposit in steps |
+| "Cancel all" cannot stop a request whose 72 hours have already passed: it settles first | By design of this version | Cancel, or use the sheet, before 72 hours pass |
+| Each action settles at most two ready requests, so after many actions a move can wait longer than 72 hours | Known, this version | Press Refresh again |
 | The app must decrypt a peek after every action | A modified app could behave differently | Use the official app |
 | It depends on Zama's network and the stablecoin issuer | Acknowledged | Do not keep everything in one place |
 | Not audited | Testnet only | Do not use real money |

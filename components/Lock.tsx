@@ -7,7 +7,7 @@ export default function Lock() {
   const [cx, setCx] = useState(0);
   const [done, setDone] = useState(false);
   const left = 72 - h;
-  const msg = done ? "Old codes are dead. $250,000 stays with Leo." : h === 0 ? "Drag to let time pass." : h < 72 ? "Locked. Nobody can skip this." : "Time is up. The savings can move.";
+  const msg = done ? "Old codes are dead. $250,000 stays with Leo." : h === 0 ? "Drag to let time pass. Your recovery sheet can cancel the move before it ends." : h < 72 ? "Locked. Nobody can skip this." : "Time is up. The savings can move.";
   return (
     <section className="lock" id="wait">
       <Vault progress={h / 72} cancelled={cx} />

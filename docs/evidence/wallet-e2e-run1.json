@@ -1,0 +1,54 @@
+{
+  "at": "2026-12-23T09:04:01.405Z",
+  "contract": "HesokuriDemo",
+  "txs": [
+    {
+      "step": "deposit 500 to Everyday",
+      "tx": "https://testnet.bscscan.com/tx/0x44d6dcea736fd1bd34f071d64e3ea03483fe7f4e23951468ba3177fd136d2cfd"
+    },
+    {
+      "step": "deposit 2000 to Savings",
+      "tx": "https://testnet.bscscan.com/tx/0x80b39727c6e407874e67ff28e446485d5f4a7408588c62515b8a0e648e60d6b0"
+    },
+    {
+      "step": "send 50",
+      "tx": "https://testnet.bscscan.com/tx/0xad6c7b5e368147ccc20e3c0c9f79641b933322eebed063026a7eae28a52ed5cc"
+    },
+    {
+      "step": "read savings",
+      "tx": "https://testnet.bscscan.com/tx/0xa9bbef7b38f1644a6ab2d87d709d1fc03bc72217a3e972da745bdd88b04ad350"
+    },
+    {
+      "step": "ask to move 300",
+      "tx": "https://testnet.bscscan.com/tx/0xd7f8e2ef88b36427d64d40ed03aa7f5c4905b78f3d7b90a62bff9fe8540b318a"
+    },
+    {
+      "step": "refresh after 2 min",
+      "tx": "https://testnet.bscscan.com/tx/0xde4b5e1beb40aaad9f8c95edb2a283d9521c9c6111dadcde69848a549119d152"
+    },
+    {
+      "step": "second refresh",
+      "tx": "https://testnet.bscscan.com/tx/0x4fc56da89b3adb01c67ea17e3b6250e073228ffd466acc87e2820dd3133f1423"
+    },
+    {
+      "step": "ask to move 500",
+      "tx": "https://testnet.bscscan.com/tx/0xc83995ea7fbd2457e66b8fc32f115ba3d0c9e6b74cf0f49ab052943a651dbfed"
+    },
+    {
+      "step": "cancel all",
+      "tx": "https://testnet.bscscan.com/tx/0x10049782853eec8d1a2d6aaf24bee0f8ea1976f030044f7bd2d2fed187ba6842"
+    },
+    {
+      "step": "refresh after cancel",
+      "tx": "https://testnet.bscscan.com/tx/0x4f1d85f3b13e32d87ca283be0ad83f58f569dbc5098ec8670ba802ceeff210c3"
+    },
+    {
+      "step": "refresh again",
+      "tx": "https://testnet.bscscan.com/tx/0xee40f6f82c0e5267da5de96c7403fe69a4da5355a44105205db3b935f05c7acb"
+    },
+    {
+      "step": "recover",
+      "tx": "https://testnet.bscscan.com/tx/0xa659843ad9556eadcc4ae05e12e8d1c1c7c97d12b67ad17f0993452ca795cc06"
+    }
+  ]
+}

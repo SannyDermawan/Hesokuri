@@ -187,7 +187,7 @@ function StatusLine({ st }: { st: Status }) {
   return <div className={`status ${st.kind === "ok" ? "ok" : st.kind === "bad" ? "bad" : ""}`} role="status">{st.kind === "wait" ? <i className="spin" /> : null}<span>{st.text}{st.tx ? <> <a href={txUrl(st.tx)} target="_blank" rel="noreferrer">View on BscScan</a></> : null}</span></div>;
 }
 
-function useAct(s: Session) {
+function useAct(s: Session, onDaily: (v: bigint) => void) {
   return useCallback(async (o: { to?: `0x${string}`; amount?: bigint; move?: bigint; tag?: bigint; cancel?: boolean }): Promise<{ hash: string; peek: Promise<bigint | null> }> => {
     // Every action is the same call with the same encrypted fields (PRD 8.1), and every action
     // gets a fresh one-time peek key whose peek is decrypted afterwards, used or not.
@@ -211,8 +211,18 @@ function useAct(s: Session) {
         catch (err) { if (i >= 3) throw err; await new Promise((ok) => setTimeout(ok, 3000 * (i + 1))); }
       }
     })().catch(() => null);
+    // Every action is also followed by one daily decryption, whatever screen it came from, so the
+    // gateway's public log shows the same pattern for every action (peek, then daily).
+    peek.finally(async () => {
+      for (let i = 0; i < 4; i++) {
+        try {
+          const h = await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "dailyOf", args: [BigInt(s.wallet.accountId)] });
+          const [v] = await decrypt(s.keys.dailyViewerKey, C, [h as Hex]); onDaily(v); return;
+        } catch { await new Promise((ok) => setTimeout(ok, 3000 * (i + 1))); }
+      }
+    });
     return { hash, peek };
-  }, [s]);
+  }, [s, onDaily]);
 }
 
 function Home({ s, sav, setSav, lock }: { s: Session; sav: Savings | null; setSav: (x: Savings | null) => void; lock: () => void }) {
@@ -220,7 +230,7 @@ function Home({ s, sav, setSav, lock }: { s: Session; sav: Savings | null; setSa
   const [daily, setDaily] = useState<bigint | null>(null);
   const [st, setSt] = useState<Status>(null);
   const [fee, setFee] = useState<bigint | null>(null);
-  const act = useAct(s);
+  const act = useAct(s, setDaily);
   const C = s.wallet.contract; const id = BigInt(s.wallet.accountId);
   const me = privateKeyToAccount(s.keys.phoneKey).address;
   const busy = st?.kind === "wait";
@@ -235,9 +245,10 @@ function Home({ s, sav, setSav, lock }: { s: Session; sav: Savings | null; setSa
   }, [C, id, me, s.keys.dailyViewerKey]);
   useEffect(() => { readDaily().catch(() => setDaily(null)); }, [readDaily]);
 
-  const run = async (label: string, f: () => Promise<string>, after?: () => void) => {
+  // reread: deposits read the balance themselves; actions (act) already decrypt daily in useAct.
+  const run = async (label: string, f: () => Promise<string>, after?: () => void, reread = true) => {
     setSt({ kind: "wait", text: `${label}… encrypting and sending to BNB testnet.` });
-    try { const tx = await f(); setSt({ kind: "ok", text: `${label}: done.`, tx }); after?.(); readDaily().catch(() => {}); }
+    try { const tx = await f(); setSt({ kind: "ok", text: `${label}: done.`, tx }); after?.(); if (reread) readDaily().catch(() => {}); }
     catch (e: any) { setSt({ kind: "bad", text: `${label} failed. Nothing was revealed. Check your test BNB and try again.`, tx: e?.hash }); }
   };
 
@@ -253,12 +264,12 @@ function Home({ s, sav, setSav, lock }: { s: Session; sav: Savings | null; setSa
         <div className="acts">
           <button onClick={() => setView("send")}><Icon d="M5 12h14M13 6l6 6-6 6" />Send</button>
           <button onClick={() => setView("deposit")}><Icon d="M12 5v14M6 13l6 6 6-6" />Add money</button>
-          <button disabled={busy} onClick={() => run("Refresh", async () => (await act({})).hash)}><Icon d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" />Refresh</button>
+          <button disabled={busy} onClick={() => run("Refresh", async () => (await act({})).hash, undefined, false)}><Icon d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" />Refresh</button>
         </div>
         <p className="note">Savings open with your 5 words. Every wallet has a savings slot, used or not. <button className="link" onClick={() => setView("open-savings")}>Open savings</button></p>
         <p className="note">History is not kept on this device. Fee balance: {fee === null ? "…" : `${Number(formatEther(fee)).toFixed(4)} tBNB`}</p>
       </>}
-      {view === "send" && <Send busy={busy} back={() => setView("daily")} go={(to, amt) => run("Send", async () => (await act({ to, amount: amt })).hash, () => setView("daily"))} />}
+      {view === "send" && <Send busy={busy} back={() => setView("daily")} go={(to, amt) => run("Send", async () => (await act({ to, amount: amt })).hash, () => setView("daily"), false)} />}
       {view === "deposit" && <Deposit s={s} busy={busy} back={() => setView("daily")} run={run} />}
       <StatusLine st={st} />
       <div className="row2"><button className="pill out" onClick={lock}>Lock</button></div>
@@ -402,7 +413,7 @@ function Recover({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => 
         args: [acct!, privateKeyToAccount(daily.phoneKey).address, privateKeyToAccount(daily.dailyViewerKey).address, salt, encryptedValues[0], inputProof] });
       const r = await pc.waitForTransactionReceipt({ hash }); if (r.status !== "success") throw new Error("x");
       const w: StoredWallet = { v: 1, chainId: 97, contract: C, accountId: String(acct), salt, wraps: await makeWraps(pin, pw, salt, daily) };
-      save(w); setSt({ kind: "ok", text: "Done. The old phone is cut off. Send a little test BNB to your new phone key for fees.", tx: hash });
+      save(w); setPin(""); setPw(""); setRec(""); setSt({ kind: "ok", text: "Done. The old phone is cut off. Send a little test BNB to your new phone key for fees.", tx: hash });
       setTimeout(() => onDone(w, daily), 1500);
     } catch { setSt({ kind: "bad", text: "Recovery failed. The recovery key needs a little test BNB for the fee." }); }
   };

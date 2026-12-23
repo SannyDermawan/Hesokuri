@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     let handle: `0x${string}`;
     if (code === "words") {
       // The five words make the tag; the demo's five-word action left a savings peek on chain
-      // for a one-time key (public for the demo). Check the words, then read that peek live.
+      // for a one-time key (public for the demo). Derive the tag like the app does, then read that peek live.
       await deriveSavings(demo.words, demo.salt as `0x${string}`); // same Argon2id work as the app
       key = (demo as any).peekKey;
       handle = (demo as any).peekHandle;

@@ -20,7 +20,7 @@ export default function Home() {
         <h2>What it cannot do</h2>
         <ul className="lim">
           <li>It protects money, not people.</li>
-          <li>Leo waits 72 hours too.</li>
+          <li>You wait 72 hours too.</li>
           <li>Held for more than 3 days, he can lose the savings.</li>
           <li>It is a test version. No real money yet.</li>
         </ul>

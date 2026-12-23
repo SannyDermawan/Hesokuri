@@ -31,8 +31,9 @@
 .logo svg { width: 30px; }
 .txt { flex: 1; display: flex; flex-direction: column; justify-content: center; width: min(400px, 36cqw); padding-bottom: 4cqh; }
 .hero h1 { font-size: min(4.3cqw, 8.4cqh, 68px); white-space: nowrap; }
+.proto { margin-top: 1.4cqh; max-width: 30em; font-size: clamp(13px, 1.75cqh, 15px); line-height: 1.5; color: rgba(255,255,255,.62); }
 .lede { margin-top: 2.4cqh; font-size: clamp(16px, 2.5cqh, 21px); line-height: 1.45; color: rgba(255,255,255,.84); }
-.codes { margin-top: 4.6cqh; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: rgba(12,4,4,.55); backdrop-filter: blur(6px); }
+.codes { margin-top: 3cqh; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: rgba(12,4,4,.55); backdrop-filter: blur(6px); }
 .codes button { width: 100%; height: clamp(46px, 7.4cqh, 60px); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; font-size: 17px; transition: background .3s, color .3s; }
 .codes button + button { border-top: 1px solid var(--line); }
 .codes button:hover { background: rgba(255,255,255,.08); }
@@ -143,9 +144,10 @@ footer.site { margin-top: var(--sec); border-top: 1px solid var(--line); padding
   .navl { display: none; }
   .hero h1 { font-size: min(8.4cqw, 46px); margin-top: 8px; }
   .lede { font-size: 17px; margin-top: 12px; }
+  .proto { font-size: 14px; margin-top: 10px; }
   .scene { position: relative; right: auto; bottom: auto; width: max(248cqw, 0px); max-width: 1500px; margin: 20px 0 0 calc(50cqw - .632 * min(248cqw, 1500px)); z-index: 0; }
   .pics { mask: linear-gradient(transparent, #000 9%, #000 94%, transparent); -webkit-mask: linear-gradient(transparent, #000 9%, #000 94%, transparent); }
-  .sav { left: 47.4%; } .sav small { font-size: 14px; } .show { font-size: 3.2cqi; } .say { right: 41.5%; } .say::after { right: 3.4cqi; }
+  .sav { left: 47.4%; } .sav small { font-size: 14px; } .show { font-size: 3.2cqi; } .say { right: 41.5%; font-size: 13px; padding: 9px 11px; } .say::after { right: 3.4cqi; }
   .codes { margin: 20px 0 0; } .codes button { height: 56px; }
   .two, .faq, .fg { grid-template-columns: 1fr; }
   .lim { grid-template-columns: 1fr 1fr; }

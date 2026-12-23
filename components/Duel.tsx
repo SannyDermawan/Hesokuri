@@ -32,7 +32,7 @@ export default function Duel() {
           <img className="th" src="/scene/perampok.webp" alt="Robber" loading="lazy" />
           <Pile n={1} cls="up" />
           <img className="le" src="/scene/leo.webp" alt="Leo" loading="lazy" />
-          <div className="bot">$250,000 hidden and safe</div>
+          <div className="bot">$250,000 hidden in savings</div>
           <Pile n={18} cls="dn" />
         </div>
       </div>

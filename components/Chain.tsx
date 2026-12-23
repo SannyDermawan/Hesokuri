@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { createPublicClient, http } from "viem";
 import { bscTestnet } from "viem/chains";
-import demo from "../deployments/demo.json";
+// Only the public address and id of the demo account; the codes stay on the server.
+const demo = { contract: "0x442cC1dee0453428e73A84ee794Bda3E2DEeb7b1", accountId: "1" };
 import { BSC_RPC, hesokuriAbi, addrUrl } from "../lib/zama/chain";
 
 export default function Chain() {

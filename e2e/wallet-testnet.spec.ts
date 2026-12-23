@@ -44,7 +44,7 @@ test("create, add money, send, savings, move after 2 min, cancel, recover", asyn
   await expect(page.getByText(/Balance: 0\.01/)).toBeVisible({ timeout: 60_000 });
   await page.getByRole("button", { name: "Create wallet" }).click();
   await expect(page.getByText("Everyday money")).toBeVisible({ timeout: 240_000 });
-  await expect(bal(page)).toHaveText("$0.00", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$0", { timeout: 120_000 });
 
   // Add money: 500 to everyday, then 2,000 to savings
   for (const [amt, where] of [["500", "Everyday"], ["2000", "Savings"]] as const) {
@@ -54,7 +54,7 @@ test("create, add money, send, savings, move after 2 min, cancel, recover", asyn
     await page.getByRole("button", { name: "Add money" }).last().click();
     await done(page, `deposit ${amt} to ${where}`);
   }
-  await expect(bal(page)).toHaveText("$500.00", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$500", { timeout: 120_000 });
 
   // Send 50 to the recovery address (any address works)
   await page.getByRole("button", { name: "Send" }).first().click();
@@ -62,7 +62,7 @@ test("create, add money, send, savings, move after 2 min, cancel, recover", asyn
   await page.getByLabel("Amount (test USD)").fill("50");
   await page.getByRole("button", { name: "Send" }).last().click();
   await done(page, "send 50");
-  await expect(bal(page)).toHaveText("$450.00", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$450", { timeout: 120_000 });
 
   // Lock, then the password opens the same balance; a wrong code says "Wrong code"
   await page.getByRole("button", { name: "Lock" }).click();
@@ -71,21 +71,25 @@ test("create, add money, send, savings, move after 2 min, cancel, recover", asyn
   await expect(page.locator(".err[role=alert]")).toHaveText("Wrong code");
   await page.getByLabel("PIN or password").fill("quiet river morning");
   await page.getByRole("button", { name: "Open" }).click();
-  await expect(bal(page)).toHaveText("$450.00", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$450", { timeout: 120_000 });
 
   // Savings: read (a Refresh-shaped action), ask to move 300, wait 2 minutes, Refresh
   await page.getByRole("button", { name: "Open savings" }).click();
   await page.getByLabel("5 secret words").fill(words);
   await page.getByRole("button", { name: "Open savings" }).last().click();
   await done(page, "read savings");
-  await expect(bal(page)).toHaveText("$2,000.00", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$2,000", { timeout: 120_000 });
   await page.getByLabel("Move to everyday money").fill("300");
   await page.getByRole("button", { name: "Ask to move" }).click();
   await done(page, "ask to move 300");
   await page.waitForTimeout(130_000);
   await page.getByRole("button", { name: "Refresh" }).click();
   await done(page, "refresh after 2 min");
-  await expect(bal(page)).toHaveText("$1,700.00", { timeout: 120_000 });
+  // Every action writes a slot and settles up to two ready ones, so older slots (the send and
+  // the savings read) settle first and the move settles on the next Refresh.
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await done(page, "second refresh");
+  await expect(bal(page)).toHaveText("$1,700", { timeout: 120_000 });
 
   // Ask to move 500, then cancel all; after 2 minutes nothing moves
   await page.getByLabel("Move to everyday money").fill("500");
@@ -98,9 +102,9 @@ test("create, add money, send, savings, move after 2 min, cancel, recover", asyn
   await done(page, "refresh after cancel");
   await page.getByRole("button", { name: "Refresh" }).click();
   await done(page, "refresh again");
-  await expect(bal(page)).toHaveText("$1,700.00", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$1,700", { timeout: 120_000 });
   await page.getByRole("button", { name: "Close savings" }).click();
-  await expect(bal(page)).toHaveText("$750.00", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$750", { timeout: 120_000 });
 
   // Recovery sheet: new phone, new codes, new words
   await page.getByRole("button", { name: "Lock" }).click();
@@ -116,7 +120,7 @@ test("create, add money, send, savings, move after 2 min, cancel, recover", asyn
   await expect(page.locator(".status.ok")).toContainText("old phone is cut off", { timeout: 240_000 });
   txs.push({ step: "recover", tx: (await page.locator(".status.ok a").getAttribute("href")) ?? "" });
   await expect(page.getByText("Everyday money")).toBeVisible({ timeout: 60_000 });
-  await expect(bal(page)).toHaveText("$750.00", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$750", { timeout: 120_000 });
 
   // New phone needs fees; old words now show $0, new words show the savings
   fs.mkdirSync("docs/evidence", { recursive: true });

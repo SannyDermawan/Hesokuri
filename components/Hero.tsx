@@ -46,6 +46,7 @@ export default function Hero({ repoUrl }: { repoUrl: string }) {
         <div className="txt">
           <h1>Robbers see $300.<br />Your savings<br />stay hidden.</h1>
           <p className="lede">A crypto wallet for the day someone forces you to open it.</p>
+          <p className="proto">Two encrypted balances on BNB testnet. Savings need 5 words and a 72-hour wait. Prototype, test money only. Tap a code to open Leo&apos;s demo wallet:</p>
           <div className="codes" role="group" aria-label="Try the three codes on the demo wallet">
             {(["pin", "pw", "w"] as const).map((k) => {
               const rd = readings[CODE_OF[k]];
@@ -85,7 +86,7 @@ function ChainLine({ cur, s }: { cur?: { live: boolean; pending?: boolean; handl
       <span className="tag">
         <i className={`dot ${cur.live ? "" : "rec"}`} />
         {cur.live ? "Live from BNB testnet" : `Recorded result, ${when}`}
-        {cur.handle ? <> · on chain <a className="u mono" href={addrUrl(cur.contract ?? "")} target="_blank" rel="noreferrer">{short(cur.handle)}</a></> : null}
+        {cur.handle ? <> · encrypted balance on chain <a className="u mono" href={addrUrl(cur.contract ?? "")} target="_blank" rel="noreferrer">{short(cur.handle)}</a></> : null}
       </span>
     </p>
   );
