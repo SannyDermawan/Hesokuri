@@ -42,3 +42,25 @@ test("site is not indexed", async ({ page }) => {
   expect(res?.headers()["x-robots-tag"]).toContain("noindex");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
+
+test("navbar floats after scrolling and its buttons have names", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Try the wallet" }).first()).toBeVisible();
+  await page.mouse.wheel(0, 600);
+  await expect(page.locator(".bar")).toHaveClass(/float/);
+});
+
+test("on a desktop every section fills one screen", async ({ page, viewport }) => {
+  test.skip(!viewport || viewport.width < 901);
+  await page.goto("/");
+  const h = await page.locator("main > header, main > section, main > footer").evaluateAll((x) => x.map((e) => e.getBoundingClientRect().height));
+  for (const v of h) expect(v).toBeGreaterThanOrEqual(viewport!.height - 1);
+});
+
+test("blockchain section: the story ends readable, and no guess is confirmed", async ({ page }) => {
+  await page.goto("/#chain");
+  const s = page.locator("#chain");
+  await expect(s.getByText("I can't read any of this.")).toBeVisible({ timeout: 15000 });
+  await expect(s.locator(".lockd .pg > .body code")).toHaveCount(2);
+  for (const g of ["$0", "$250,000"]) { await s.getByRole("button", { name: g, exact: true }).click(); await expect(s.getByText(`${g}? I can't tell.`)).toBeVisible(); await expect(s.locator("[aria-live]")).toContainText("Maybe"); }
+});

@@ -1,5 +1,6 @@
 import "../../components/doc.css";
 import "../../components/site.css";
+import Nav from "../../components/Nav";
 import Footer from "../../components/Footer";
 import { SOURCES } from "../../lib/sources";
 import { LINKS } from "../../lib/site";
@@ -23,6 +24,7 @@ const LIMITS: [string, string, string][] = [
 export default function Limits() {
   return (
     <main>
+      <Nav solid />
       <div className="w doc">
         <a className="back" href="/">← Hesokuri</a>
         <h1>What it cannot do</h1>

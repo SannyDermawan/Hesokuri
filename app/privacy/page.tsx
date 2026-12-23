@@ -1,5 +1,6 @@
 import "../../components/doc.css";
 import "../../components/site.css";
+import Nav from "../../components/Nav";
 import Footer from "../../components/Footer";
 import { LINKS } from "../../lib/site";
 
@@ -19,6 +20,7 @@ const ROWS: [string, boolean, string][] = [
 export default function Privacy() {
   return (
     <main>
+      <Nav solid />
       <div className="w doc">
         <a className="back" href="/">← Hesokuri</a>
         <h1>What stays encrypted</h1>

@@ -29,14 +29,17 @@ The reference for layout and story is the owner's preview (`referensi/pratinjau-
 | Duel | Two piers robbed at the same moment. Left: every bundle flies into the sack, Leo falls to his knees. Right: the robber gets $300, Leo keeps the safe. Repeats every 12 s | `components/three/duelStage.ts`: one renderer, two windows, loaded only when the section is close |
 | Real | Bars grow from zero | CSS height transition on first view |
 | 72 hours | A vault door: the wheel turns as you drag time, bolts slide back at zero, everything spins shut on cancel; the door tilts with the cursor | Three.js, metal shading with an environment map |
-| Chain | The encrypted value from the demo contract | Read from BNB testnet; a scrambling placeholder until it loads |
+| Chain | One story in two pages (about 9.5 s, once, when the section is on screen). The robber looks up Leo: the normal page shows $250,300 and notes rain; the Hesokuri page shows two codes, he goes over them with a magnifying glass and gives up. Then the visitor can use the glass, guess the savings (every guess gets the same "maybe") or replay | `components/Chain.tsx` for the pages and timing, `components/three/chainStage.ts` for the robber. Both codes are read live from the demo contract on BNB testnet; recorded ones show, labelled as recorded, until it answers. The $250,300 page is an illustration of a normal wallet |
+| Navbar | Clear over the hero, a floating rounded bar after 40 px of scroll | `components/Nav.tsx` |
 
 `prefers-reduced-motion` turns off autoplay, the shaders and every transition. There is no loading screen.
 
 ## Layout rules checked
 
+On screens wider than 900 px every section, the footer included, fills one screen (`100svh`). On phones each section takes the height it needs.
+
 Sizes: 1920×950, 1536×730, 1440×900, 1366×650, 1280×900, 768, 390. Text always in the left column of the hero, scene whole on the right; on phones: headline, buttons, then the scene. No sideways scroll at any size (checked with Playwright, see `docs/TEST-REPORT.md`). That Playwright check was made before the 3D hero; the 3D scenes were checked frame by frame at 1920×950, 1440×900, 1366×650, 1280×900, 1024×900, 768 and 390. Speech bubbles are part of the 3D scene, so they shrink with it.
 
 ## Final visuals
 
-The hero and the duel are live Three.js scenes with everything built in code: no model files and no downloads apart from the library. The pictures in `public/scene` that start with `hero-` and `duel-` are stills of those same scenes. They show first, and stay with reduced motion or without WebGL. The vault picture of the 72-hour section (`bawah.webp`) is still the Blender render.
+The hero, the duel and the blockchain section are live Three.js scenes with everything built in code: no model files and no downloads apart from the library. The pictures in `public/scene` that start with `hero-`, `duel-` and `robber-` are stills of those same scenes. They show first, and stay with reduced motion or without WebGL. The vault picture of the 72-hour section (`bawah.webp`) is still the Blender render.

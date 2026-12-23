@@ -12,8 +12,8 @@ export default function Faq() {
   return (
     <section id="faq" className="w">
       <div className="faq">
-        <h2>You might be wondering</h2>
-        <div>{QA.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+        <div className="ask"><h2>You might be wondering</h2><p>Eight honest answers, in plain words.</p></div>
+        <div>{QA.map(([q, a], i) => <details key={q} name="faq" open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </div>
     </section>
   );
