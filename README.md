@@ -18,8 +18,8 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 |---|---|
 | Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 2 minutes |
 | Can the chain tell a savings action from a normal one? | We compared **30 real transactions** of 6 kinds: same input size, same 44 logs in the same order |
-| The whole wallet, used on testnet from start to finish | 12 transactions: add money, send, open savings, move, cancel, recover. Run before the lock screen changed |
-| Tests | 26 contract and key tests pass, plus a browser test that no password word leaves the screen |
+| The whole wallet, used on testnet from start to finish | 12 transactions: add money, send, open savings, move, cancel, recover. Run before the lock screen and the recovery sheet changed |
+| Tests | 30 contract, key and recovery tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
 ## 4 clicks for judges
@@ -173,7 +173,7 @@ Hesokuri protects money, not people. It cannot stop violence.
 **What no app can solve**
 - A robber who knows you are rich, or knows this app, can keep pushing or ask for a second password. The app gives no sign of one, but you cannot prove there is none. Keep an everyday balance that fits your life, for example about $2,000.
 - If someone gets your five secret words and holds you for more than 72 hours, you can lose the savings.
-- A robber who finds the 12 words of your recovery sheet can take over the wallet. Keep it in a bank box or with family.
+- Whoever finds the 12 words of your recovery sheet can set new codes, cut off your phone, spend the everyday balance at once and take the savings after 72 hours. During the wait you can cancel with your own copy, but so can they. Keep it in a bank box or with family.
 
 **What we chose**
 - You can lose the everyday balance. Keep only what you can afford to lose there.

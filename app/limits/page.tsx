@@ -18,7 +18,7 @@ const LIMITS: [string, string, string][] = [
   ["The 5 secret words open savings on a locked phone, without the PIN", "By design: one box for every code", "Never write them near your phone"],
   ["Opening savings sends one action a few seconds after the wallet opens", "Once looks like a normal Refresh. Someone who logs every opening for a long time could guess from the pattern", "Press Refresh on ordinary days too"],
   ["The robber takes your phone and every code", "Reduced by the recovery sheet", "Use the sheet before the 72 hours end"],
-  ["The robber finds the 12 words on your recovery sheet", "He can take over the wallet", "Keep it in a bank box or with family, never at home"],
+  ["The robber finds the 12 words on your recovery sheet", "He can set new codes, cut off your phone, spend the everyday balance at once and take the savings after 72 hours. During the wait you can cancel with your own copy, but he can start again", "Keep it in a bank box or with family, never at home. Do not use the 12 words in another wallet"],
   ["You forget the 5 secret words", "Reduced by the recovery sheet", "Keep the sheet safe"],
   ["The first deposit amount is public", "Reduced by private transfers after it", "Deposit in steps"],
   ["It depends on Zama's network and the stablecoin issuer", "Openly acknowledged", "Do not keep everything in one place"],

@@ -602,7 +602,7 @@ function Recover({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => 
   const box = useRef<HTMLTextAreaElement>(null); const [n, setN] = useState(0);
   const [both, setBoth] = useState<Record<Which, bigint> | null>(null);
   const recAddr = useMemo(() => (rec ? privateKeyToAccount(rec as Hex).address : null), [rec]);
-  // Finds the account whose recovery key matches (scan; the testnet contracts hold few accounts).
+  // Finds the account that this recovery sheet controls (scan; the testnet contracts hold few accounts).
   const scan = async (w: Which, addr: string): Promise<bigint | null> => {
     const { pc } = await lib(); const C = CONTRACTS[w];
     const total = Number(await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "accountCount" }));
