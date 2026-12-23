@@ -14,15 +14,29 @@ describe("Hesokuri: money rules", () => {
     assert.equal(await t.savings(id), 250_000n * USD);
   });
 
-  it("dailyViewer, phoneKey and a stranger cannot decrypt savings", async () => {
+  it("nobody can decrypt the savings handle directly: not dailyViewer, phoneKey or a stranger", async () => {
     const t = await setup();
     const id = await t.createAccount(TAG);
     await t.deposit(id, 1_000n * USD, true);
-    for (const w of [t.dailyViewer, t.phone, t.stranger]) {
-      await assert.rejects(() => t.savings(id, w), `viewer ${w.account.address} must be rejected`);
+    const h = await t.heso.read.savingsOf([BigInt(id)]);
+    for (const w of [t.dailyViewer, t.phone, t.stranger, t.savingsViewer, t.recovery]) {
+      await assert.rejects(() => t.decryptAs(h, w), `viewer ${w.account.address} must be rejected`);
     }
-    // and the savings viewer cannot read daily
-    await assert.rejects(() => t.daily(id, t.savingsViewer));
+    await assert.rejects(() => t.daily(id, t.savingsViewer), "a peek viewer cannot read daily");
+  });
+
+  it("a peek shows savings only with the right tag, and only to its own one-time viewer", async () => {
+    const t = await setup();
+    const id = await t.createAccount(TAG);
+    await t.deposit(id, 300n * USD, false);
+    await t.deposit(id, 250_000n * USD, true);
+    assert.equal(await t.peek(id, TAG), 250_000n * USD, "five-word holder sees savings");
+    assert.equal(await t.peek(id, randomTag()), 0n, "a wrong tag (PIN user) sees zero");
+    await t.act(id, { tag: TAG, peek: t.newSavingsViewer.account.address });
+    const h = await t.heso.read.lastPeekOf([BigInt(id)]);
+    await assert.rejects(() => t.decryptAs(h, t.dailyViewer), "daily viewer cannot read the peek");
+    await assert.rejects(() => t.decryptAs(h, t.phone), "phone key cannot read the peek");
+    assert.equal(await t.decryptAs(h, t.newSavingsViewer), 250_000n * USD);
   });
 
   it("a move waits exactly the delay, settles once, and never twice", async () => {
@@ -112,7 +126,7 @@ describe("Hesokuri: money rules", () => {
     const { encryptedValues, inputProof } = await t.enc(t.stranger.account.address, [{ type: "euint128", value: TAG }]);
     const c = await t.asUser(t.stranger);
     await assert.rejects(() =>
-      c.write.recover([BigInt(id), t.stranger.account.address, t.stranger.account.address, t.stranger.account.address, `0x${"00".repeat(32)}`, encryptedValues[0], inputProof]),
+      c.write.recover([BigInt(id), t.stranger.account.address, t.stranger.account.address, `0x${"00".repeat(32)}`, encryptedValues[0], inputProof]),
     );
   });
 
@@ -128,7 +142,7 @@ describe("Hesokuri: money rules", () => {
     ]);
     const c = await t.asUser(t.phone);
     await assert.rejects(() =>
-      c.write.act([BigInt(id), t.phone.account.address, encryptedValues[0], encryptedValues[1], encryptedValues[2], encryptedValues[3], inputProof]),
+      c.write.act([BigInt(id), t.phone.account.address, t.stranger.account.address, encryptedValues[0], encryptedValues[1], encryptedValues[2], encryptedValues[3], inputProof]),
     );
   });
 
@@ -143,16 +157,17 @@ describe("Hesokuri: money rules", () => {
     const { encryptedValues, inputProof } = await t.enc(t.recovery.account.address, [{ type: "euint128", value: NEWTAG }]);
     const c = await t.asUser(t.recovery);
     const hash = await c.write.recover([
-      BigInt(id), t.phone2.account.address, t.newDailyViewer.account.address, t.newSavingsViewer.account.address,
+      BigInt(id), t.phone2.account.address, t.newDailyViewer.account.address,
       `0x${"22".repeat(32)}`, encryptedValues[0], inputProof,
     ]);
     await t.publicClient.waitForTransactionReceipt({ hash });
 
     await assert.rejects(() => t.act(id, { tag: randomTag(), from: t.phone }), "old phone is cut off");
     await assert.rejects(() => t.daily(id, t.dailyViewer), "old daily viewer has no access to the new handle");
-    await assert.rejects(() => t.savings(id, t.savingsViewer), "old savings viewer has no access to the new handle");
     assert.equal(await t.daily(id, t.newDailyViewer), 300n * USD);
-    assert.equal(await t.savings(id, t.newSavingsViewer), 10_000n * USD);
+    assert.equal(await t.savings(id), 10_000n * USD);
+    assert.equal(await t.peek(id, TAG, t.newSavingsViewer, t.phone2), 0n, "old five words no longer open savings");
+    assert.equal(await t.peek(id, 0x9999n, t.newSavingsViewer, t.phone2), 10_000n * USD, "new five words do");
 
     await t.networkHelpers.time.increase(73n * H);
     await t.act(id, { tag: randomTag(), from: t.phone2 });
@@ -208,7 +223,7 @@ describe("Hesokuri: fixed rules", () => {
     assert.deepEqual(hits, [], `forbidden functions: ${hits.join(",")}`);
     assert.deepEqual(
       names.sort(),
-      ["SETTLE_PER_ACT", "accountCount", "accountOfPhoneKey", "act", "confidentialProtocolId", "createAccount", "dailyOf", "delay", "deposit", "getAccount", "recover", "savingsOf", "slotOf", "token"].sort().filter((n) => names.includes(n)),
+      ["SETTLE_PER_ACT", "accountCount", "accountOfPhoneKey", "act", "confidentialProtocolId", "createAccount", "dailyOf", "delay", "deposit", "getAccount", "lastPeekOf", "recover", "savingsOf", "slotOf", "token"].sort().filter((n) => names.includes(n)),
     );
   });
 });

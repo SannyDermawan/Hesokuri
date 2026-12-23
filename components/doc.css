@@ -1,0 +1,19 @@
+.doc { max-width: 920px; padding-block: 40px 0; }
+.doc .back { display: inline-flex; gap: 8px; color: var(--dim); font-weight: 700; margin-bottom: 48px; }
+.doc .back:hover { color: #fff; }
+.doc h1 { font-size: clamp(40px, 5vw, 64px); margin-bottom: 20px; }
+.doc .intro { color: rgba(255,255,255,.8); font-size: 20px; max-width: 40em; margin-bottom: 48px; }
+.doc h2 { font-size: clamp(26px, 2.6vw, 34px); margin: 64px 0 20px; }
+.doc p, .doc li { color: rgba(255,255,255,.82); }
+.doc p + p { margin-top: 12px; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.doc th, .doc td { text-align: left; padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.doc th { font-weight: 700; color: #fff; }
+.doc td:first-child { font-weight: 600; color: #fff; }
+.doc .yes { color: #ffb59c; font-weight: 700; }
+.doc .no { color: #9be3b5; font-weight: 700; }
+.doc ol, .doc ul.list { padding-left: 22px; list-style: decimal; display: grid; gap: 10px; }
+.doc ul.list { list-style: disc; }
+.doc a.u { border-bottom: 1px solid var(--hot); color: #fff; }
+.doc .scroll { overflow-x: auto; }
+@media (max-width: 700px) { .doc table { font-size: 15px; } }

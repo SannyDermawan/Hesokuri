@@ -11,6 +11,12 @@ import {IConfidentialToken} from "./interfaces/IConfidentialToken.sol";
 ///         sending, asking to move savings, cancelling and refreshing look alike on chain.
 /// @dev    There is no owner, no pause, no upgrade and no admin withdrawal. The waiting time comes
 ///         from `_delay()`, a pure function that each deployable contract fixes at compile time.
+///
+///         Reading savings: there is no fixed savings viewer. Zama's gateway records every user
+///         decryption request publicly together with the requesting address, so a fixed viewer
+///         would show when savings are opened. Instead every `act` takes a fresh, one-time
+///         `peekViewer` and grants it a "peek": the savings balance if the tag matches, an
+///         encrypted zero otherwise. The app decrypts the peek after every action, used or not.
 abstract contract HesokuriCore {
     /// @notice Maximum number of matured move requests settled inside one `act`.
     uint256 public constant SETTLE_PER_ACT = 2;
@@ -25,7 +31,6 @@ abstract contract HesokuriCore {
         address phoneKey; // may call act
         address recoveryKey; // may call recover
         address dailyViewer; // may decrypt the daily balance
-        address savingsViewer; // may decrypt the savings balance
         bytes32 salt; // public per-account salt for key derivation on the device
         euint64 daily;
         euint64 savings;
@@ -41,10 +46,11 @@ abstract contract HesokuriCore {
     mapping(uint256 => Account) private _accounts;
     mapping(uint256 => mapping(uint256 => Slot)) private _slots;
     mapping(address => uint256) public accountOfPhoneKey; // 0 = none (ids start at 1)
+    mapping(uint256 => euint64) private _lastPeek;
 
     event AccountCreated(uint256 indexed accountId, address indexed phoneKey, address indexed recoveryKey);
     event Deposited(uint256 indexed accountId, address indexed from);
-    event Acted(uint256 indexed accountId, address indexed to, uint64 slotIndex);
+    event Acted(uint256 indexed accountId, address indexed to, uint64 slotIndex, address peekViewer);
     event Recovered(uint256 indexed accountId, address indexed newPhoneKey);
 
     error NotPhoneKey();
@@ -74,12 +80,11 @@ abstract contract HesokuriCore {
     function createAccount(
         address recoveryKey,
         address dailyViewer,
-        address savingsViewer,
         bytes32 salt,
         externalEuint128 encTag,
         bytes calldata inputProof
     ) external returns (uint256 accountId) {
-        if (recoveryKey == address(0) || dailyViewer == address(0) || savingsViewer == address(0)) revert ZeroAddress();
+        if (recoveryKey == address(0) || dailyViewer == address(0)) revert ZeroAddress();
         if (accountOfPhoneKey[msg.sender] != 0) revert KeyInUse();
 
         accountId = ++accountCount;
@@ -87,7 +92,6 @@ abstract contract HesokuriCore {
         a.phoneKey = msg.sender;
         a.recoveryKey = recoveryKey;
         a.dailyViewer = dailyViewer;
-        a.savingsViewer = savingsViewer;
         a.salt = salt;
         accountOfPhoneKey[msg.sender] = accountId;
 
@@ -147,6 +151,7 @@ abstract contract HesokuriCore {
 
     /// @notice Every action goes through here: send, ask to move savings, cancel, and refresh.
     /// @param to       Public recipient. Refresh, move and cancel send an encrypted zero to the caller.
+    /// @param peekViewer A fresh one-time address. It may decrypt this action's peek handle.
     /// @param encAmount Encrypted amount to send from daily (0 if not sending).
     /// @param encMove   Encrypted amount to move from savings to daily after the delay (0 if not moving).
     /// @param encTag    Encrypted tag. Derived from the five words for move and cancel, random otherwise.
@@ -154,6 +159,7 @@ abstract contract HesokuriCore {
     function act(
         uint256 accountId,
         address to,
+        address peekViewer,
         externalEuint64 encAmount,
         externalEuint64 encMove,
         externalEuint128 encTag,
@@ -195,39 +201,42 @@ abstract contract HesokuriCore {
         s.epoch = a.epoch;
         s.readyAt = uint64(block.timestamp) + _delay();
         FHE.allowThis(s.amount);
-        FHE.allow(s.amount, a.savingsViewer);
         a.tail = index + 1;
 
+        // 5. Peek: the savings balance for the five-word holder, zero for everyone else.
+        euint64 peek = FHE.select(tagOk, a.savings, FHE.asEuint64(0));
+        FHE.allowThis(peek);
+        FHE.allow(peek, peekViewer);
+        _lastPeek[accountId] = peek;
+
         _allowBalances(a);
-        emit Acted(accountId, to, index);
+        emit Acted(accountId, to, index, peekViewer);
     }
 
     // ---------------------------------------------------------------------
     // Recovery
     // ---------------------------------------------------------------------
 
-    /// @notice Recovery paper: cuts off the old phone, replaces the viewers and the savings tag,
+    /// @notice Recovery paper: cuts off the old phone, replaces the daily viewer and the savings tag,
     ///         and cancels every pending move. Balances are re-encrypted into new handles so that
     ///         old viewers keep no access to the new values.
     function recover(
         uint256 accountId,
         address newPhoneKey,
         address newDailyViewer,
-        address newSavingsViewer,
         bytes32 newSalt,
         externalEuint128 encNewTag,
         bytes calldata inputProof
     ) external {
         Account storage a = _account(accountId);
         if (msg.sender != a.recoveryKey) revert NotRecoveryKey();
-        if (newPhoneKey == address(0) || newDailyViewer == address(0) || newSavingsViewer == address(0)) revert ZeroAddress();
+        if (newPhoneKey == address(0) || newDailyViewer == address(0)) revert ZeroAddress();
         if (newPhoneKey != a.phoneKey && accountOfPhoneKey[newPhoneKey] != 0) revert KeyInUse();
 
         delete accountOfPhoneKey[a.phoneKey];
         accountOfPhoneKey[newPhoneKey] = accountId;
         a.phoneKey = newPhoneKey;
         a.dailyViewer = newDailyViewer;
-        a.savingsViewer = newSavingsViewer;
         a.salt = newSalt;
 
         a.savingsTag = FHE.fromExternal(encNewTag, inputProof);
@@ -258,14 +267,13 @@ abstract contract HesokuriCore {
             address phoneKey,
             address recoveryKey,
             address dailyViewer,
-            address savingsViewer,
             bytes32 salt,
             uint64 head,
             uint64 tail
         )
     {
         Account storage a = _account(accountId);
-        return (a.phoneKey, a.recoveryKey, a.dailyViewer, a.savingsViewer, a.salt, a.head, a.tail);
+        return (a.phoneKey, a.recoveryKey, a.dailyViewer, a.salt, a.head, a.tail);
     }
 
     function dailyOf(uint256 accountId) external view returns (euint64) {
@@ -274,6 +282,12 @@ abstract contract HesokuriCore {
 
     function savingsOf(uint256 accountId) external view returns (euint64) {
         return _account(accountId).savings;
+    }
+
+    /// @notice Handle of the peek written by the latest act. Only that act's peekViewer may decrypt it.
+    function lastPeekOf(uint256 accountId) external view returns (euint64) {
+        _account(accountId);
+        return _lastPeek[accountId];
     }
 
     function slotOf(uint256 accountId, uint256 index) external view returns (euint64 amount, uint64 readyAt) {
@@ -316,7 +330,6 @@ abstract contract HesokuriCore {
         FHE.allowThis(a.daily);
         FHE.allow(a.daily, a.dailyViewer);
         FHE.allowThis(a.savings);
-        FHE.allow(a.savings, a.savingsViewer);
     }
 
     function _account(uint256 accountId) private view returns (Account storage a) {

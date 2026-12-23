@@ -1,0 +1,40 @@
+// Public, non-secret chain facts shared by the site, the app and the scripts.
+export const CHAIN_ID = 97;
+export const BSC_RPC = "https://bsc-testnet-dataseed.bnbchain.org";
+export const SEPOLIA_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
+export const EXPLORER = "https://testnet.bscscan.com";
+export const CUSDC = "0xbD875FBC6048461f703691793049Da082CeF9e78" as const; // Zama cUSDCMock (BNB testnet)
+export const USDC = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC" as const; // underlying USDCMock
+export const txUrl = (h: string) => `${EXPLORER}/tx/${h}`;
+export const addrUrl = (a: string) => `${EXPLORER}/address/${a}`;
+
+export const hesokuriAbi = [
+  { type: "function", name: "dailyOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { type: "function", name: "savingsOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { type: "function", name: "slotOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }, { name: "index", type: "uint256" }], outputs: [{ name: "amount", type: "bytes32" }, { name: "readyAt", type: "uint64" }] },
+  { type: "function", name: "accountOfPhoneKey", stateMutability: "view", inputs: [{ name: "", type: "address" }], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "delay", stateMutability: "pure", inputs: [], outputs: [{ type: "uint64" }] },
+  { type: "function", name: "getAccount", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [
+    { name: "phoneKey", type: "address" }, { name: "recoveryKey", type: "address" }, { name: "dailyViewer", type: "address" },
+    { name: "savingsViewer", type: "address" }, { name: "salt", type: "bytes32" }, { name: "head", type: "uint64" }, { name: "tail", type: "uint64" } ] },
+  { type: "function", name: "createAccount", stateMutability: "nonpayable", inputs: [
+    { name: "recoveryKey", type: "address" }, { name: "dailyViewer", type: "address" }, { name: "savingsViewer", type: "address" },
+    { name: "salt", type: "bytes32" }, { name: "encTag", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "deposit", stateMutability: "nonpayable", inputs: [
+    { name: "accountId", type: "uint256" }, { name: "encAmount", type: "bytes32" }, { name: "encToSavings", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [] },
+  { type: "function", name: "act", stateMutability: "nonpayable", inputs: [
+    { name: "accountId", type: "uint256" }, { name: "to", type: "address" }, { name: "encAmount", type: "bytes32" }, { name: "encMove", type: "bytes32" },
+    { name: "encTag", type: "bytes32" }, { name: "encCancel", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [] },
+  { type: "function", name: "recover", stateMutability: "nonpayable", inputs: [
+    { name: "accountId", type: "uint256" }, { name: "newPhoneKey", type: "address" }, { name: "newDailyViewer", type: "address" },
+    { name: "newSavingsViewer", type: "address" }, { name: "newSalt", type: "bytes32" }, { name: "encNewTag", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [] },
+] as const;
+
+export const tokenAbi = [
+  { type: "function", name: "mint", stateMutability: "nonpayable", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [] },
+  { type: "function", name: "approve", stateMutability: "nonpayable", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [{ type: "bool" }] },
+  { type: "function", name: "wrap", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [] },
+  { type: "function", name: "setOperator", stateMutability: "nonpayable", inputs: [{ name: "operator", type: "address" }, { name: "until", type: "uint48" }], outputs: [] },
+  { type: "function", name: "isOperator", stateMutability: "view", inputs: [{ type: "address" }, { type: "address" }], outputs: [{ type: "bool" }] },
+  { type: "function", name: "confidentialBalanceOf", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "bytes32" }] },
+] as const;

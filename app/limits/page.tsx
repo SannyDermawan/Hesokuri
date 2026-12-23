@@ -1,0 +1,51 @@
+import "../../components/doc.css";
+import "../../components/site.css";
+import Footer from "../../components/Footer";
+import { SOURCES } from "../../lib/sources";
+import { LINKS } from "../../lib/site";
+
+export const metadata = { title: "Limits · Hesokuri" };
+
+const LIMITS: [string, string, string][] = [
+  ["A robber who knows you are rich can keep pushing", "The app cannot solve this", "Keep an everyday balance that fits your life, for example about $2,000 if people know you are wealthy"],
+  ["You cannot prove that your money is all gone", "The app cannot solve this", "Same as above"],
+  ["The everyday balance can be lost", "By design", "Keep only what you can afford to lose there"],
+  ["You wait 72 hours too", "By design: a fast way out for you is a fast way out for him", "Keep emergency money in the everyday balance or outside Hesokuri. Ask three days ahead"],
+  ["The 5 words are handed over and you are held for more than 72 hours", "The app cannot solve this", "None"],
+  ["The robber takes your phone and every code", "Reduced by the recovery sheet", "Use the sheet before the 72 hours end"],
+  ["The robber finds the recovery sheet", "The risk remains", "Keep it in a bank box or with family, never at home"],
+  ["You forget the 5 words", "Reduced by the recovery sheet", "Keep the sheet safe"],
+  ["The first deposit amount is public", "Reduced by private transfers after it", "Deposit in steps"],
+  ["It depends on Zama's network and the stablecoin issuer", "Openly acknowledged", "Do not keep everything in one place"],
+  ["Not audited", "Test network only", "Do not use real money"],
+];
+
+export default function Limits() {
+  return (
+    <main>
+      <div className="w doc">
+        <a className="back" href="/">← Hesokuri</a>
+        <h1>What it cannot do</h1>
+        <p className="intro">Hesokuri protects money, not people. It cannot stop violence. Here is every limit we know about.</p>
+        <div className="scroll">
+          <table>
+            <thead><tr><th>Limit</th><th>Status</th><th>What you can do</th></tr></thead>
+            <tbody>{LIMITS.map(([a, b, c]) => <tr key={a}><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <h2>Measured, not promised</h2>
+        <p>Whether the chain can tell who uses savings is something we test, not assume. The results, including anything that leaks, are in the <a className="u" href={LINKS.traceReport}>trace report</a>.</p>
+        <h2 id="sources">Sources</h2>
+        <p>These are reports by victims or police, not court findings. “Leo” is an example character, not one of the victims.</p>
+        <ol>
+          <li><a className="u" href={SOURCES.certik.url}>{SOURCES.certik.name}</a>: 52 verified physical attacks in the first half of 2026, $124.1M at stake (up from $10.5M).</li>
+          <li><a className="u" href={SOURCES.bali2026.url}>BaliNews</a> and <a className="u" href={SOURCES.bali2026b.url}>Hey Bali</a>: July 2026, a man reported being held about 30 hours until he gave up his crypto password.</li>
+          <li><a className="u" href={SOURCES.bali2024.url}>Jakarta Globe</a> and <a className="u" href={SOURCES.bali2024b.url}>The Bali Times</a>: December 2024, a man reported being taken to a villa and forced to send about $214,000, police say.</li>
+          <li><a className="u" href={SOURCES.bali2025.url}>The Jakarta Post</a>: October 2025, a man reported being kidnapped and forced to send about $4,600.</li>
+          <li><a className="u" href={SOURCES.bali2025b.url}>Jakarta Globe</a>: July 2025, a man was reportedly kidnapped and forced to pay a crypto “debt”; police arrested four suspects.</li>
+        </ol>
+      </div>
+      <Footer />
+    </main>
+  );
+}

@@ -1,0 +1,46 @@
+import "../../components/doc.css";
+import "../../components/site.css";
+import Footer from "../../components/Footer";
+import { LINKS } from "../../lib/site";
+
+export const metadata = { title: "What stays encrypted · Hesokuri" };
+
+const ROWS: [string, boolean, string][] = [
+  ["Everyday balance", false, "The daily viewer key, opened by your PIN or your password"],
+  ["Savings balance", false, "The savings viewer key, opened only by your 5 words"],
+  ["Amount you send", false, "You and the person who receives it"],
+  ["Requests to move savings, and cancels", false, "Nobody sees them in the everyday view. Only the savings key can read a request"],
+  ["Sender and receiver addresses", true, "Everyone"],
+  ["Time of each transaction", true, "Everyone"],
+  ["Amount when plain USDC is wrapped into the private token", true, "Everyone"],
+  ["That keys were replaced with the recovery sheet (not why)", true, "Everyone"],
+];
+
+export default function Privacy() {
+  return (
+    <main>
+      <div className="w doc">
+        <a className="back" href="/">← Hesokuri</a>
+        <h1>What stays encrypted</h1>
+        <p className="intro">Hesokuri keeps two balances. Both are encrypted on BNB Chain with Zama&apos;s FHE, so the contract can add, subtract and compare them without anyone seeing the numbers.</p>
+        <div className="scroll">
+          <table>
+            <thead><tr><th>Data</th><th>Public?</th><th>Who can open it</th></tr></thead>
+            <tbody>{ROWS.map(([d, pub, who]) => <tr key={d}><td>{d}</td><td className={pub ? "yes" : "no"}>{pub ? "Yes" : "No"}</td><td>{who}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <h2>Every action looks the same</h2>
+        <p>Sending money, asking to move savings, cancelling a request and the Refresh button all call the same function with the same encrypted fields. Fields you do not use are filled with an encrypted zero, and every action writes one savings request slot, even when it is empty. We measured this on BNB testnet: see the <a className="u" href={LINKS.traceReport}>trace report</a>.</p>
+        <h2>What stays on your phone</h2>
+        <ul className="list">
+          <li>Two locked copies of the same everyday keys: one opened by your PIN, one by your password. Everyone has both.</li>
+          <li>Your 5 words are never stored. When you type them, the app turns them into the savings key with Argon2id, uses it, and forgets it.</li>
+          <li>No history of your transactions. Everyone sees the same line: “History is not kept on this device”.</li>
+        </ul>
+        <h2>Who holds what</h2>
+        <p>There is no admin, owner, pause or upgrade in the contract. We cannot see your balances, freeze your money or change the 72-hour rule. The contract code and the tests are on <a className="u" href={LINKS.repo}>GitHub</a>.</p>
+      </div>
+      <Footer />
+    </main>
+  );
+}

@@ -1,0 +1,85 @@
+// Sets up the demo account "Leo" on HesokuriDemo (2-minute wait). TEST MONEY ONLY.
+// Leo's demo PIN, password and five words are public on purpose: they only open test money.
+// Steps: keys -> account -> deposit $250,300 to savings -> ask to move $300 -> wait 2 min -> refresh.
+// Result: daily $300 (PIN and password), savings $250,000 (five words), one finished move.
+import { writeFileSync, existsSync, readFileSync } from "node:fs";
+import { privateKeyToAccount } from "viem/accounts";
+import { parseEther } from "viem";
+import { connect, loadDeploy, ensureKey, walletFor, userDecrypt, sleep, rand128 } from "./testnet-lib.ts";
+import { deposit, act, safeGasPrice } from "./testnet-account.ts";
+import { generateSecretWords, deriveSavings, makeWraps, randomSalt } from "../lib/keys/index.ts";
+
+const FILE = "deployments/demo.json";
+const base = await connect();
+const d = loadDeploy();
+const t = { ...base, d };
+const C = d.HesokuriDemo.address;
+let demo: any = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : null;
+
+const phoneKey = ensureKey("LEO_PHONE_KEY");
+const dailyViewerKey = ensureKey("LEO_DAILY_VIEWER_KEY");
+const recoveryKey = ensureKey("LEO_RECOVERY_KEY");
+const phone = walletFor(phoneKey);
+
+if (!demo) {
+  const salt = randomSalt();
+  const words = generateSecretWords(5).join(" ");
+  const pin = "482916";
+  const password = "harbor-lights-at-dusk";
+  const sav = await deriveSavings(words, salt);
+  const wraps = await makeWraps(pin, password, salt, { phoneKey, dailyViewerKey });
+  demo = {
+    label: "DEMO ACCOUNT. Test money on BNB testnet only. These codes are public on purpose.",
+    chainId: 97, contract: C, salt, pin, password, words, wraps,
+    phoneKeyAddress: phone.account.address,
+    dailyViewer: privateKeyToAccount(dailyViewerKey).address,
+    savingsViewer: sav.savingsViewer,
+    recovery: privateKeyToAccount(recoveryKey).address,
+    txs: {},
+  };
+  writeFileSync(FILE, JSON.stringify(demo, null, 2) + "\n");
+}
+const save = () => writeFileSync(FILE, JSON.stringify(demo, null, 2) + "\n");
+
+// gas for Leo's phone key
+const bal = await base.pc.getBalance({ address: phone.account.address });
+if (bal < parseEther("0.004")) {
+  const h = await base.deployer.sendTransaction({ to: phone.account.address, value: parseEther("0.006"), gasPrice: await safeGasPrice(base.pc) });
+  await base.pc.waitForTransactionReceipt({ hash: h });
+  demo.txs.fundPhone = h; save();
+}
+
+const c = await base.viem.getContractAt("HesokuriDemo", C, { client: { wallet: phone } });
+let id = await c.read.accountOfPhoneKey([phone.account.address]);
+if (id === 0n) {
+  const sav = await deriveSavings(demo.words, demo.salt);
+  const { encryptedValues, inputProof } = await base.fhevm.client.encryptValues({ values: [{ type: "euint128", value: sav.tag }], contractAddress: C, userAddress: phone.account.address });
+  const h = await c.write.createAccount([demo.recovery, demo.dailyViewer, demo.savingsViewer, demo.salt, encryptedValues[0], inputProof], { gasPrice: await safeGasPrice(base.pc) });
+  await base.pc.waitForTransactionReceipt({ hash: h });
+  demo.txs.createAccount = h;
+  id = await c.read.accountOfPhoneKey([phone.account.address]);
+}
+demo.accountId = String(id); save();
+
+if (!demo.txs.deposit) {
+  demo.txs.deposit = await deposit(t, "HesokuriDemo", base.deployer, id, 250_300n * 1_000_000n, true); save();
+}
+const sav = await deriveSavings(demo.words, demo.salt);
+if (!demo.txs.move) {
+  const r = await act(t, "HesokuriDemo", phone, id, { to: phone.account.address, move: 300n * 1_000_000n, tag: sav.tag });
+  demo.txs.move = r.hash; demo.moveSlot = 0; save();
+  console.log("move requested", r.hash);
+}
+if (!demo.txs.refresh) {
+  console.log("waiting 125 s for the demo wait to pass");
+  await sleep(125_000);
+  const r = await act(t, "HesokuriDemo", phone, id, { to: phone.account.address, tag: rand128() });
+  demo.txs.refresh = r.hash; save();
+}
+const ch = await base.viem.getContractAt("HesokuriDemo", C);
+const [dailyH, savH] = [await ch.read.dailyOf([id]), await ch.read.savingsOf([id])];
+const daily = (await userDecrypt(base.fhevm, dailyViewerKey, C, [dailyH]))[0];
+const savings = (await userDecrypt(base.fhevm, sav.savingsViewerKey, C, [savH]))[0];
+demo.check = { at: new Date().toISOString(), daily: String(daily), savings: String(savings), dailyHandle: dailyH, savingsHandle: savH };
+save();
+console.log("Leo daily", daily, "savings", savings);
