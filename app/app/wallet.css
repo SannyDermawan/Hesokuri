@@ -44,6 +44,15 @@ textarea.inp { display: block; height: auto; padding: 16px 18px; margin-top: 24p
 .chip { height: 36px; padding: 0 16px; border-radius: 99px; background: var(--p2); font-weight: 700; font-size: 14px; flex: none; }
 .chip:hover { background: rgba(255,255,255,.18); }
 
+.lrow { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-bottom: 6px; }
+.lrow label { margin: 0; }
+.pinbox { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.pinbox i { height: 62px; border: 1px solid rgba(255,255,255,.18); border-radius: 16px; background: var(--p); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 26px; font-weight: 700; transition: border-color .2s, background .2s; }
+.pinbox i.in { background: var(--p2); }
+.pinbox:focus-within i.at { border-color: var(--hot); background: rgba(255,75,31,.07); }
+.pinbox input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; font-size: 16px; cursor: text; }
+.gap { height: 18px; }
+
 /* before the wallet is open: form left, picture right */
 .gate { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(460px, 42%) minmax(0, 1fr); }
 .gate-l { display: flex; flex-direction: column; padding: 32px 40px 28px; min-width: 0; }
@@ -63,7 +72,7 @@ textarea.inp { display: block; height: auto; padding: 16px 18px; margin-top: 24p
 @keyframes arrive { from { opacity: 0; transform: scale(1.03); } }
 .prog { text-align: right; font-size: 14px; color: var(--dim); }
 .steps { display: flex; gap: 5px; justify-content: flex-end; margin-bottom: 6px; }
-.steps i { width: 26px; height: 4px; border-radius: 3px; background: rgba(255,255,255,.18); transition: background .4s; }
+.steps i { width: 20px; height: 4px; border-radius: 3px; background: rgba(255,255,255,.18); transition: background .4s; }
 .steps i.on { background: var(--hot); }
 
 .head { display: flex; gap: 16px; align-items: flex-start; }
@@ -145,6 +154,7 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
 .eye2 { width: 36px; height: 36px; display: grid; place-items: center; color: rgba(255,255,255,.8); }
 .bal { font-size: 84px; font-weight: 200; letter-spacing: -.05em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .bal.load { animation: blink 1.4s infinite; }
+.wl [hidden] { display: none; }
 .wl .bnote { font-size: 15px; color: rgba(255,255,255,.84); margin-top: 6px; }
 .bbtn { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .wl .bbtn .pill { height: 44px; background: rgba(14,3,3,.5); }
@@ -261,7 +271,8 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
   code.addr { font-size: 13px; }
   .pair .choice { padding: 14px 12px; gap: 10px; }
   .prog p { font-size: 13px; }
-  .steps i { width: 20px; }
+  .steps i { width: 14px; }
+  .pinbox { gap: 7px; }
 }
 @media print {
   body * { visibility: hidden; }
