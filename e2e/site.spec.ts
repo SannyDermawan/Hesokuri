@@ -28,6 +28,7 @@ test("rob both wallets, the 72-hour slider and cancel", async ({ page }) => {
   const slider = page.getByRole("slider", { name: "Hours passed" });
   await slider.fill("72");
   await expect(page.locator(".hrs")).toHaveText("0h");
+  await slider.fill("40"); // cancelling is only possible before the wait ends
   await page.getByRole("button", { name: "Cancel with recovery sheet" }).click();
   await expect(page.locator(".hrs")).toHaveText("Cancelled");
 });
