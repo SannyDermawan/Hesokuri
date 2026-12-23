@@ -212,9 +212,18 @@ Hesokuri protects money, not people. It cannot stop violence.
 
 1. Fix the first two points under "What this version does not do yet", then deploy again and repeat the trace test.
 2. Get an independent audit of `HesokuriCore` and of how the app handles keys.
-3. Run a small private pilot on testnet with people whose wealth is public: founders, speakers, traders.
+3. Run a private pilot on testnet with about 10 people whose wealth is public: founders, speakers, traders.
 4. Move to BNB Chain mainnet. Zama's [core contracts are already there](https://docs.zama.org/protocol/addresses/mainnet/core). A confidential stablecoin is not: Zama's [token list](https://docs.zama.org/protocol/addresses/mainnet/apps) had none there on 23 December 2026.
-5. Offer the savings slot to existing wallets. The more wallets have one, the less it says about you.
+5. Build the integration kit and offer it to existing wallets.
+
+## Business model: a savings slot for every wallet
+
+Competing with wallets that people already use is hard, so we want to sell to them instead. Our app is the working proof. Next, a wallet adds our contract and lock screen, and its users get a hidden savings slot without changing apps. The more ordinary wallets have one, the less it says about its owner.
+
+- **Users** pay only network fees. A premium tier, or a fee based on savings, would reveal who has money.
+- **Wallet teams** pay for integration, updates and support. The code stays open (MIT). Prices will follow our talks with them.
+
+This is a plan. The kit is not built yet, and no wallet has agreed.
 
 ## Tech stack and layout
 
