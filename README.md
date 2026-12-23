@@ -2,7 +2,7 @@
 
 **A crypto wallet that hides your savings when someone forces you to open it.**
 
-Your PIN and your everyday password both open the same small balance. Five secret words, typed in the same password box, open your savings, which can only move 72 hours after you ask. Both balances are encrypted on BNB Chain with Zama's FHE, so a robber who looks up your address sees no balance either. *Hesokuri* is the Japanese word for money you save in secret.
+Your PIN and your everyday password both open the same small balance. Five secret words, typed in the same password box, open your savings, which can only move 72 hours after you ask. ([Why not two PINs?](#why-not-two-pins)) Both balances are encrypted on BNB Chain with Zama's FHE, so a robber who looks up your address sees no balance either. *Hesokuri* is the Japanese word for money you save in secret.
 
 **What that looks like:** Leo, our example user, has $250,300 in test money. A robber makes Leo open the wallet, first with the PIN, then with a password. Both show **$300**. The other **$250,000** never appears.
 
@@ -75,6 +75,24 @@ flowchart LR
   C -- "compare, add, select" --> Z[Zama FHE]
   Z -- "only the right key can read" --> A
 ```
+
+## Why not two PINs?
+
+One PIN for the small balance and one for the vault would be easier to remember. It fails when the robber keeps the phone. The locked codes sit in the browser's storage, so he can copy them and guess on his own computer, where no app can limit his tries.
+
+| | Two PINs | PIN and words |
+|---|---|---|
+| Codes to try for the vault | 1,000,000 | About 28 billion billion (7,776^5) |
+| Time to try them all, our estimate* | About 9 hours | Billions of years |
+| What he learns | Whether a vault exists, and its code | The PIN and the small balance |
+
+Ledger can link a [second PIN to hidden accounts](https://www.ledger.com/academy/passphrase-an-advanced-security-feature), but its device [resets after three wrong tries](https://www.ledger.com/academy/topics/security/ledger-pin-code-what-you-need-to-know). A browser cannot do that.
+
+**Why an everyday password too?** Every wallet shows **Use password**, so a robber will ask for it. You need a harmless answer.
+
+**The cost:** you have more words to remember, and a robber who knows the app can still ask for the other code. Two PINs would not stop that either.
+
+<sub>* We measured about 0.26 seconds per guess on one core (Argon2id, 64 MiB, 3 passes) and assumed 8 cores. Faster hardware needs less time.</sub>
 
 ## What stays encrypted, and who can decrypt it
 
@@ -185,7 +203,7 @@ Hesokuri protects money, not people. It cannot stop violence.
 **What this version does not do yet**
 - "Cancel all" cannot stop a request whose 72 hours have already passed. It settles first.
 - Each action settles at most two ready requests, so after many actions a move can take longer than 72 hours. Press Refresh again.
-- If someone copies the phone's storage, they can try to guess the 6-digit PIN offline. It opens only the everyday balance.
+- If someone copies the phone's storage, they can try to guess the 6-digit PIN offline. That is why it guards only the everyday balance.
 - The first deposit amount is public, and so are the times of your transactions. Opening savings looks like a Refresh, but a long record of openings could show a pattern.
 - It depends on Zama's network, on the stablecoin issuer, and on using the official app: a modified one could leave a different trail.
 - It has not been audited.
