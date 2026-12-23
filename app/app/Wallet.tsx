@@ -96,7 +96,7 @@ function Progress({ n, names }: { n: number; names: string[] }) {
 }
 
 const CREATE_ART: [Art, string][] = [
-  ["robber", "Both codes show this balance, so there is nothing else to give away."],
+  ["robber", "Both codes open the same balance. This is all they show."],
   ["vault", "Nobody can skip the wait. Not a robber, not you, not us."],
   ["savings", "Only these words open the savings."],
   ["vault", "The sheet cancels every move that is still waiting."],
@@ -159,8 +159,8 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
     <Gate art={CREATE_ART[step][0]} caption={CREATE_ART[step][1]} top={<Progress n={step} names={["Codes", "Waiting time", "Secret words", "Recovery sheet", "Test fees"]} />}>
       {step === 0 && <>
         <Head title="Choose your codes">Your PIN and your password open the same everyday money. Give either one if someone forces you.</Head>
-        <Secret id="pin" label="6-digit PIN" numeric maxLength={6} value={pin} onChange={(x) => setPin(x.replace(/\D/g, ""))} eye="Show PIN" focus />
-        <Secret id="pw" label="Password (8+ characters)" value={pw} onChange={setPw} onEnter={codes} eye="Show password" />
+        <Secret id="pin" label="6-digit PIN" numeric maxLength={6} value={pin} onChange={(x) => { setPin(x.replace(/\D/g, "")); setErr(""); }} eye="Show PIN" focus />
+        <Secret id="pw" label="Password (8+ characters)" value={pw} onChange={(x) => { setPw(x); setErr(""); }} onEnter={codes} eye="Show password" />
         <div className="err" role="alert">{err}</div>
         <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" onClick={codes}>Next</button></div>
       </>}
@@ -264,7 +264,9 @@ function Home({ s, sav, setSav, lock, recover }: { s: Session; sav: Savings | nu
   const C = s.wallet.contract; const id = BigInt(s.wallet.accountId);
   const me = privateKeyToAccount(s.keys.phoneKey).address;
   const busy = st?.kind === "wait";
-  const go = (v: View) => { if (v !== "savings") setSav(null); setView(v); window.scrollTo?.(0, 0); };
+  // Moving to another screen also clears a finished message, so nothing old is left on show.
+  const go = (v: View) => { if (v !== "savings") setSav(null); setSt((x) => (x?.kind === "wait" ? x : null)); setView(v); window.scrollTo?.(0, 0); };
+  const home = () => { setView("home"); window.scrollTo?.(0, 0); };
 
   const readDaily = useCallback(async () => {
     setFailed(false);
@@ -288,9 +290,9 @@ function Home({ s, sav, setSav, lock, recover }: { s: Session; sav: Savings | nu
   const demo = C === CONTRACTS.HesokuriDemo;
   const body = view === "open-savings" ? <OpenSavings s={s} onOpen={(x) => { setSav(x); setView("savings"); }} back={() => go("home")} />
     : view === "savings" && sav ? <SavingsView s={s} sav={sav} act={act} back={() => go("home")} />
-    : view === "send" ? <Send busy={busy} daily={daily} fee={fee} back={() => go("home")} go={(to, amt) => run("Send", async () => (await act({ to, amount: amt })).hash, () => go("home"), false)} />
+    : view === "send" ? <Send busy={busy} daily={daily} fee={fee} back={() => go("home")} go={(to, amt) => run("Send", async () => (await act({ to, amount: amt })).hash, home, false)} />
     : view === "receive" ? <Receive me={me} fee={fee} back={() => go("home")} deposit={() => go("deposit")} />
-    : view === "deposit" ? <Deposit s={s} busy={busy} back={() => go("home")} run={run} />
+    : view === "deposit" ? <Deposit s={s} busy={busy} back={() => go("home")} done={home} run={run} />
     : view === "activity" ? <Activity me={me} />
     : view === "settings" ? <Settings me={me} C={C} demo={demo} recover={recover} />
     : (
@@ -350,9 +352,9 @@ function Send({ busy, daily, fee, back, go }: { busy: boolean; daily: bigint | n
   return (
     <div className="flow">
       <Head title="Send" back={back} />
-      <div className="field"><label htmlFor="to">To address</label><input id="to" className="inp mono" autoComplete="off" spellCheck={false} value={to} onChange={(e) => setTo(e.target.value.trim())} placeholder="0x…" autoFocus /></div>
+      <div className="field"><label htmlFor="to">To address</label><input id="to" className="inp mono" autoComplete="off" spellCheck={false} value={to} onChange={(e) => { setTo(e.target.value.trim()); setErr(""); }} placeholder="0x…" autoFocus /></div>
       <div className="field"><label htmlFor="amt">Amount (test USD)</label>
-        <div className="money"><i>$</i><input id="amt" inputMode="decimal" autoComplete="off" value={a} onChange={(e) => setA(e.target.value)} onKeyDown={(e) => e.key === "Enter" && review()} placeholder="0" />{daily ? <button type="button" className="chip" onClick={() => setA(plain(daily))}>Max</button> : null}</div>
+        <div className="money"><i>$</i><input id="amt" inputMode="decimal" autoComplete="off" value={a} onChange={(e) => { setA(e.target.value); setErr(""); }} onKeyDown={(e) => e.key === "Enter" && review()} placeholder="0" />{daily ? <button type="button" className="chip" onClick={() => setA(plain(daily))}>Max</button> : null}</div>
         <p className="hint">You have {daily === null ? "…" : usd(daily)}.</p></div>
       <div className="err" role="alert">{err}</div>
       <div className="stack"><button className="pill hot" onClick={review}>Review</button></div>
@@ -407,7 +409,7 @@ function Settings({ me, C, demo, recover }: { me: string; C: string; demo: boole
   );
 }
 
-function Deposit({ s, busy, back, run }: { s: Session; busy: boolean; back: () => void; run: Run }) {
+function Deposit({ s, busy, back, done, run }: { s: Session; busy: boolean; back: () => void; done: () => void; run: Run }) {
   const [a, setA] = useState("300"); const [toSav, setToSav] = useState(false); const [err, setErr] = useState("");
   const me = privateKeyToAccount(s.keys.phoneKey).address;
   const go = () => {
@@ -431,12 +433,12 @@ function Deposit({ s, busy, back, run }: { s: Session; busy: boolean; back: () =
       const { encryptedValues: e, inputProof } = await encrypt(s.wallet.contract, me, [{ type: "euint64", value: v }, { type: "ebool", value: toSav }]);
       const h = await wc.writeContract({ address: s.wallet.contract, abi: hesokuriAbi, functionName: "deposit", args: [BigInt(s.wallet.accountId), e[0], e[1], inputProof], gas: 3_000_000n, gasPrice: gp });
       await wait(h); return h;
-    }, back);
+    }, done);
   };
   return (
     <div className="flow">
       <Head title="Add test money" back={back}>Free test dollars, made for you on BNB testnet.</Head>
-      <div className="field"><label htmlFor="dep">Amount of test money</label><div className="money"><i>$</i><input id="dep" inputMode="decimal" autoComplete="off" value={a} onChange={(e) => setA(e.target.value)} /></div></div>
+      <div className="field"><label htmlFor="dep">Amount of test money</label><div className="money"><i>$</i><input id="dep" inputMode="decimal" autoComplete="off" value={a} onChange={(e) => { setA(e.target.value); setErr(""); }} /></div></div>
       <p className="lbl">Where it goes (encrypted)</p>
       <div className="pair"><Choice on={!toSav} name="Everyday" text="Send it any time." pick={() => setToSav(false)} /><Choice on={toSav} name="Savings" text="Opens with your 5 words." pick={() => setToSav(true)} /></div>
       <p className="hint">The amount you add is public on the chain. Where it goes, and every amount after, is not.</p>
@@ -485,7 +487,7 @@ function SavingsView({ s, sav, act, back }: { s: Session; sav: Savings; act: Ret
   const [delay, setDelay] = useState<number>(0);
   const [st, setSt] = useState<Status>(null); const [a, setA] = useState(""); const [err, setErr] = useState("");
   // Requests made while savings are open. Only in memory: closing savings forgets them.
-  const [asked, setAsked] = useState<{ v: bigint; at: number }[]>([]);
+  const [asked, setAsked] = useState<{ v: bigint; since: number }[]>([]);
   const [now, setNow] = useState(0);
   const C = s.wallet.contract; const busy = st?.kind === "wait";
   const run = useCallback(async (label: string, o: { move?: bigint; cancel?: boolean }, after?: () => void) => {
@@ -503,7 +505,7 @@ function SavingsView({ s, sav, act, back }: { s: Session; sav: Savings; act: Ret
   useEffect(() => { if (!asked.length) return; setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [asked.length]);
   const ask = () => {
     const v = parseUsd(a); if (v === null || v === 0n) return setErr("Check the amount."); setErr("");
-    run("Ask to move", { move: v }, () => { setAsked((x) => [...x, { v, at: Date.now() + delay * 1000 }]); setA(""); });
+    run("Ask to move", { move: v }, () => { setNow(Date.now()); setAsked((x) => [...x, { v, since: Date.now() }]); setA(""); });
   };
   return (
     <div className="cols">
@@ -517,7 +519,7 @@ function SavingsView({ s, sav, act, back }: { s: Session; sav: Savings; act: Ret
         <div className="spot"><StatusLine st={st} close={() => setSt(null)} /></div>
         <section className="panel move">
           <div className="field"><label htmlFor="mv">Move to everyday money</label>
-            <div className="money"><i>$</i><input id="mv" inputMode="decimal" autoComplete="off" value={a} onChange={(e) => setA(e.target.value)} placeholder="0" />{bal ? <button type="button" className="chip" onClick={() => setA(plain(bal))}>Max</button> : null}</div></div>
+            <div className="money"><i>$</i><input id="mv" inputMode="decimal" autoComplete="off" value={a} onChange={(e) => { setA(e.target.value); setErr(""); }} placeholder="0" />{bal ? <button type="button" className="chip" onClick={() => setA(plain(bal))}>Max</button> : null}</div></div>
           <div className="err" role="alert">{err}</div>
           <div className="stack"><button className="pill hot" disabled={busy} onClick={ask}>Ask to move</button></div>
         </section>
@@ -525,7 +527,7 @@ function SavingsView({ s, sav, act, back }: { s: Session; sav: Savings; act: Ret
       <aside className="rail">
         <section className="panel">
           <h2>Waiting</h2>
-          {asked.length ? <ul className="wait">{asked.map((x, i) => <li key={i}><b>{usd(x.v)}</b><span>{x.at > now ? `ready in ${left(x.at - now)}` : "time is up, press Refresh"}</span></li>)}</ul>
+          {asked.length ? <ul className="wait">{asked.map((x, i) => <li key={i}><b>{usd(x.v)}</b><span>{!delay ? "waiting" : x.since + delay * 1000 > now ? `ready in ${left(Math.min(delay * 1000, x.since + delay * 1000 - now))}` : "time is up, press Refresh"}</span></li>)}</ul>
             : <p className="dimtxt">Nothing asked since you opened savings.</p>}
           <button className="pill out wide" disabled={busy} onClick={() => run("Cancel all requests", { cancel: true }, () => setAsked([]))}>Cancel all</button>
           <p className="hint">Cancel also stops older requests that are still waiting. This list is forgotten when you close savings.</p>
@@ -584,7 +586,7 @@ function Recover({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => 
     <Gate art="sea" top={<Progress n={step} names={["Your sheet", "New codes"]} />}>
       {step === 0 && <>
         <Head title="Use your recovery sheet">This cuts off the old phone, sets new codes and cancels every pending move.</Head>
-        <Secret id="rk" label="Recovery key from your sheet" mono value={rec} onChange={(x) => setRec(x.trim())} onEnter={search} eye="Show the key" focus />
+        <Secret id="rk" label="Recovery key from your sheet" mono value={rec} onChange={(x) => { setRec(x.trim()); setErr(""); }} onEnter={search} eye="Show the key" focus />
         <p className="lbl">Contract on your sheet</p>
         <div className="pair"><Choice on={which === "HesokuriDemo"} name="Demo contract" text={`2-minute wait. ${short(CONTRACTS.HesokuriDemo)}`} pick={() => setWhich("HesokuriDemo")} /><Choice on={which === "Hesokuri"} name="Real contract" text={`72-hour wait. ${short(CONTRACTS.Hesokuri)}`} pick={() => setWhich("Hesokuri")} /></div>
         <div className="err" role="alert">{err}</div>
@@ -592,8 +594,8 @@ function Recover({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => 
       </>}
       {step === 1 && <>
         <Head title="Set new codes">The old PIN, password and 5 words stop working.</Head>
-        <Secret id="np" label="New 6-digit PIN" numeric maxLength={6} value={pin} onChange={(x) => setPin(x.replace(/\D/g, ""))} eye="Show PIN" focus />
-        <Secret id="npw" label="New password" value={pw} onChange={setPw} eye="Show password" />
+        <Secret id="np" label="New 6-digit PIN" numeric maxLength={6} value={pin} onChange={(x) => { setPin(x.replace(/\D/g, "")); setErr(""); }} eye="Show PIN" focus />
+        <Secret id="npw" label="New password" value={pw} onChange={(x) => { setPw(x); setErr(""); }} eye="Show password" />
         <p className="lbl">Your new 5 words. Write them on paper.</p>
         <div className="words">{words.map((x, i) => <span key={i}><i>{i + 1}</i>{x}</span>)}</div>
         <p className="lbl">The recovery key pays this fee. Send it a little test BNB.</p>
