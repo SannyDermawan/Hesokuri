@@ -60,6 +60,7 @@ test("create, add money, send, savings, move after 2 min, cancel, recover", asyn
   await page.getByRole("button", { name: "Send" }).first().click();
   await page.getByLabel("To address").fill(privateKeyToAccount(recovery as Hex).address);
   await page.getByLabel("Amount (test USD)").fill("50");
+  await page.getByRole("button", { name: "Review" }).click();
   await page.getByRole("button", { name: "Send" }).last().click();
   await done(page, "send 50");
   await expect(bal(page)).toHaveText("$450", { timeout: 120_000 });
