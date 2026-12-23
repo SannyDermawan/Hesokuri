@@ -2,7 +2,7 @@ import { LINKS } from "../lib/site";
 import { GitHub, Icon, Mark } from "./Icons";
 
 const COLS: [string, [string, string][]][] = [
-  ["Product", [["Live demo", "/#demo"], ["Try the wallet", "/app"], ["Why 5 words", "/#why"], ["72-hour wait", "/#wait"], ["FAQ", "/#faq"]]],
+  ["Product", [["Live demo", "/#demo"], ["Try the wallet", "/app"], ["Security", "/#why"], ["Privacy", "/#chain"], ["FAQ", "/#faq"]]],
   ["Developers", [["Source code", LINKS.repo], ["Wallet contract", LINKS.hesokuri], ["Demo contract", LINKS.demo], ["Test report", LINKS.testReport]]],
   ["Trust", [["What stays encrypted", "/privacy"], ["Every limit", "/limits"], ["Trace report", LINKS.traceReport], ["News sources", "/limits#sources"]]],
 ];

@@ -7,10 +7,9 @@ import { REPO } from "../lib/site";
 
 const S = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", className: "ic", "aria-hidden": true } as const;
 const ITEMS = [
-  ["The robbery", "duel", <svg key="i" {...S}><path d="M1.4 5.6c2.2-1 4.4-1 6.6 0 2.2-1 4.4-1 6.6 0 .3 3.2-.9 5.6-3.3 5.6-1.6 0-2.4-1.6-3.3-1.6s-1.7 1.6-3.3 1.6C2.3 11.2 1.1 8.8 1.4 5.6z" /><path d="M4.3 7.7h1.2M10.5 7.7h1.2" /></svg>],
-  ["Why 5 words", "why", <svg key="i" {...S}><circle cx="5" cy="11" r="3.2" /><path d="M7.3 8.7 13.8 2.2M11 5l2 2M9 7l1.4 1.4" /></svg>],
-  ["72-hour wait", "wait", <svg key="i" {...S}><circle cx="8" cy="8" r="6.2" /><path d="M8 4.6V8l2.3 1.5" /></svg>],
-  ["Blockchain", "chain", <svg key="i" {...S}><path d="M6.6 9.4a2.7 2.7 0 0 0 3.9 0l2.3-2.3a2.75 2.75 0 0 0-3.9-3.9l-.9.9" /><path d="M9.4 6.6a2.7 2.7 0 0 0-3.9 0L3.2 8.9a2.75 2.75 0 0 0 3.9 3.9l.9-.9" /></svg>],
+  ["Demo", "duel", <svg key="i" {...S}><circle cx="8" cy="8" r="6.2" /><path d="M6.7 5.6v4.8L10.6 8z" fill="currentColor" /></svg>],
+  ["Security", "why", <svg key="i" {...S}><rect x="3" y="7" width="10" height="7" rx="1.8" /><path d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" /></svg>], // the 72-hour wait belongs to it too
+  ["Privacy", "chain", <svg key="i" {...S}><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8z" /><circle cx="8" cy="8" r="1.8" /><path d="M2.6 13.4 13.4 2.6" /></svg>],
   ["FAQ", "faq", <svg key="i" {...S}><circle cx="8" cy="8" r="6.2" /><path d="M6.3 6.2a1.8 1.8 0 0 1 3.5.6c0 1.2-1.8 1.6-1.8 2.6M8 11.6h.01" /></svg>],
 ] as const;
 

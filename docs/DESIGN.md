@@ -29,8 +29,9 @@ The reference for layout and story is the owner's preview (`referensi/pratinjau-
 | Duel | Two piers robbed at the same moment. Left: every bundle flies into the sack, Leo falls to his knees. Right: the robber gets $300, Leo keeps the safe. Repeats every 12 s | `components/three/duelStage.ts`: one renderer, two windows, loaded only when the section is close |
 | Real | Bars grow from zero | CSS height transition on first view |
 | 72 hours | A vault door: the wheel turns as you drag time, bolts slide back at zero, everything spins shut on cancel; the door tilts with the cursor | Three.js, metal shading with an environment map |
+| Why not two PINs | Two locks guessed side by side for 6.2 s, sped up. The PIN runs to its code and opens; the 5 words stay locked. Hours and years are our estimate: 0.26 s a guess, 8 cores. The button plays it again | `components/Why.tsx`, with the robber from `three/chainStage.ts` |
 | Chain | One story in two pages (about 9.5 s, once, when the section is on screen). The robber looks up Leo: the normal page shows $250,300 and notes rain; the Hesokuri page shows two codes, he goes over them with a magnifying glass and gives up. Then the visitor can use the glass, guess the savings (every guess gets the same "maybe") or replay | `components/Chain.tsx` for the pages and timing, `components/three/chainStage.ts` for the robber. Both codes are read live from the demo contract on BNB testnet; recorded ones show, labelled as recorded, until it answers. The $250,300 page is an illustration of a normal wallet |
-| Navbar | Clear over the hero, a glass pill after 10 px of scroll. A white pill slides to the link of the section on screen. Structure and sizes follow the AgentEco bar | `components/Nav.tsx` |
+| Navbar | Clear over the hero, a glass pill after 10 px of scroll. A white pill slides to the link of the section on screen. Demo is the two robberies, Security covers the two PINs and the 72-hour wait, Privacy is the blockchain; Limits has no link, so the pill leaves there | `components/Nav.tsx` |
 
 `prefers-reduced-motion` turns off autoplay, the shaders and every transition. There is no loading screen.
 
@@ -42,4 +43,4 @@ Sizes: 1920×950, 1536×730, 1440×900, 1366×650, 1280×900, 768, 390. Text alw
 
 ## Final visuals
 
-The hero, the duel and the blockchain section are live Three.js scenes with everything built in code: no model files and no downloads apart from the library. The pictures in `public/scene` that start with `hero-`, `duel-` and `robber-` are stills of those same scenes. They show first, and stay with reduced motion or without WebGL. The vault picture of the 72-hour section (`bawah.webp`) is still the Blender render.
+The hero, the duel, the 72-hour vault and the blockchain section are live Three.js scenes with everything built in code: no model files and no downloads apart from the library. The pictures in `public/scene` that start with `hero-`, `duel-` and `robber-` are stills of those same scenes. They show first, and stay with reduced motion or without WebGL. So is the vault door of the 72-hour section (`vault.webp`, `components/three/vaultStage.ts`). The wallet still uses the older Blender picture of a vault (`bawah.webp`).

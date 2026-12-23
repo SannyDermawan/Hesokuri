@@ -46,31 +46,53 @@ test("site is not indexed", async ({ page }) => {
 });
 
 test("navbar floats after scrolling and its buttons have names", async ({ page }) => {
-  await page.goto("/");
+  const slow = { timeout: 20_000 }; // the 3D scenes above can make scrolling slow on a busy machine
+  await page.goto("/", { waitUntil: "load" });
   await expect(page.getByRole("link", { name: "Try the wallet" }).first()).toBeVisible();
-  await page.mouse.wheel(0, 600);
-  await expect(page.locator(".bar")).toHaveClass(/float/);
-  const link = page.locator(".bar a[href='/#wait']");
-  if (await link.isVisible()) { await link.click(); await expect(link).toHaveAttribute("aria-current", "location"); await expect(page.locator(".pil")).toHaveClass(/on/); }
+  await expect(async () => { await page.mouse.wheel(0, 600); await expect(page.locator(".bar")).toHaveClass(/float/, { timeout: 1500 }); }).toPass(slow);
+  if (!(await page.locator(".bar .links").isVisible())) return; // phones have the menu button
+  for (const id of ["duel", "why", "chain", "faq"]) {
+    const link = page.locator(`.bar a[href='/#${id}']`);
+    await link.click();
+    await expect(link).toHaveAttribute("aria-current", "location", slow);
+    await expect(page.locator(".pil")).toHaveClass(/on/, slow);
+  }
+  const box = async (q: string) => (await page.locator(q).boundingBox())!;
+  const logo = await box(".bar .logo"), links = await box(".bar .links"), end = await box(".bar .end");
+  expect(links.x).toBeGreaterThan(logo.x + logo.width);
+  expect(links.x + links.width).toBeLessThan(end.x);
 });
 
 test("why not two PINs: the PIN falls, the words do not", async ({ page }) => {
   await page.goto("/#why");
-  const s = page.locator("#why");
-  await expect(s.getByText("About 9 hours")).toBeVisible({ timeout: 15000 });
+  const s = page.locator("#why"), slow = { timeout: 30_000 };
+  await s.getByRole("button", { name: "Guess again" }).click();
+  await expect(s.locator(".cc.is-run")).toHaveCount(2);
+  await expect(s.getByText("Found it!")).toBeVisible(slow);
+  await expect(s.getByText("About 9 hours")).toBeVisible();
   await expect(s.getByText("Billions of years")).toBeVisible();
   await expect(s.locator(".dev").first()).toHaveClass(/found/);
   await expect(s.locator(".dev").nth(1)).not.toHaveClass(/found/);
-  await s.getByRole("button", { name: "Guess again" }).click();
-  await expect(s.locator(".cc.is-run")).toHaveCount(2);
-  await expect(s.getByText("Found it!")).toBeVisible({ timeout: 20000 });
 });
 
-test("on a desktop every section fills one screen", async ({ page, viewport }) => {
-  test.skip(!viewport || viewport.width < 901);
-  await page.goto("/");
-  const h = await page.locator("main > header, main > section, main > footer").evaluateAll((x) => x.map((e) => e.getBoundingClientRect().height));
-  for (const v of h) expect(v).toBeGreaterThanOrEqual(viewport!.height - 1);
+test("on a desktop every section fits one screen, below the navbar", async ({ page, viewport }) => {
+  test.skip(!viewport || viewport.width !== 1440);
+  // 1520 x 729 is a 1920 x 1080 laptop at 125% with the browser bars open
+  for (const [width, height] of [[1520, 729], [1366, 650], [1440, 900], [1920, 945]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const bad = await page.locator("main > header, main > section, main > footer").evaluateAll((all, vh) => all.flatMap((s) => {
+      const r = s.getBoundingClientRect(), out: string[] = [], name = s.id || s.tagName;
+      if (Math.abs(r.height - vh) > 1) out.push(`${name} is ${Math.round(r.height)} high`);
+      for (const e of s.querySelectorAll("h1, h2, h3, p, button, input, summary, .cc, .pn, .lm, .turn, .base, .cs li, .vault")) {
+        const c = e.getBoundingClientRect(); if (!c.height || e.closest(".sr, .lens")) continue;
+        const rim = e.matches(".vault") ? c.height * .045 : 0; // around the door the picture is only a glow
+        if (c.top + rim < r.top + 76 || c.bottom - rim > r.top + vh) out.push(`${name}: ${e.className || e.tagName} at ${Math.round(c.top - r.top)} to ${Math.round(c.bottom - r.top)}`);
+      }
+      return out;
+    }), height);
+    expect(bad, `${width} x ${height}`).toEqual([]);
+  }
 });
 
 test("blockchain section: the story ends readable, and no guess is confirmed", async ({ page }) => {
