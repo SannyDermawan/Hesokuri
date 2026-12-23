@@ -8,8 +8,8 @@ Your PIN and your password both open the same small everyday balance. Five secre
 
 > Testnet prototype for the BNB Privacy Hackathon (Zama track: Confidential Onchain Finance). Not audited. Do not store real money.
 
-- **Live demo:** https://hesokuri.vercel.app (no wallet, no account: tap PIN, Password, 5 secret words)
-- **Wallet app:** https://hesokuri.vercel.app/app (BNB testnet, test money)
+- **Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account: tap PIN, Password, 5 secret words)
+- **Wallet app:** https://hesokuri-liart.vercel.app/app (BNB testnet, test money)
 - **Contracts:** [Hesokuri, 72 hours](https://testnet.bscscan.com/address/0xdE37F5D952Af2ea20C527bBeBeed781839a0f535) · [HesokuriDemo, 2 minutes](https://testnet.bscscan.com/address/0x442cC1dee0453428e73A84ee794Bda3E2DEeb7b1)
 
 ## The problem
@@ -33,7 +33,7 @@ The Japanese have a word for money you keep in secret: *hesokuri*. We built a wa
 
 ## Try it in 60 seconds
 
-1. Open https://hesokuri.vercel.app. You are the robber.
+1. Open https://hesokuri-liart.vercel.app. You are the robber.
 2. Tap **PIN**, then **Password**. Both show $300, read live from BNB testnet.
 3. Tap **5 secret words**. The safe opens: $250,000.
 4. Scroll: rob both wallets, drag the 72 hours, check the blockchain.
