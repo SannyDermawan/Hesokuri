@@ -1,0 +1,24 @@
+# secrets
+.env
+.env*
+*.key
+# private working files
+internal/
+video/berita/
+Hesokuri-PRD.md
+Hesokuri-PRD.pdf
+PROMPT-Hesokuri.md
+REFERENSI.md
+referensi/
+# build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+artifacts/
+cache/
+typechain-types/
+.vercel/
+playwright-report/
+test-results/
