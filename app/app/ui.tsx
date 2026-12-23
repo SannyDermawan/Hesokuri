@@ -1,6 +1,6 @@
 "use client";
 // Small pieces shared by every wallet screen. Nothing here knows about savings.
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { txUrl } from "../../lib/zama/chain";
 import { qrPath, QR_SIZE } from "./qr";
 
@@ -30,8 +30,10 @@ export function Icon({ n }: { n: IconName }) {
   return <svg className="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[n]} /></svg>;
 }
 
-export function Logo() {
-  return <a className="wlogo" href="/"><svg viewBox="0 0 30 24" fill="none" stroke="#ff4b1f" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 15.5 10.5 7q2-2 4.2 0L27 19" /></svg><span>Hesokuri</span></a>;
+const Mark = () => <><svg viewBox="0 0 30 24" fill="none" stroke="#ff4b1f" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 15.5 10.5 7q2-2 4.2 0L27 19" /></svg><span>Hesokuri</span></>;
+/** `link` only before a wallet exists: the home page explains savings, so the lock screen and the open wallet do not lead there. */
+export function Logo({ link }: { link?: boolean }) {
+  return link ? <a className="wlogo" href="/"><Mark /></a> : <span className="wlogo"><Mark /></span>;
 }
 
 export function StatusLine({ st, close }: { st: Status; close?: () => void }) {
@@ -67,7 +69,7 @@ export function Secret({ id, label, value, onChange, onEnter, numeric, maxLength
       <label htmlFor={id}>{label}</label>
       <div className="box">
         <input id={id} className={`inp${mono ? " mono" : ""}`} type={show ? "text" : "password"} inputMode={numeric ? "numeric" : undefined} maxLength={maxLength} autoFocus={focus}
-          autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={value}
+          autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" value={value}
           onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && value) onEnter?.(); }} />
         <button type="button" className="eye" aria-label={eye} aria-pressed={show} onClick={() => setShow(!show)}><Icon n={show ? "eyeOff" : "eye"} /></button>
       </div>
@@ -76,14 +78,46 @@ export function Secret({ id, label, value, onChange, onEnter, numeric, maxLength
   );
 }
 
+/** Six places for the PIN. The real input lies invisibly on top, so paste and phone keyboards work as usual. */
+export function PinBox({ id, label, value, onChange, onEnter }: { id: string; label: string; value: string; onChange: (v: string) => void; onEnter?: () => void }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="field">
+      <div className="lrow"><label htmlFor={id}>{label}</label><button type="button" className="eye2" aria-label="Show digits" aria-pressed={show} onClick={() => setShow(!show)}><Icon n={show ? "eyeOff" : "eye"} /></button></div>
+      <div className="pinbox">
+        {[0, 1, 2, 3, 4, 5].map((i) => <i key={i} aria-hidden="true" className={i < value.length ? "in" : i === value.length ? "at" : ""}>{i < value.length ? (show ? value[i] : "•") : ""}</i>)}
+        <input id={id} type="password" inputMode="numeric" maxLength={6} autoFocus autoComplete="off" data-1p-ignore="" data-lpignore="true" value={value}
+          onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))} onKeyDown={(e) => { if (e.key === "Enter" && value) onEnter?.(); }} />
+      </div>
+    </div>
+  );
+}
+
+/** One box for five words. What is typed stays in the input: React only learns how many words there are. */
+export function WordsBox({ id, label, box, onCount, onEnter, count, free }: { id: string; label: string; box: RefObject<HTMLInputElement | null>; onCount: (n: number) => void; onEnter: () => void; count: number; free?: boolean }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="field">
+      <div className="lrow"><label htmlFor={id}>{label}</label><button type="button" className="eye2" aria-label="Show what I type" aria-pressed={show} onClick={() => setShow(!show)}><Icon n={show ? "eyeOff" : "eye"} /></button></div>
+      <input id={id} ref={box} className="inp" type={show ? "text" : "password"} autoFocus autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" placeholder={free ? "" : "5 words, with spaces"}
+        onInput={(e) => onCount(e.currentTarget.value.trim().split(/\s+/).filter(Boolean).length)} onKeyDown={(e) => { if (e.key === "Enter") onEnter(); }} />
+      {free ? null : <div className="count" aria-hidden="true">{[1, 2, 3, 4, 5].map((i) => <i key={i} className={count >= i ? "on" : ""} />)}<span>{Math.min(count, 5)} of 5</span></div>}
+    </div>
+  );
+}
+
+export function WordList({ words }: { words: string[] }) {
+  return <div className="words">{words.map((x, i) => <span key={i}><i>{i + 1}</i>{x}</span>)}</div>;
+}
+
 /** The screens before the wallet is open: the form on the left, one picture on the right. */
 export type Art = "savings" | "robber" | "vault" | "sea";
 const ART: Record<Art, string> = { savings: "/scene/hero-savings.webp", robber: "/scene/hero-robbed.webp", vault: "/scene/bawah.webp", sea: "/wallet/sea.webp" };
-export function Gate({ art, caption, top, children, tall }: { art: Art; caption?: ReactNode; top?: ReactNode; children: ReactNode; tall?: boolean }) {
+export function Gate({ art, caption, top, children, tall, link }: { art: Art; caption?: ReactNode; top?: ReactNode; children: ReactNode; tall?: boolean; link?: boolean }) {
   return (
     <div className={`gate${tall ? " tall" : ""}`}>
       <div className="gate-l">
-        <header className="gate-h"><Logo />{top}</header>
+        <header className="gate-h"><Logo link={link} />{top}</header>
         <main className="gate-m">{children}</main>
         <footer className="gate-f">BNB testnet prototype. Not audited. Test money only.</footer>
       </div>
