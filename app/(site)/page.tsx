@@ -3,6 +3,7 @@ import Nav from "../../components/Nav";
 import Hero from "../../components/Hero";
 import Duel from "../../components/Duel";
 import Real from "../../components/Real";
+import Why from "../../components/Why";
 import Lock from "../../components/Lock";
 import Chain from "../../components/Chain";
 import Limits from "../../components/Limits";
@@ -16,6 +17,7 @@ export default function Home() {
       <Hero />
       <Duel />
       <Real />
+      <Why />
       <Lock />
       <Chain />
       <Limits />

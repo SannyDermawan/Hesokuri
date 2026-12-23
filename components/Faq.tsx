@@ -1,4 +1,5 @@
-const QA: [string, string][] = [
+const QA: [string, React.ReactNode][] = [
+  ["Why not just two PINs?", <>He can copy the locked data off your phone and try all 1,000,000 PINs on a laptop in about 9 hours. That would find your savings. Five words would take billions of years. A Ledger can link a second PIN to hidden accounts because the device <a className="u" href="https://www.ledger.com/academy/topics/security/ledger-pin-code-what-you-need-to-know" target="_blank" rel="noreferrer">resets after three wrong tries</a>. A web app cannot do that.</>],
   ["What if the robber already knows this app?", "He knows a second password can exist, and he can ask for it. But the app and the chain give no sign that you use one. Every wallet looks the same, with savings or without."],
   ["Can he force me to say the secret words?", "He could. The money still won’t move for 72 hours. Once you’re safe, use your recovery sheet to cancel it."],
   ["Won’t $300 look fake?", "It might, if people know you’re rich. Keep an amount that fits your life. For some people, that’s $2,000."],
@@ -13,7 +14,7 @@ export default function Faq() {
   return (
     <section id="faq" className="w">
       <div className="faq">
-        <div className="ask"><h2>You might be wondering</h2><p>Nine honest answers, in plain words.</p></div>
+        <div className="ask"><h2>You might be wondering</h2><p>Ten honest answers, in plain words.</p></div>
         <div>{QA.map(([q, a], i) => <details key={q} name="faq" open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </div>
     </section>

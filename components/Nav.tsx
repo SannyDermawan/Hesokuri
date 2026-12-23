@@ -1,15 +1,16 @@
 "use client";
 // Clear over the hero, then a glass pill once the page scrolls. A white pill slides between the links and marks
-// the section on screen. Same build as the AgentEco bar, in Hesokuri's colours.
+// the section on screen.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GitHub, Icon, Mark } from "./Icons";
 import { REPO } from "../lib/site";
 
 const S = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", className: "ic", "aria-hidden": true } as const;
 const ITEMS = [
-  ["Product", "duel", <svg key="i" {...S} stroke="none" fill="currentColor"><rect x="1.5" y="1.5" width="5" height="5" rx="1.2" /><rect x="9.5" y="1.5" width="5" height="5" rx="1.2" opacity=".55" /><rect x="1.5" y="9.5" width="5" height="5" rx="1.2" opacity=".55" /><rect x="9.5" y="9.5" width="5" height="5" rx="1.2" opacity=".85" /></svg>],
-  ["How it works", "wait", <svg key="i" {...S}><circle cx="2.6" cy="8" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="13.4" cy="8" r="1.3" /><path d="M3.9 8h2.8M9.3 8h2.8" /></svg>],
-  ["Privacy", "chain", <svg key="i" {...S}><path d="M8 1.8 3 3.6v4c0 3 2 5 5 6.6 3-1.6 5-3.6 5-6.6v-4z" /><path d="m5.9 8 1.5 1.5 2.9-2.9" /></svg>],
+  ["The robbery", "duel", <svg key="i" {...S}><path d="M1.4 5.6c2.2-1 4.4-1 6.6 0 2.2-1 4.4-1 6.6 0 .3 3.2-.9 5.6-3.3 5.6-1.6 0-2.4-1.6-3.3-1.6s-1.7 1.6-3.3 1.6C2.3 11.2 1.1 8.8 1.4 5.6z" /><path d="M4.3 7.7h1.2M10.5 7.7h1.2" /></svg>],
+  ["Why 5 words", "why", <svg key="i" {...S}><circle cx="5" cy="11" r="3.2" /><path d="M7.3 8.7 13.8 2.2M11 5l2 2M9 7l1.4 1.4" /></svg>],
+  ["72-hour wait", "wait", <svg key="i" {...S}><circle cx="8" cy="8" r="6.2" /><path d="M8 4.6V8l2.3 1.5" /></svg>],
+  ["Blockchain", "chain", <svg key="i" {...S}><path d="M6.6 9.4a2.7 2.7 0 0 0 3.9 0l2.3-2.3a2.75 2.75 0 0 0-3.9-3.9l-.9.9" /><path d="M9.4 6.6a2.7 2.7 0 0 0-3.9 0L3.2 8.9a2.75 2.75 0 0 0 3.9 3.9l.9-.9" /></svg>],
   ["FAQ", "faq", <svg key="i" {...S}><circle cx="8" cy="8" r="6.2" /><path d="M6.3 6.2a1.8 1.8 0 0 1 3.5.6c0 1.2-1.8 1.6-1.8 2.6M8 11.6h.01" /></svg>],
 ] as const;
 
@@ -26,6 +27,8 @@ export default function Nav({ solid = false }: { solid?: boolean }) {
       setDown(scrollY > 10);
       let cur: string | null = null;
       for (const [, id] of ITEMS) { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top <= 140) cur = id; }
+      const l = document.getElementById("limits"), q = document.getElementById("faq"); // this section has no link of its own
+      if (l && q && l.getBoundingClientRect().top <= 140 && q.getBoundingClientRect().top > 140) cur = null;
       setAt(cur);
     };
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };

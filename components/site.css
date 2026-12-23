@@ -119,6 +119,19 @@ main > section > .lead { color: rgba(255,255,255,.78); font-size: clamp(17px, 1.
 .gs button:hover { background: rgba(255,255,255,.14); transform: translateY(-2px); } .gs .a, .gs .a:hover { background: #fff; color: #150504; }
 .turn .tag { max-width: 150px; line-height: 1.3; gap: 14px; } .turn .tag:hover { color: #fff; } .turn .dot { flex: none; }
 
+/* WHY: two locks being guessed, on the same cards as CHAIN */
+.dev { position: absolute; inset: 12cqh 28px auto; height: 38cqh; padding: 2.6cqh 24px; border-radius: 18px; background: #120506; border: 1px solid rgba(255,190,160,.3); box-shadow: 0 14px 40px rgba(0,0,0,.42); display: flex; flex-direction: column; justify-content: space-between; transition: border-color .3s, box-shadow .3s; }
+.dt { display: flex; align-items: center; gap: 10px; font-size: clamp(14px, 3.4cqh, 18px); line-height: 1.2; } .dt time { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pad { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; overflow: visible; } .pad rect { fill: currentColor; } .pad path { transform-origin: 16.5px 11px; transition: transform .45s cubic-bezier(.3,1.7,.5,1); }
+.cells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; } .ws .cells { grid-template-columns: repeat(5, 1fr); }
+.cells span { min-width: 0; height: clamp(38px, 13cqh, 66px); display: grid; place-items: center; border-radius: 12px; background: #fff6f0; color: #150504; font-weight: 800; font-size: min(9cqh, 9cqw, 44px); line-height: 1; font-variant-numeric: tabular-nums; transition: background .3s, color .3s; }
+.ws .cells span { background: rgba(255,255,255,.12); color: #fff; font-size: min(3.8cqh, 2.9cqw, 19px); }
+.try1 { height: 6px; border-radius: 9px; background: rgba(255,255,255,.16); overflow: hidden; } .try1 i { display: block; height: 100%; background: var(--hot); transform-origin: left; border-radius: inherit; }
+.dev p { font-size: clamp(13px, min(3.1cqh, 3cqw), 17px); line-height: 1.25; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; } .dev p b { color: #fff; }
+.found { border-color: #ff8a5c; box-shadow: 0 0 0 4px rgba(255,75,31,.35), 0 14px 40px rgba(0,0,0,.42); } .found .cells span { background: var(--hot); } .found .dt { color: #ff9d78; } .found .pad path { transform: translateY(-3px) rotate(28deg); }
+.is-run .got { opacity: 0; transform: translateY(14px); }
+.turn small { max-width: 17em; font-size: 14px; line-height: 1.35; color: rgba(255,255,255,.7); } .turn .pill { flex: none; } #why .turn p { max-width: 40em; }
+
 /* LIMITS: two lists that read at a glance */
 .lims { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); }
 .lm { border-radius: 26px; padding: clamp(22px, 3.4svh, 36px) clamp(22px, 2.6vw, 40px); display: flex; flex-direction: column; border: 1px solid var(--line); }
@@ -202,7 +215,7 @@ footer.site { position: relative; isolation: isolate; overflow: hidden; margin-t
   .duel { flex: 1 1 0; min-height: 300px; max-height: 760px; } .duel .pn { height: auto; }
   #real .two, .lims { flex: 1 1 auto; max-height: 720px; }
   .act { margin-top: clamp(18px, 3svh, 30px); }
-  #chain { padding-bottom: clamp(18px, 4svh, 44px); } #chain > h2 { margin-bottom: 24px; } .look { flex: 1 1 0; min-height: 320px; max-height: 720px; }
+  #chain, #why { padding-bottom: clamp(18px, 4svh, 44px); } #chain > h2, #why > h2 { margin-bottom: 24px; } .look { flex: 1 1 0; min-height: 320px; max-height: 720px; }
   main > section.lock { padding: 0; } .lk { min-height: 100svh; padding-top: 60px; }
   main > footer.site { justify-content: flex-start; padding-bottom: 0; }
   .word { flex: 1 1 0; height: auto; min-height: 60px; }
@@ -238,7 +251,8 @@ footer.site { position: relative; isolation: isolate; overflow: hidden; margin-t
   .base { flex-direction: column; align-items: flex-start; } .base .net { align-items: baseline; }
   .lm ul { gap: 22px; margin-top: 20px; }
   .cc { height: min(150vw, 560px); } .pg { inset-inline: 16px; } .pg .body { padding: 0 18px; } .cc h3 { left: 20px; }
-  .turn { flex-wrap: wrap; padding: 20px; } .turn p { flex: 1 1 60%; } .turn .again { order: 1; } .gs { order: 2; width: 100%; } .gs button { flex: 1; padding: 0 8px; } .turn .tag { order: 3; max-width: none; padding-left: 4px; }
+  .dev { inset-inline: 16px; padding-inline: 16px; } .cells { gap: 6px; } .ws .cells { grid-template-columns: repeat(6, 1fr); } .ws .cells span { grid-column: span 2; height: clamp(30px, 7cqh, 40px); font-size: 15px; } .ws .cells span:nth-child(n+4) { grid-column: span 3; }
+  .turn { flex-wrap: wrap; padding: 20px; } #why .turn p { flex-basis: 100%; } #why .turn small { flex: 1 1 100%; max-width: none; } #why .got b { font-size: max(20px, 6.4cqw); } .turn p { flex: 1 1 60%; } .turn .again { order: 1; } .gs { order: 2; width: 100%; } .gs button { flex: 1; padding: 0 8px; } .turn .tag { order: 3; max-width: none; padding-left: 4px; }
   .bar { padding-top: 10px; } .bar.float { padding: 10px 12px 0; } .bar.float nav { padding-inline: 14px 10px; }
   .bar .go i { display: none; } .bar .go { height: 40px; padding: 0 16px; font-size: 14px; }
   .bar .round { width: 40px; height: 40px; } .bar .menu { display: grid; } .pil { display: none; }
@@ -247,6 +261,9 @@ footer.site { position: relative; isolation: isolate; overflow: hidden; margin-t
   .bar.float .links [aria-current], .bar.float .links [aria-current]:hover { background: #fff; color: #150504; }
 }
 @media (max-width: 520px) { .fg { grid-template-columns: 1fr 1fr; } .bar .end > a.round { display: none; } }
+@media (min-width: 901px) and (max-width: 1140px) { .bar .links a { padding-inline: 9px; } }
+@media (min-width: 901px) and (max-width: 1010px) { .bar .links a { padding-inline: 10px; } .bar .links .ic { display: none; } }
+@media (prefers-reduced-motion: reduce) { #why .turn .pill { display: none; } }
 @media (max-width: 350px) { .bar .end, .bar .logo { gap: 6px; } .bar.float nav { padding-inline: 10px 8px; } .bar .go { padding: 0 11px; font-size: 13px; } }
-@media (min-width: 901px) and (max-height: 720px) { .faq summary { padding: 6px 0; } .faq details p { padding-bottom: 14px; } }
+@media (min-width: 901px) and (max-height: 800px) { .faq summary { padding: 6px 0; } .faq details p { padding-bottom: 14px; } }
 

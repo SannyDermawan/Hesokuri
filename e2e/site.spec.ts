@@ -54,6 +54,18 @@ test("navbar floats after scrolling and its buttons have names", async ({ page }
   if (await link.isVisible()) { await link.click(); await expect(link).toHaveAttribute("aria-current", "location"); await expect(page.locator(".pil")).toHaveClass(/on/); }
 });
 
+test("why not two PINs: the PIN falls, the words do not", async ({ page }) => {
+  await page.goto("/#why");
+  const s = page.locator("#why");
+  await expect(s.getByText("About 9 hours")).toBeVisible({ timeout: 15000 });
+  await expect(s.getByText("Billions of years")).toBeVisible();
+  await expect(s.locator(".dev").first()).toHaveClass(/found/);
+  await expect(s.locator(".dev").nth(1)).not.toHaveClass(/found/);
+  await s.getByRole("button", { name: "Guess again" }).click();
+  await expect(s.locator(".cc.is-run")).toHaveCount(2);
+  await expect(s.getByText("Found it!")).toBeVisible({ timeout: 20000 });
+});
+
 test("on a desktop every section fills one screen", async ({ page, viewport }) => {
   test.skip(!viewport || viewport.width < 901);
   await page.goto("/");
