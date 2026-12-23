@@ -4,7 +4,7 @@
   --dim: rgba(255,255,255,.64); --line: rgba(255,255,255,.16);
   --grad: linear-gradient(100deg,#7d1304,#e63a12 55%,#ff6a3a);
   --e: cubic-bezier(.2,.8,.2,1);
-  --px: max(clamp(20px,4vw,64px), calc((100vw - 1320px) / 2));
+  --px: max(clamp(20px,4vw,64px), calc((100vw - 1262px) / 2));
   --gap: 24px; --sec: clamp(96px,10vw,150px);
 }
 * { box-sizing: border-box; margin: 0; }

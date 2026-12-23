@@ -12,7 +12,7 @@ export default function Lock() {
     <section className="lock" id="wait">
       <Vault progress={h / 72} cancelled={cx} />
       <div className="w lk">
-        <h2>He got the 5 words?<br />He still waits.</h2>
+        <h2>He got the secret words?<br />He still waits.</h2>
         <div className="hrs" aria-live="polite">{done ? "Cancelled" : `${left}h`}</div>
         <p>{msg}</p>
         <input type="range" min={0} max={72} value={h} aria-label="Hours passed"

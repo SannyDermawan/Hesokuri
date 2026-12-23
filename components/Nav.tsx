@@ -1,26 +1,69 @@
 "use client";
-// Clear over the hero, then a floating rounded bar once the page scrolls.
-import { useEffect, useState } from "react";
+// Clear over the hero, then a glass pill once the page scrolls. A white pill slides between the links and marks
+// the section on screen. Same build as the AgentEco bar, in Hesokuri's colours.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { GitHub, Icon, Mark } from "./Icons";
 import { REPO } from "../lib/site";
 
-const ITEMS = [["Product", "duel", "product"], ["How it works", "wait", "clock"], ["Privacy", "chain", "eyeoff"], ["Limits", "limits", "shield"], ["FAQ", "faq", "faq"]] as const;
+const S = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", className: "ic", "aria-hidden": true } as const;
+const ITEMS = [
+  ["Product", "duel", <svg key="i" {...S} stroke="none" fill="currentColor"><rect x="1.5" y="1.5" width="5" height="5" rx="1.2" /><rect x="9.5" y="1.5" width="5" height="5" rx="1.2" opacity=".55" /><rect x="1.5" y="9.5" width="5" height="5" rx="1.2" opacity=".55" /><rect x="9.5" y="9.5" width="5" height="5" rx="1.2" opacity=".85" /></svg>],
+  ["How it works", "wait", <svg key="i" {...S}><circle cx="2.6" cy="8" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="13.4" cy="8" r="1.3" /><path d="M3.9 8h2.8M9.3 8h2.8" /></svg>],
+  ["Privacy", "chain", <svg key="i" {...S}><path d="M8 1.8 3 3.6v4c0 3 2 5 5 6.6 3-1.6 5-3.6 5-6.6v-4z" /><path d="m5.9 8 1.5 1.5 2.9-2.9" /></svg>],
+  ["FAQ", "faq", <svg key="i" {...S}><circle cx="8" cy="8" r="6.2" /><path d="M6.3 6.2a1.8 1.8 0 0 1 3.5.6c0 1.2-1.8 1.6-1.8 2.6M8 11.6h.01" /></svg>],
+] as const;
 
 export default function Nav({ solid = false }: { solid?: boolean }) {
   const [down, setDown] = useState(false);
   const [open, setOpen] = useState(false);
+  const [at, setAt] = useState<string | null>(null);
+  const links = useRef<HTMLDivElement>(null), pill = useRef<HTMLSpanElement>(null), mark = useRef<HTMLSpanElement>(null);
+  const shown = useRef(false);
+  const float = down || solid || open, on = (down || solid) && at !== null;
+
   useEffect(() => {
-    const f = () => setDown(scrollY > 40);
+    const f = () => {
+      setDown(scrollY > 10);
+      let cur: string | null = null;
+      for (const [, id] of ITEMS) { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top <= 140) cur = id; }
+      setAt(cur);
+    };
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     f(); addEventListener("scroll", f, { passive: true }); addEventListener("keydown", esc);
     return () => { removeEventListener("scroll", f); removeEventListener("keydown", esc); };
   }, []);
+
+  // One pill for all links. It slides from link to link, but appears and leaves in place.
+  const place = useCallback((slide: boolean) => {
+    const p = pill.current, a = links.current?.querySelector<HTMLElement>("[aria-current]");
+    if (!p || !a) return;
+    p.classList.toggle("jump", !slide);
+    p.style.transform = `translateX(${a.offsetLeft}px)`; p.style.width = `${a.offsetWidth}px`;
+    if (!slide) { void p.offsetWidth; p.classList.remove("jump"); }
+  }, []);
+  useLayoutEffect(() => { place(shown.current && on); shown.current = on; }, [at, on, place]);
+  useEffect(() => { // the gaps shrink while the bar changes shape, so keep the pill under its link
+    const o = new ResizeObserver(() => place(false));
+    if (links.current) o.observe(links.current);
+    return () => o.disconnect();
+  }, [place]);
+
+  // The logo hops once after loading, now and then, and when the pointer touches it.
+  const hop = useCallback(() => {
+    const m = mark.current;
+    if (!m?.animate || m.getAnimations().length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const f = (y: number, r: number, s: number) => ({ transform: `translateY(${y}px) rotate(${r}deg) scale(${s})` });
+    m.animate([f(0, 0, 1), f(-7, -7, 1.1), f(0, 6, 1), f(-3, -3, 1.04), f(0, 0, 1)], { duration: 900, easing: "ease-out" });
+  }, []);
+  useEffect(() => { const a = setTimeout(hop, 1600), b = setInterval(hop, 11000); return () => { clearTimeout(a); clearInterval(b); }; }, [hop]);
+
   return (
-    <div className={`bar${down || solid || open ? " float" : ""}${open ? " open" : ""}`}>
+    <div className={`bar${float ? " float" : ""}${open ? " open" : ""}`}>
       <nav aria-label="Main">
-        <a className="logo" href="/#demo" aria-label="Hesokuri home"><Mark />Hesokuri</a>
-        <div className="links" id="links">
-          {ITEMS.map(([t, id, icon]) => <a key={id} href={`/#${id}`} onClick={() => setOpen(false)}><Icon n={icon} />{t}</a>)}
+        <a className="logo" href="/#demo" aria-label="Hesokuri home" onPointerEnter={hop}><span ref={mark}><Mark /></span>Hesokuri</a>
+        <div className="links" id="links" ref={links}>
+          <span className={`pil${on ? " on" : ""}`} ref={pill} aria-hidden="true"><i /></span>
+          {ITEMS.map(([t, id, icon]) => <a key={id} href={`/#${id}`} aria-current={at === id ? "location" : undefined} onClick={() => setOpen(false)}>{icon}{t}</a>)}
         </div>
         <div className="end">
           <a className="round" href={REPO} target="_blank" rel="noreferrer" aria-label="View code on GitHub" title="View code on GitHub"><GitHub /></a>

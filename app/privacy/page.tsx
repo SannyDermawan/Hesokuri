@@ -7,8 +7,8 @@ import { LINKS } from "../../lib/site";
 export const metadata = { title: "What stays encrypted · Hesokuri" };
 
 const ROWS: [string, boolean, string][] = [
-  ["Everyday balance", false, "The daily viewer key, opened by your PIN or your password"],
-  ["Savings balance", false, "A fresh one-time key that the app makes for each action. It shows your savings if your 5 words are right, and a zero if they are not"],
+  ["Everyday balance", false, "The daily viewer key, opened by your PIN or your everyday password"],
+  ["Savings balance", false, "A fresh one-time key that the app makes for each action. It shows your savings if your 5 secret words are right, and a zero if they are not"],
   ["Amount you send", false, "You and the person who receives it"],
   ["Requests to move savings, and cancels", false, "Nobody. The contract uses them without opening them"],
   ["Sender and receiver addresses", true, "Everyone"],
@@ -34,11 +34,11 @@ export default function Privacy() {
         <h2>Every action looks the same</h2>
         <p>Sending money, asking to move savings, cancelling a request and the Refresh button all call the same function with the same encrypted fields. Fields you do not use are filled with an encrypted zero, and every action writes one savings request slot, even when it is empty. We measured this on BNB testnet: see the <a className="u" href={LINKS.traceReport}>trace report</a>.</p>
         <h2>Reading savings leaves no trail</h2>
-        <p>Zama&apos;s network keeps a public record of every request to open a number, with the address that asked. A fixed savings key would show up there each time you look. So the app uses a new one-time key for every action and opens the result every time, whether or not you typed the 5 words. For actions without them, the result is zero.</p>
+        <p>Zama&apos;s network keeps a public record of every request to open a number, with the address that asked. A fixed savings key would show up there each time you look. So the app uses a new one-time key for every action and opens the result every time, whether or not you typed the 5 secret words. For actions without them, the result is zero.</p>
         <h2>What stays on your phone</h2>
         <ul className="list">
-          <li>Two locked copies of the same everyday keys: one opened by your PIN, one by your password. Everyone has both.</li>
-          <li>Your 5 words are never stored. When you type them, the app turns them into a secret number with Argon2id, uses it, and forgets it.</li>
+          <li>Three sealed boxes of the same size, in random order. Your PIN opens one, your everyday password opens one, your 5 secret words open the third. If you skipped the secret words, the third box is random bytes, so the phone does not show whether you use savings.</li>
+          <li>No code is ever stored. Every code you type, right or wrong, costs the phone the same work, and anything wrong gets the same answer: “Wrong code”.</li>
           <li>No history of your transactions. Everyone sees the same line: “History is not kept on this device”.</li>
         </ul>
         <h2>Who holds what</h2>

@@ -38,7 +38,7 @@ export default function Hero() {
   const cur = s === "all" ? undefined : readings[CODE_OF[s]];
   const pin = usd(readings.pin ?? readings.password, "$300"), pw = usd(readings.password, "$300"), w = usd(readings.words, "$250,000");
   const money = useMemo(() => ({ pin, pw, w }), [pin, pw, w]);
-  const story = s === "w" ? `Alone, Leo types his 5 secret words. ${w} was hidden under the water.` : s === "all" ? "A robber tells Leo to open his wallet." : `The ${s === "pin" ? "PIN" : "password"} shows the robber ${s === "pin" ? pin : pw}.`;
+  const story = s === "w" ? `Alone, Leo types his 5 secret words. ${w} was hidden under the water.` : s === "all" ? "A robber tells Leo to open his wallet." : `The ${s === "pin" ? "PIN" : "everyday password"} shows the robber ${s === "pin" ? pin : pw}.`;
 
   return (
     <header className={`hero s-${s}${gl && !touched ? " auto" : ""}`} id="demo">

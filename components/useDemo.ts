@@ -1,5 +1,5 @@
 "use client";
-// Reads the demo balances (PIN, password, five words) from BNB testnet via /api/demo.
+// Reads the demo balances (PIN, everyday password, 5 secret words) from BNB testnet via /api/demo.
 // If the network is slower than 6 s, the recorded result is shown with its date and label.
 import { useCallback, useEffect, useRef, useState } from "react";
 import recorded from "../deployments/demo-recorded.json";

@@ -1,9 +1,9 @@
 // Demo unlock for the hero. Runs the real key path on the public demo account "Leo"
-// (Argon2id unwrap of the PIN or password, or the five words) and reads the balance
+// (the same openWallet the lock screen uses, with the PIN, the everyday password or the 5 secret words) and reads the balance
 // from BNB testnet through Zama's relayer. Test money only; the demo codes are public.
 import { NextResponse } from "next/server";
 import demo from "../../../deployments/demo.json";
-import { unwrapDaily, deriveSavings, WRONG_CODE } from "../../../lib/keys";
+import { openWallet, WRONG_CODE, type StoredWallet } from "../../../lib/keys";
 import { hesokuriAbi, txUrl } from "../../../lib/zama/chain";
 import { publicClient, userDecrypt } from "../../../lib/zama/server";
 
@@ -21,18 +21,16 @@ export async function POST(req: Request) {
   try {
     const C = demo.contract as `0x${string}`;
     const id = BigInt(demo.accountId);
-    let key: `0x${string}`;
+    const open = await openWallet(code === "pin" ? demo.pin : code === "password" ? demo.password : demo.words, demo as unknown as StoredWallet);
+    // Only the secret words also give the savings tag.
+    if (!open || (code === "words") !== (open.tag !== null)) return NextResponse.json({ error: WRONG_CODE }, { status: 401 });
+    let key = open.keys.dailyViewerKey;
     let handle: `0x${string}`;
     if (code === "words") {
-      // The five words make the tag; the demo's five-word action left a savings peek on chain
-      // for a one-time key (public for the demo). Derive the tag like the app does, then read that peek live.
-      await deriveSavings(demo.words, demo.salt as `0x${string}`); // same Argon2id work as the app
+      // The demo's savings action left a peek on chain for a one-time key (public for the demo). Read that peek live.
       key = (demo as any).peekKey;
       handle = (demo as any).peekHandle;
     } else {
-      const k = await unwrapDaily(code === "pin" ? demo.pin : demo.password, demo.salt as `0x${string}`, demo.wraps as any);
-      if (!k) return NextResponse.json({ error: WRONG_CODE }, { status: 401 });
-      key = k.dailyViewerKey;
       handle = await publicClient.readContract({ address: C, abi: hesokuriAbi, functionName: "dailyOf", args: [id] });
     }
     const [v] = await userDecrypt(key, C, [handle]);

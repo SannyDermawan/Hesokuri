@@ -1,10 +1,11 @@
 const QA: [string, string][] = [
-  ["What if the robber already knows this app?", "He can guess, but the app and the chain show him nothing that proves savings exist. Every wallet has a savings slot, and an empty one looks just like a full one."],
-  ["Can he force me to say the 5 words?", "He could. The money still won’t move for 72 hours. Once you’re safe, use your recovery sheet to cancel it."],
+  ["What if the robber already knows this app?", "He knows a second password can exist, and he can ask for it. But the app and the chain give no sign that you use one. Every wallet looks the same, with savings or without."],
+  ["Can he force me to say the secret words?", "He could. The money still won’t move for 72 hours. Once you’re safe, use your recovery sheet to cancel it."],
   ["Won’t $300 look fake?", "It might, if people know you’re rich. Keep an amount that fits your life. For some people, that’s $2,000."],
   ["I need my savings today. Can I skip the wait?", "No, and neither can he. Keep a little emergency money in your everyday balance."],
-  ["Do I type 5 words every day?", "No. Your PIN is enough for daily use. The words are only for savings."],
-  ["What if I forget them?", "Use your recovery sheet to set new ones. Keep that sheet away from your home and your phone."],
+  ["What is the difference between the two passwords?", "Both are 5 words picked by the app, and you type them in the same box. The everyday one opens the small balance, like your PIN. The secret one opens your savings."],
+  ["What if I mix them up?", "Your savings would show. They still can’t move for 72 hours, and you can cancel. You practise once when you make the wallet. The app can’t warn you later, because a warning would give you away."],
+  ["What if I forget the words?", "Use your recovery sheet to set new ones. Keep that sheet away from your home and your phone."],
   ["Can your team see or freeze my money?", "No. We don’t hold your keys, and the contract has no owner, no pause and no upgrade. Nobody can change the 72-hour rule. Not even us."],
   ["Can I use it with real money?", "Not yet. It runs on a test network and hasn’t been audited."],
 ];
@@ -12,7 +13,7 @@ export default function Faq() {
   return (
     <section id="faq" className="w">
       <div className="faq">
-        <div className="ask"><h2>You might be wondering</h2><p>Eight honest answers, in plain words.</p></div>
+        <div className="ask"><h2>You might be wondering</h2><p>Nine honest answers, in plain words.</p></div>
         <div>{QA.map(([q, a], i) => <details key={q} name="faq" open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
       </div>
     </section>

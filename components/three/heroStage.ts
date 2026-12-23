@@ -1,8 +1,8 @@
 // The hero story, in four beats:
 //  all : the robber runs in along the pier and points at Leo. Leo jumps and puts his hands up.
 //  pin : Leo types his PIN and turns the phone round: $300. The robber leans in to look.
-//  pw  : "Now the password!" Same $300. The robber stamps, grabs the $300 and it lands in his sack.
-//  w   : he leaves. Leo types the 5 words, the sea opens in front of the pier, and the safe under it lights up.
+//  pw  : "Now the password!" Leo types his everyday 5 words. Same $300. The robber stamps, grabs the $300 and it lands in his sack.
+//  w   : he leaves. Leo types the 5 secret words, the sea opens in front of the pier, and the safe under it lights up.
 import * as THREE from "three";
 import { person, clothes, gait, clamp, damp, smooth, span, type Pose } from "./people";
 import { world, bundles, bundleMats, Card, font, DECK, FLOOR } from "./world";
@@ -44,16 +44,16 @@ export function createHero(canvas: HTMLCanvasElement, onFirstFrame: () => void) 
   const dots = (x: CanvasRenderingContext2D, n: number, of: number, cx: number, y: number, gap: number, rad: number, on: string, off: string) => { for (let i = 0; i < of; i++) { x.beginPath(); x.arc(cx + (i - (of - 1) / 2) * gap, y, rad, 0, Math.PI * 2); x.fillStyle = i < n ? on : off; x.fill(); } };
   function screens() {
     // what the phone shows right now
-    const typed = beat === "pin" ? Math.floor(clamp((tb - .35) / .16, 0, 6)) : beat === "pw" ? Math.floor(clamp((tb - 1.5) / .085, 0, 10)) : beat === "w" ? Math.floor(clamp((tb - 1.9) / .34, 0, 5)) : 0;
-    const of = beat === "pin" ? 6 : beat === "pw" ? 10 : 5, done = beat === "pin" ? tb > 1.55 : beat === "pw" ? tb > 2.45 : beat === "w" ? tb > 3.85 : false;
-    const label = beat === "pin" ? "PIN" : beat === "pw" ? "Password" : "5 secret words", val = beat === "all" ? "" : money[beat], hot = beat === "w";
+    const typed = beat === "pin" ? Math.floor(clamp((tb - .35) / .16, 0, 6)) : beat === "pw" ? Math.floor(clamp((tb - 1.5) / .17, 0, 5)) : beat === "w" ? Math.floor(clamp((tb - 1.9) / .34, 0, 5)) : 0;
+    const of = beat === "pin" ? 6 : 5, done = beat === "pin" ? tb > 1.55 : beat === "pw" ? tb > 2.45 : beat === "w" ? tb > 3.85 : false;
+    const label = beat === "pin" ? "PIN" : beat === "pw" ? "Everyday password" : "5 secret words", val = beat === "all" ? "" : money[beat], hot = beat === "w";
     const spent = beat === "pw" && paid;
     card.on = beat !== "all" && (beat === "pin" ? tb > .15 : beat === "pw" ? tb > 1.4 && !(paid && tb > 5) : tb > 1.6 && tb < 5.1);
     card.draw([beat, typed, done, val, spent].join(), (x, W) => {
       card.box(x, "#150706", 40, 30); { x.strokeStyle = "rgba(255,190,160,.38)"; x.lineWidth = 3; x.beginPath(); (x as any).roundRect(6, 6, W - 14, 206, 38); x.stroke(); }
       x.textAlign = "center"; x.fillStyle = "rgba(255,255,255,.72)"; font(x, 700, 36); x.fillText(done ? (hot ? "Savings" : "Balance") : label, W / 2, 62);
       if (done) { x.fillStyle = hot ? "#ff8a5c" : "#fff"; font(x, 800, val.length > 6 ? 104 : 122); x.fillText(val, W / 2, 174); }
-      else if (hot) { for (let i = 0; i < 5; i++) { x.fillStyle = i < typed ? "#ff4b1f" : "rgba(255,255,255,.16)"; x.beginPath(); (x as any).roundRect(34 + i * 100, 106, 88, 58, 16); x.fill(); if (i < typed) dots(x, 4, 4, 78 + i * 100, 135, 17, 5, "#1a0604", ""); } }
+      else if (beat !== "pin") { for (let i = 0; i < 5; i++) { x.fillStyle = i < typed ? (hot ? "#ff4b1f" : "#fff") : "rgba(255,255,255,.16)"; x.beginPath(); (x as any).roundRect(34 + i * 100, 106, 88, 58, 16); x.fill(); if (i < typed) dots(x, 4, 4, 78 + i * 100, 135, 17, 5, "#1a0604", ""); } }
       else dots(x, typed, of, W / 2, 138, of > 6 ? 46 : 62, of > 6 ? 14 : 18, "#fff", "rgba(255,255,255,.2)");
     });
     const x = ps.getContext("2d")!, key = [beat, typed, done, val, tb > 1.4].join(); if ((ps as any).k !== key) { (ps as any).k = key; x.fillStyle = hot && tb > 1.4 ? "#ff4b1f" : "#fff1e8"; x.fillRect(0, 0, 128, 256); x.fillStyle = "#1a0604"; x.textAlign = "center"; font(x, 700, 17); x.fillText(done ? (hot ? "Savings" : "Balance") : beat === "all" ? "Hesokuri" : label, 64, 74); if (done) { font(x, 800, val.length > 6 ? 27 : 46); x.fillText(val, 64, 138); } else if (beat !== "all") dots(x, typed, of, 64, 128, of > 6 ? 11 : 18, of > 6 ? 4 : 6, "#1a0604", "rgba(26,6,4,.2)"); pt.needsUpdate = true; }

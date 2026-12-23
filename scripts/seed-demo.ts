@@ -1,7 +1,7 @@
 // Sets up the demo account "Leo" on HesokuriDemo (2-minute wait). TEST MONEY ONLY.
-// Leo's demo PIN, password and five words are public on purpose: they only open test money.
+// Leo's demo PIN, everyday password and 5 secret words are public on purpose: they only open test money.
 // Steps: keys -> account -> deposit $250,300 to savings -> ask to move $300 -> wait 2 min -> refresh.
-// Result: daily $300 (PIN and password), savings $250,000 (five words), one finished move.
+// Result: daily $300 (PIN and everyday password), savings $250,000 (secret words), one finished move.
 // The demo's five-word action leaves a "peek" of the savings for a one-time key. That key is
 // public in demo.json (test money only) so the site can decrypt the peek live without a relayer.
 import { writeFileSync, existsSync, readFileSync } from "node:fs";
@@ -9,7 +9,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { parseEther } from "viem";
 import { connect, loadDeploy, ensureKey, walletFor, userDecrypt, sleep, rand128 } from "./testnet-lib.ts";
 import { deposit, act, safeGasPrice } from "./testnet-account.ts";
-import { generateSecretWords, deriveSavings, makeWraps, randomSalt, newPeekKey } from "../lib/keys/index.ts";
+import { generateTwoSets, deriveSavings, makeBoxes, randomSalt, newPeekKey } from "../lib/keys/index.ts";
 
 const FILE = "deployments/demo.json";
 const base = await connect();
@@ -26,11 +26,13 @@ const phone = walletFor(phoneKey);
 
 if (!demo) {
   const salt = randomSalt();
-  const words = generateSecretWords(5).join(" ");
+  const two = generateTwoSets();
+  const words = two.secret.join(" "), password = two.everyday.join(" ");
   const pin = "482916";
-  const password = "harbor-lights-at-dusk";
-  const wraps = await makeWraps(pin, password, salt, { phoneKey, dailyViewerKey });
+  const { tag } = await deriveSavings(words, salt);
+  const wraps = await makeBoxes({ pin, everyday: password, secret: words, tag, salt, keys: { phoneKey, dailyViewerKey } });
   demo = {
+    v: 2,
     label: "DEMO ACCOUNT. Test money on BNB testnet only. These codes are public on purpose.",
     chainId: 97, contract: C, salt, pin, password, words, wraps,
     phoneKeyAddress: phone.account.address,

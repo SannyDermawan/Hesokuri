@@ -24,13 +24,13 @@ The reference for layout and story is the owner's preview (`referensi/pratinjau-
 
 | Where | What moves | How |
 |---|---|---|
-| Hero | A live 3D story in four beats that plays by itself: the robber runs in (4.2 s), PIN (4.4 s), password (5.8 s), five words (8.6 s). Tapping a code stops autoplay and jumps to that beat | `components/three/heroStage.ts`. People are soft tubes over two-bone IK (`people.ts`), so every joint moves. Amounts come from the testnet reading |
-| Hero sea | Ripples, the sun's path and reflections of the people; at the five words the sea opens in front of the pier and the safe under it opens | `components/three/world.ts`. Stops when off screen or when the tab is hidden |
+| Hero | A live 3D story in four beats that plays by itself: the robber runs in (4.2 s), PIN (4.4 s), everyday password (5.8 s), 5 secret words (8.6 s). Tapping a code stops autoplay and jumps to that beat | `components/three/heroStage.ts`. People are soft tubes over two-bone IK (`people.ts`), so every joint moves. Amounts come from the testnet reading |
+| Hero sea | Ripples, the sun's path and reflections of the people; at the secret words the sea opens in front of the pier and the safe under it opens | `components/three/world.ts`. Stops when off screen or when the tab is hidden |
 | Duel | Two piers robbed at the same moment. Left: every bundle flies into the sack, Leo falls to his knees. Right: the robber gets $300, Leo keeps the safe. Repeats every 12 s | `components/three/duelStage.ts`: one renderer, two windows, loaded only when the section is close |
 | Real | Bars grow from zero | CSS height transition on first view |
 | 72 hours | A vault door: the wheel turns as you drag time, bolts slide back at zero, everything spins shut on cancel; the door tilts with the cursor | Three.js, metal shading with an environment map |
 | Chain | One story in two pages (about 9.5 s, once, when the section is on screen). The robber looks up Leo: the normal page shows $250,300 and notes rain; the Hesokuri page shows two codes, he goes over them with a magnifying glass and gives up. Then the visitor can use the glass, guess the savings (every guess gets the same "maybe") or replay | `components/Chain.tsx` for the pages and timing, `components/three/chainStage.ts` for the robber. Both codes are read live from the demo contract on BNB testnet; recorded ones show, labelled as recorded, until it answers. The $250,300 page is an illustration of a normal wallet |
-| Navbar | Clear over the hero, a floating rounded bar after 40 px of scroll | `components/Nav.tsx` |
+| Navbar | Clear over the hero, a glass pill after 10 px of scroll. A white pill slides to the link of the section on screen. Structure and sizes follow the AgentEco bar | `components/Nav.tsx` |
 
 `prefers-reduced-motion` turns off autoplay, the shaders and every transition. There is no loading screen.
 
