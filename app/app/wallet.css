@@ -63,7 +63,7 @@ textarea.inp { display: block; height: auto; padding: 16px 18px; margin-top: 24p
 .wl h1.big { font-size: 54px; line-height: 1.04; text-wrap: balance; }
 .gate-m .big ~ .stack { margin-top: 28px; }
 .gate-m .big ~ .err ~ .stack { margin-top: 12px; }
-.gate-r { position: relative; margin: 14px 14px 14px 0; border-radius: 26px; overflow: hidden; background: #2a0a05; min-height: 560px; }
+.gate-r { position: sticky; top: 14px; height: calc(100vh - 28px); height: calc(100svh - 28px); margin: 14px 14px 14px 0; border-radius: 26px; overflow: hidden; background: #2a0a05; }
 .gate-r img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 74% 50%; animation: arrive .8s var(--e); }
 .gate-r .a-savings { object-position: 84% 50%; }
 .gate-r .a-robber { object-position: 90% 50%; }
@@ -235,6 +235,10 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
   .side { padding-inline: 16px; }
 }
 @media (max-height: 760px) and (min-width: 861px) {
+  .sheet { margin-top: 16px; padding: 16px 20px; }
+  .wl .sheet ol { margin-top: 8px; gap: 5px 14px; }
+  .wl .sheet p { margin-top: 9px; }
+  .sheet + .row2 { margin-top: 18px; }
   .wl h1.big { font-size: 46px; }
   .gate-l { padding-block: 22px 18px; }
   .gate-m { padding: 20px 0; }

@@ -245,7 +245,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
         <div className="row2"><button className="pill out" onClick={() => setStep(3)}>Back</button><button className="pill hot" onClick={() => setStep(5)}>Next</button></div>
       </>}
       {step === 5 && phrase && !asked && <>
-        <Head title="Recovery sheet">If your phone is taken, these 12 words cut it off and cancel every pending move. The wallet made them for you. Keep them on paper, away from your home and phone.</Head>
+        <Head title="Recovery sheet">The wallet made these 12 words for you. If your phone is taken, they cut it off. Keep them on paper, away from home.</Head>
         <div className="sheet printable"><b>Hesokuri recovery sheet</b><small>BNB testnet</small>
           <ol>{phrase.map((w, i) => <li key={i}><i>{i + 1}</i>{w}</li>)}</ol>
           <p>Only for “Use recovery sheet”. The lock screen never asks for 12 words. Whoever has this sheet can take over the wallet.</p></div>
