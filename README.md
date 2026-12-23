@@ -2,9 +2,9 @@
 
 **A crypto wallet that hides your savings when someone forces you to open it.**
 
-Your PIN and your everyday password open the same small balance. A second password, 5 secret words typed in the same box, opens your savings, and savings can only move 72 hours after you ask. Both balances are encrypted on BNB Chain with Zama's FHE, so a robber who looks up your address on the blockchain sees no balance either. *Hesokuri* is the Japanese word for money you save in secret.
+Your PIN and your everyday password both open the same small balance. Five secret words, typed in the same password box, open your savings, which can only move 72 hours after you ask. Both balances are encrypted on BNB Chain with Zama's FHE, so a robber who looks up your address sees no balance either. *Hesokuri* is the Japanese word for money you save in secret.
 
-**What that looks like:** Leo, our example user, has $250,300 in test money. A robber makes Leo open the wallet, with the PIN, then with the everyday password. Both show **$300**. The other **$250,000** never appears.
+**What that looks like:** Leo, our example user, has $250,300 in test money. A robber makes Leo open the wallet, first with the PIN, then with a password. Both show **$300**. The other **$250,000** never appears.
 
 **Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0xdE37F5D952Af2ea20C527bBeBeed781839a0f535)
 
@@ -18,13 +18,13 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 |---|---|
 | Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 2 minutes |
 | Can the chain tell a savings action from a normal one? | We compared **30 real transactions** of 6 kinds: same input size, same 44 logs in the same order |
-| The whole wallet, used on testnet from start to finish | 12 transactions: add money, send, open savings, move, cancel, recover |
-| Tests | 27 contract and key tests pass, plus a browser test that the secret words never leave the screen |
+| The whole wallet, used on testnet from start to finish | 12 transactions: add money, send, open savings, move, cancel, recover. Run before the lock screen changed |
+| Tests | 26 contract and key tests pass, plus a browser test that no password word leaves the screen |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
 ## 4 clicks for judges
 
-1. [Be the robber](https://hesokuri-liart.vercel.app). Tap **PIN**, then **Everyday password**. Both show $300, read from BNB testnet. Now tap **5 secret words**.
+1. [Be the robber](https://hesokuri-liart.vercel.app). Tap **PIN**, then **Password**. Both show $300, read from BNB testnet. Now tap **5 secret words**.
 2. Scroll down and press **Rob both wallets** to see the same robbery on a normal wallet and on Hesokuri.
 3. Open [a payment](https://testnet.bscscan.com/tx/0xeab58e312258e86732bbb428b29b69b963643ad4047ad804004a3811c45dce53) and [a request to move savings](https://testnet.bscscan.com/tx/0x2f88d6b8f91072fdf8f05f78daa5bb9e03c3752017762c1b31b00f31ea6d2495) side by side. Same function, same 44 logs, and no amount in either.
 4. [The trace report](docs/TRACE-REPORT.md) has all 30 transactions, and the leak we found in our own first version.
@@ -37,39 +37,39 @@ In July 2026, a man in Bali reported being held for about 30 hours and beaten un
 
 Worldwide, [CertiK](https://www.certik.com/blog/intel3d-wrench-h1-2026) verified **52 physical attacks on crypto holders in the first half of 2026**, with about **$124.1 million at stake**, up from $10.5 million a year earlier.
 
-An ordinary wallet has one door. Once it is open, everything is visible, in the app and on the blockchain, where anyone can check the balance of an address.
+An ordinary wallet has one door. Once it is open, everything is visible, in the app and on the blockchain.
 
 | What happens | What Hesokuri does | What can still go wrong |
 |---|---|---|
-| You are forced to unlock your phone | The PIN and the everyday password open the same $300 | A robber who knows this app can ask for a second password |
+| You are forced to unlock your phone | The PIN and the everyday password open the same $300, and the screen never mentions savings | A robber who knows the app can ask for a second password |
 | You are forced to send money now | Only the everyday balance can be sent at once | You can lose the everyday balance |
 | You are held for hours | Savings move only 72 hours after a request | Held for longer than that, you can lose the savings |
 | Your phone is taken | Your recovery sheet cuts off the old phone and cancels every request | The sheet must not be kept at home |
 
-The Bali cases are reports by victims and police, not court findings. Every article is listed under [Sources](#sources).
+These are reports by victims and police, not court findings ([sources](#sources-opened-23-december-2026)).
 
 ## How it works
 
 | You type | It opens | When you use it |
 |---|---|---|
-| 6-digit PIN | The everyday balance | Every day |
-| Everyday password, 5 words | The same everyday balance | Instead of the PIN |
-| 5 secret words | Savings | Rarely |
+| 6-digit PIN | Your everyday balance | Every day |
+| Everyday password (5 words) | The same balance | When someone says "now the password" |
+| 5 secret words | Savings | Rarely, and alone |
 
-The app picks both sets of words. All three codes work on the lock screen, and anything else gets "Wrong code". Every code costs the same work: medians of 427 to 466 ms, right or wrong. The phone keeps three sealed boxes of equal size, and if you skip the secret words the third is random bytes. So the phone does not show whether you use savings.
+The app picks both sets of words. Anything else gets "Wrong code".
 
-1. **Every wallet has a savings slot**, used or not. Having one proves nothing.
+1. **Every wallet looks the same**, with or without savings. The phone keeps three sealed boxes of equal size, and the contract gives everyone a savings slot.
 2. **Every action is the same call.** Sending, asking to move savings, cancelling and Refresh all use one function, `act`. Fields that an action does not need still go out encrypted, holding a zero or a random value.
 3. **Savings wait 72 hours.** The time is fixed in the code and nobody can change it, us included.
 4. **The recovery sheet is the way out.** It moves the account to a new phone and cancels every pending request.
 
-| 5 secret words open the savings | Same robbery, two wallets | The wallet app |
+| The secret words open savings | Same robbery, two wallets | The wallet app |
 |---|---|---|
-| ![The demo after typing the 5 secret words: a safe under the water holds $250,000](docs/readme/savings.jpg) | ![After the robbery, the normal wallet lost $250,300 and Hesokuri lost $300](docs/readme/same-robbery.jpg) | ![The first screen of the wallet app, with Create wallet and Use recovery sheet](docs/readme/wallet.jpg) |
+| ![The demo after typing the five secret words: a safe under the water holds $250,000](docs/readme/savings.jpg) | ![After the robbery, the normal wallet lost $250,300 and Hesokuri lost $300](docs/readme/same-robbery.jpg) | ![The lock screen of the wallet app: a 6-digit PIN, and a Use password button](docs/readme/wallet.jpg) |
 
 ```mermaid
 flowchart LR
-  U[PIN, everyday password<br/>or 5 secret words] --> A[Wallet app<br/>keys stay in the browser]
+  U[PIN or password<br/>5 words, two sets] --> A[Wallet app<br/>keys stay in the browser]
   A -- "encrypted amounts, tag, flags" --> C[Hesokuri contract<br/>BNB testnet]
   C -- "encrypted transfer" --> T[cUSDC test token<br/>ERC-7984]
   C -- "compare, add, select" --> Z[Zama FHE]
@@ -80,8 +80,8 @@ flowchart LR
 
 | Data | Public? | Who can open it |
 |---|---|---|
-| Everyday balance | No | The everyday key, opened by the PIN or the everyday password |
-| Savings balance | No | Whoever types the 5 secret words on your phone |
+| Everyday balance | No | The everyday key, opened by the PIN or either password |
+| Savings balance | No | Whoever types the five secret words on your phone |
 | Amount sent | No | The sender and the recipient |
 | Requests to move savings, and cancels | No | Nobody. They look like any other action |
 | Sender and recipient addresses | **Yes** | Everyone |
@@ -91,18 +91,18 @@ flowchart LR
 
 ## How Zama FHE is used
 
-Without encryption, a robber needs only your address to see every dollar, and moving savings would be a visible transaction of its own. Take FHE out and the savings are public again.
+Without encryption, a robber needs only your address to see every dollar.
 
 | Need | FHE feature | Code |
 |---|---|---|
 | Two hidden balances | `euint64` for everyday money and for savings | [`HesokuriCore.sol`](contracts/HesokuriCore.sol), `Account` |
-| Check the 5 secret words without storing them | An encrypted 128-bit tag, compared with `FHE.eq` | `act`, step 3 |
+| Check the five secret words on chain | An encrypted 128-bit tag, compared with `FHE.eq` | `act`, step 3 |
 | Never reveal "not enough money" | `FHE.le` and `FHE.select`. The action sends zero instead of failing | `act`, step 2 |
 | Cancel in secret | An encrypted counter (`euint32`). Requests with an old number move nothing | `act`, step 3 and `_settle` |
 | Choose everyday or savings in secret when you add money | An encrypted yes or no (`ebool`) | `deposit` |
 | Read savings without leaving a trail | A new one-time key for every action | `act`, step 5 |
 
-**The leak we found.** Zama's gateway publishes every decryption request with the address that asked. Our first version had one fixed address for reading savings, so anyone could see when savings were opened. Now every action creates a new one-time key and reads one value with it: the savings if the secret words were right, zero if not. Opening savings leaves the same kind of record as anything else. The before and after are in the [trace report](docs/TRACE-REPORT.md#opening-savings-the-gateway-check).
+**The leak we found.** Zama's gateway publishes every decryption request with the address that asked. Our first version had one fixed address for reading savings, so anyone could see when savings were opened. Now every action creates a new one-time key and reads one value with it: the savings if the secret words were right, zero if not. Opening savings leaves the same kind of record as anything else. See the [trace report](docs/TRACE-REPORT.md#opening-savings-the-gateway-check).
 
 ## How BNB Chain is used
 
@@ -128,9 +128,7 @@ One run of the wallet app on `HesokuriDemo`, on 23 December 2026:
 
 ## Judging criteria: where to look
 
-The five criteria of the Zama track, from the [hackathon page](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon):
-
-| Criterion | Where to look |
+| Zama track criterion | Where to look |
 |---|---|
 | Use case | [The problem](#the-problem), and **Rob both wallets** in the [live demo](https://hesokuri-liart.vercel.app) |
 | Confidentiality design | [What stays encrypted](#what-stays-encrypted-and-who-can-decrypt-it) and the [trace report](docs/TRACE-REPORT.md) |
@@ -150,7 +148,7 @@ npm test                        # contract, trace and key tests, in Zama's local
 npm run build && npm start      # site and wallet on http://localhost:3000
 ```
 
-The last saved test run is in [docs/TEST-REPORT.md](docs/TEST-REPORT.md). The browser tests are in `e2e/` and run with `npm run e2e`.
+The last saved test run is in [docs/TEST-REPORT.md](docs/TEST-REPORT.md).
 
 <details>
 <summary>Deploy your own copy and repeat the trace test</summary>
@@ -164,7 +162,7 @@ npx hardhat run scripts/trace-report.ts --network bscTestnet
 node scripts/write-trace-report.mjs
 ```
 
-`deploy.ts` skips a contract that already has an address in `deployments/bscTestnet.json`. Remove the two addresses there first. Behind an HTTPS proxy, put `NODE_USE_ENV_PROXY=1` in front of each command.
+First remove the two addresses in `deployments/bscTestnet.json`, or `deploy.ts` skips them. Behind an HTTPS proxy, add `NODE_USE_ENV_PROXY=1` before each command.
 
 </details>
 
@@ -173,26 +171,23 @@ node scripts/write-trace-report.mjs
 Hesokuri protects money, not people. It cannot stop violence.
 
 **What no app can solve**
-- A robber who knows you are rich can keep pushing, and you cannot prove your money is all gone. Keep an everyday balance that fits your life, for example about $2,000.
-- A robber who knows Hesokuri knows that a second password can exist. The app gives no sign of whether you use one, but it cannot stop him from asking.
-- If someone gets your 5 secret words and holds you for more than 72 hours, you can lose the savings.
+- A robber who knows you are rich, or knows this app, can keep pushing or ask for a second password. The app gives no sign of one, but you cannot prove there is none. Keep an everyday balance that fits your life, for example about $2,000.
+- If someone gets your five secret words and holds you for more than 72 hours, you can lose the savings.
 - A robber who finds your recovery sheet can use it. Keep it in a bank box or with family.
 
 **What we chose**
 - You can lose the everyday balance. Keep only what you can afford to lose there.
-- The secret words open savings on the locked phone, without the PIN.
-- Mixing up the two passwords shows the savings. You practise once while making the wallet, and the app cannot warn you later, because a warning would be a sign. The savings still wait 72 hours and can be cancelled.
-- If you forget the 5 secret words, only the recovery sheet can set new ones.
+- The secret words open savings straight from the lock screen, without the PIN.
+- If you mix up the two sets, the savings show. The app cannot warn you, because a warning would be a sign. The savings still wait 72 hours, and you can cancel.
+- If you forget the secret words, only the recovery sheet can set new ones.
 - You wait 72 hours too. A fast way out for you is a fast way out for a robber.
 
 **What this version does not do yet**
 - "Cancel all" cannot stop a request whose 72 hours have already passed. It settles first.
 - Each action settles at most two ready requests, so after many actions a move can take longer than 72 hours. Press Refresh again.
 - If someone copies the phone's storage, they can try to guess the 6-digit PIN offline. It opens only the everyday balance.
-- The app has to read one value after every action to keep the trail the same. A modified app could skip that.
-- Opening savings sends one action a few seconds after the wallet opens. It looks like a Refresh, but someone who logs every opening for a long time could guess from the pattern.
-- The first deposit amount is public. So are the times of your transactions, and patterns in them.
-- It depends on Zama's network and on the stablecoin issuer.
+- The first deposit amount is public, and so are the times of your transactions. Opening savings looks like a Refresh, but a long record of openings could show a pattern.
+- It depends on Zama's network, on the stablecoin issuer, and on using the official app: a modified one could leave a different trail.
 - It has not been audited.
 
 ## Path to mainnet
@@ -200,16 +195,16 @@ Hesokuri protects money, not people. It cannot stop violence.
 1. Fix the first two points under "What this version does not do yet", then deploy again and repeat the trace test.
 2. Get an independent audit of `HesokuriCore` and of how the app handles keys.
 3. Run a small private pilot on testnet with people whose wealth is public: founders, speakers, traders.
-4. Move to BNB Chain mainnet. Zama's [core contracts are already there](https://docs.zama.org/protocol/addresses/mainnet/core). What is missing is a confidential stablecoin: Zama's [mainnet token list](https://docs.zama.org/protocol/addresses/mainnet/apps) had none on BNB Chain on 23 December 2026.
+4. Move to BNB Chain mainnet. Zama's [core contracts are already there](https://docs.zama.org/protocol/addresses/mainnet/core). A confidential stablecoin is not: Zama's [token list](https://docs.zama.org/protocol/addresses/mainnet/apps) had none there on 23 December 2026.
 5. Offer the savings slot to existing wallets. The more wallets have one, the less it says about you.
 
 ## Tech stack and layout
 
-Solidity with `@fhevm/solidity`, Hardhat 3, viem, `@fhevm/sdk`, Next.js 16, React 19, Three.js, Playwright.
+Solidity, Zama FHEVM, Hardhat 3, viem, Next.js 16, React 19, Three.js, Playwright.
 
 ```
 contracts/     HesokuriCore (all the logic), Hesokuri (72 hours), HesokuriDemo (2 minutes)
-lib/keys/      PIN and the two passwords (Argon2id, AES-GCM)
+lib/keys/      PIN and the two sets of five words (Argon2id, AES-GCM)
 lib/zama/      encryption and decryption through Zama's relayer
 app/           the site, the wallet (app/app) and the demo API
 test/, e2e/    contract, key and browser tests
@@ -217,12 +212,10 @@ scripts/       deploy, demo account, trace test
 docs/          trace report, test report, research, design
 ```
 
-## Sources
-
-All opened on 23 December 2026.
+## Sources (opened 23 December 2026)
 
 - CertiK, *Intel3D: wrench attacks, H1 2026*, 23 July 2026: https://www.certik.com/blog/intel3d-wrench-h1-2026
-- July 2026: [BaliNews](https://balinewsid.com/russian-national-alleges-kidnapping-assault-and-forced-crypto-account-access-in-bali/) and [Hey Bali](https://heybali.info/news/russian-national-says-he-was-kidnapped-in-bali-and-forced-to-hand-over-crypto-credentials/). A man reported being held for about 30 hours.
+- July 2026: [BaliNews](https://balinewsid.com/russian-national-alleges-kidnapping-assault-and-forced-crypto-account-access-in-bali/) and [Hey Bali](https://heybali.info/news/russian-national-says-he-was-kidnapped-in-bali-and-forced-to-hand-over-crypto-credentials/).
 - October 2025: [The Jakarta Post](https://www.thejakartapost.com/indonesia/2025/10/24/popular-russian-influencer-says-he-was-kidnapped-robbed-by-compatriots-in-bali). A man reported being kidnapped and made to send about $4,600.
 - July 2025: [Jakarta Globe](https://jakartaglobe.id/news/two-russians-immigration-officers-arrested-in-bali-kidnapping-and-extortion-case). A man was reportedly kidnapped and told to pay in crypto. Police arrested four suspects.
 - December 2024: [Jakarta Globe](https://jakartaglobe.id/news/russian-gang-allegedly-abducts-ukrainian-steals-crypto-assets-in-bali) and [The Bali Times](https://www.thebalitimes.com/headlines/bali-police-hunt-foreigner-in-rp-3-4b-crypto-robbery/). A man was taken to a villa and forced to send about $214,000, police say.
