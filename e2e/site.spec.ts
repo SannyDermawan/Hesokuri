@@ -75,6 +75,35 @@ test("why not two PINs: the PIN falls, the words do not", async ({ page }) => {
   await expect(s.locator(".dev").nth(1)).not.toHaveClass(/found/);
 });
 
+test("vault: opens when the 72 hours are over, closes when dragged back, stays locked after a cancel", async ({ page }) => {
+  await page.goto("/#wait");
+  const s = page.locator("#wait"), slider = s.getByRole("slider"), cancel = s.getByRole("button", { name: "Cancel with recovery sheet" }), again = s.getByRole("button", { name: "Start over" });
+  await expect(s).toHaveAttribute("data-vault", "shut");
+  await slider.fill("72");
+  await expect(s).toHaveAttribute("data-vault", "open");
+  await expect(s.locator(".vault")).toHaveClass(/open/);
+  await expect(s.getByText("0h", { exact: true })).toBeVisible();
+  await expect(cancel).toHaveCount(0); // too late: the contract settles the move first
+  await slider.fill("40");
+  await expect(s).toHaveAttribute("data-vault", "shut");
+  await cancel.click();
+  await expect(s).toHaveAttribute("data-vault", "locked");
+  await expect(s.locator(".vault")).not.toHaveClass(/open/);
+  await expect(slider).toBeDisabled();
+  await again.click();
+  await expect(s).toHaveAttribute("data-vault", "shut");
+  await expect(s.getByText("72h", { exact: true })).toBeVisible();
+});
+
+test("vault without motion: the open picture shows at 0h", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#wait");
+  const [shut, open] = [page.locator("#wait .vault img").nth(0), page.locator("#wait .vault img").nth(1)];
+  await expect(shut).toHaveCSS("opacity", "1"); await expect(open).toHaveCSS("opacity", "0");
+  await page.locator("#wait").getByRole("slider").fill("72");
+  await expect(shut).toHaveCSS("opacity", "0"); await expect(open).toHaveCSS("opacity", "1");
+});
+
 test("on a desktop every section fits one screen, below the navbar", async ({ page, viewport }) => {
   test.skip(!viewport || viewport.width !== 1440);
   // 1520 x 729 is a 1920 x 1080 laptop at 125% with the browser bars open
