@@ -1,37 +1,40 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import WaterScene, { type SceneState } from "./WaterScene";
-import { useDemo, fmtUsd, short, type Code } from "./useDemo";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import HeroScene from "./HeroScene";
+import type { Beat } from "./three/heroStage";
+import { useDemo, fmtUsd, short, type Code, type Reading } from "./useDemo";
 import { addrUrl } from "../lib/zama/chain";
 
-const ORDER: SceneState[] = ["all", "pin", "pw", "w"];
-const SAY: Record<SceneState, string> = { all: "Open your wallet!", pin: "Open your wallet!", pw: "Now the password!", w: "" };
-const CODE_OF: Record<Exclude<SceneState, "all">, Code> = { pin: "pin", pw: "password", w: "words" };
-const SRCS = { closed: "/scene/tertutup.webp", open: "/scene/terbuka.webp", solo: "/scene/sendiri.webp" };
+const ORDER: Beat[] = ["all", "pin", "pw", "w"];
+const CODE_OF: Record<Exclude<Beat, "all">, Code> = { pin: "pin", pw: "password", w: "words" };
+const DUR: Record<Beat, number> = { all: 4200, pin: 4400, pw: 5800, w: 8600 };
+const usd = (r: Reading | undefined, or: string) => (r && Number.isFinite(r.usd) ? fmtUsd(r.usd) : or);
 
 export default function Hero({ repoUrl }: { repoUrl: string }) {
-  const [s, setS] = useState<SceneState>("all");
+  const [cue, setCue] = useState<{ beat: Beat; n: number }>({ beat: "all", n: 0 });
   const [touched, setTouched] = useState(false);
   const [gl, setGl] = useState(false);
   const { readings, read } = useDemo();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const s = cue.beat;
 
+  // The story plays by itself once the live scene is on screen, and stops at the first tap.
   useEffect(() => {
-    if (touched || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    timer.current = setTimeout(() => setS((x) => ORDER[(ORDER.indexOf(x) + 1) % 4]), s === "all" ? 4200 : 2600);
+    if (touched || !gl) return;
+    timer.current = setTimeout(() => setCue((x) => ({ beat: ORDER[(ORDER.indexOf(x.beat) + 1) % 4], n: x.n + 1 })), DUR[s]);
     return () => clearTimeout(timer.current);
-  }, [s, touched]);
+  }, [cue, s, touched, gl]);
 
-  const pick = (x: Exclude<SceneState, "all">) => { setTouched(true); clearTimeout(timer.current); setS(x); read(CODE_OF[x]); };
+  const pick = (x: Exclude<Beat, "all">) => { setTouched(true); clearTimeout(timer.current); setCue((c) => ({ beat: x, n: c.n + 1 })); read(CODE_OF[x]); };
   const onReady = useCallback(() => setGl(true), []);
 
   const cur = s === "all" ? undefined : readings[CODE_OF[s]];
-  const dailyShown = readings.pin ?? readings.password;
-  const phoneAmount = s === "w" ? readings.words : s === "pw" ? readings.password : readings.pin ?? dailyShown;
-  const sav = readings.words;
+  const pin = usd(readings.pin ?? readings.password, "$300"), pw = usd(readings.password, "$300"), w = usd(readings.words, "$250,000");
+  const money = useMemo(() => ({ pin, pw, w }), [pin, pw, w]);
+  const story = s === "w" ? `Alone, Leo types his 5 secret words. ${w} was hidden under the water.` : s === "all" ? "A robber tells Leo to open his wallet." : `The ${s === "pin" ? "PIN" : "password"} shows the robber ${s === "pin" ? pin : pw}.`;
 
   return (
-    <header className={`hero s-${s}`} id="demo">
+    <header className={`hero s-${s}${gl && !touched ? " auto" : ""}`} id="demo">
       <div className="col w">
         <nav className="nav">
           <a className="logo" href="#demo" aria-label="Hesokuri home">
@@ -51,7 +54,7 @@ export default function Hero({ repoUrl }: { repoUrl: string }) {
             {(["pin", "pw", "w"] as const).map((k) => {
               const rd = readings[CODE_OF[k]];
               return (
-                <button key={k} className={s === k ? "a" : ""} onClick={() => pick(k)} aria-pressed={s === k}>
+                <button key={k} className={s === k ? "a" : ""} onClick={() => pick(k)} aria-pressed={s === k} style={{ ["--dur" as any]: `${DUR[k]}ms` }}>
                   <span>{k === "pin" ? "PIN" : k === "pw" ? "Password" : "5 secret words"}</span>
                   <b>{rd && Number.isFinite(rd.usd) ? fmtUsd(rd.usd) : k === "w" ? "$250,000" : "$300"}</b>
                 </button>
@@ -61,23 +64,17 @@ export default function Hero({ repoUrl }: { repoUrl: string }) {
           <ChainLine cur={cur} s={s} />
         </div>
       </div>
-      <div className="scene">
-        <div className={`pics${gl ? " gl-on" : ""}`}>
-          <img src={SRCS.closed} alt="A masked robber points at Leo, who holds up his phone on a pier" />
-          <img className="solo" src={SRCS.solo} alt="" />
-          <img className="open" src={SRCS.open} alt="Under the water, an open safe full of money" />
-          <i className="surf" />
-          <WaterScene state={s} srcs={SRCS} onReady={onReady} />
-        </div>
-        <span className="say" aria-hidden={s === "w"}>{SAY[s] || "Open your wallet!"}</span>
-        <span className="show" aria-live="polite">{phoneAmount && Number.isFinite(phoneAmount.usd) ? fmtUsd(phoneAmount.usd) : s === "w" ? "$250,000" : "$300"}</span>
-        <span className="sav">{sav && Number.isFinite(sav.usd) ? fmtUsd(sav.usd) : "$250,000"}<small>hidden savings</small></span>
+      <div className={`scene${gl ? " live" : ""}`}>
+        <img src="/scene/hero-robbed.webp" alt="On a pier at sunset, a masked robber stares at the $300 on Leo's phone" fetchPriority="high" />
+        <img className="deep" src="/scene/hero-savings.webp" alt="" loading="lazy" />
+        <HeroScene cue={cue} money={money} onReady={onReady} />
       </div>
+      <p className="sr" aria-live={touched ? "polite" : "off"}>{story}</p>
     </header>
   );
 }
 
-function ChainLine({ cur, s }: { cur?: { live: boolean; pending?: boolean; handle?: string; contract?: string; readAt: string; error?: string }; s: SceneState }) {
+function ChainLine({ cur, s }: { cur?: { live: boolean; pending?: boolean; handle?: string; contract?: string; readAt: string; error?: string }; s: Beat }) {
   if (s === "all" || !cur || (!cur.readAt && !cur.pending)) return <p className="chainline"><span className="tag">Tap a code. The demo wallet is read from BNB testnet.</span></p>;
   if (!cur.readAt) return <p className="chainline"><span className="tag"><i className="dot wait" />Reading BNB testnet…</span></p>;
   const when = cur.readAt ? new Date(cur.readAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";

@@ -24,9 +24,9 @@ The reference for layout and story is the owner's preview (`referensi/pratinjau-
 
 | Where | What moves | How |
 |---|---|---|
-| Hero | Four states change by themselves: whole picture (4.2 s), PIN, password, five words (2.6 s each). Stops at the first tap | React state, CSS clip-path for the still images |
-| Hero sea | Ripples on the reflection, the water line closing over the safe (PIN, password) and opening again, light and bubbles under water, slight drift with the cursor | One Three.js shader over the three Blender renders. Pauses when off screen or when the tab is hidden. The still images stay underneath as the fallback, and nothing loads before the first picture |
-| Duel | Twenty bundles fly out of the normal wallet, one out of Hesokuri | CSS transforms, starts once when the panels are 60% visible |
+| Hero | A live 3D story in four beats that plays by itself: the robber runs in (4.2 s), PIN (4.4 s), password (5.8 s), five words (8.6 s). Tapping a code stops autoplay and jumps to that beat | `components/three/heroStage.ts`. People are soft tubes over two-bone IK (`people.ts`), so every joint moves. Amounts come from the testnet reading |
+| Hero sea | Ripples, the sun's path and reflections of the people; at the five words the sea opens in front of the pier and the safe under it opens | `components/three/world.ts`. Stops when off screen or when the tab is hidden |
+| Duel | Two piers robbed at the same moment. Left: every bundle flies into the sack, Leo falls to his knees. Right: the robber gets $300, Leo keeps the safe. Repeats every 12 s | `components/three/duelStage.ts`: one renderer, two windows, loaded only when the section is close |
 | Real | Bars grow from zero | CSS height transition on first view |
 | 72 hours | A vault door: the wheel turns as you drag time, bolts slide back at zero, everything spins shut on cancel; the door tilts with the cursor | Three.js, metal shading with an environment map |
 | Chain | The encrypted value from the demo contract | Read from BNB testnet; a scrambling placeholder until it loads |
@@ -35,8 +35,8 @@ The reference for layout and story is the owner's preview (`referensi/pratinjau-
 
 ## Layout rules checked
 
-Sizes: 1920×950, 1536×730, 1440×900, 1366×650, 1280×900, 768, 390. Text always in the left column of the hero, scene whole on the right; on phones: headline, buttons, then the scene. No sideways scroll at any size (checked with Playwright, see `docs/TEST-REPORT.md`). Speech bubbles are positioned in container units of the scene, so they shrink with it.
+Sizes: 1920×950, 1536×730, 1440×900, 1366×650, 1280×900, 768, 390. Text always in the left column of the hero, scene whole on the right; on phones: headline, buttons, then the scene. No sideways scroll at any size (checked with Playwright, see `docs/TEST-REPORT.md`). That Playwright check was made before the 3D hero; the 3D scenes were checked frame by frame at 1920×950, 1440×900, 1366×650, 1280×900, 1024×900, 768 and 390. Speech bubbles are part of the 3D scene, so they shrink with it.
 
 ## Final visuals
 
-Blender 5.3 (Python `bpy` build), Cycles on CPU with OpenImageDenoise. The scene script is the reference scene with a final pass: faces (nose, ear, brow, mouth, hair), a thumb on the phone, cloth folds and knit bump maps, wood grain, a rope coil and cleat on the pier, rivets and hinges on the safe, rocks, sand ripples and bubbles on the sea floor. Masters are 3840×2400; the site uses 2000-pixel WebP copies (hero under 3 MB). Stage images for the owner (plain model, lighting, final) are kept privately.
+The hero and the duel are live Three.js scenes with everything built in code: no model files and no downloads apart from the library. The pictures in `public/scene` that start with `hero-` and `duel-` are stills of those same scenes. They show first, and stay with reduced motion or without WebGL. The vault picture of the 72-hour section (`bawah.webp`) is still the Blender render.
