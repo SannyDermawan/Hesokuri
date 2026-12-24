@@ -2,6 +2,7 @@
 // "Every part has a reason": six things a robber or a mistake could try, each with the part that answers it.
 // The list alone tells everything; the picture on the right shows the one that is picked and moves on by itself.
 import { useEffect, useRef, useState } from "react";
+import { bring } from "./story";
 
 const Lock = () => <svg className="pad" viewBox="0 0 24 24"><path d="M7.5 11V7.6a4.5 4.5 0 0 1 9 0V11" /><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" /></svg>;
 const Code = ({ children }: { children: string }) => <code>{children}</code>;
@@ -27,14 +28,13 @@ export default function Reasons() {
   const [at, setAt] = useState(0), [auto, setAuto] = useState(false), [mine, setMine] = useState(false);
   useEffect(() => { // moves on only while the section is on screen and nobody has chosen
     const s = sec.current; if (!s || mine || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver(([e]) => setAuto(e.isIntersecting), { threshold: .45 }); io.observe(s);
+    const io = new IntersectionObserver(([e]) => setAuto(e.isIntersecting), { threshold: .6 }); io.observe(s.querySelector(".show")!);
     return () => { io.disconnect(); setAuto(false); };
   }, [mine]);
   useEffect(() => { if (!auto) return; const t = setTimeout(() => setAt((x) => (x + 1) % ROWS.length), STAY); return () => clearTimeout(t); }, [auto, at]);
   const pick = (i: number) => {
     setMine(true); setAt(i);
-    // stacked on a phone, the picture sits above the list and may be off the screen
-    if (innerWidth <= 900) sec.current?.querySelector(".show")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    bring(sec.current?.querySelector(".show")); // on a phone the picture may be off the screen
   };
   const r = ROWS[at];
   return (

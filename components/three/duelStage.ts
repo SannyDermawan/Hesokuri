@@ -3,7 +3,7 @@
 // Right, Hesokuri: only $300 is on the pier. The rest is in the safe under the water, where we see it and he does not.
 import * as THREE from "three";
 import { person, clothes, gait, clamp, damp, smooth, span, type Pose } from "./people";
-import { world, bundles, bundleMats, BILL, Card, font, DECK, FLOOR, rng } from "./world";
+import { world, bundles, bundleMats, BILL, Card, font, DECK, FLOOR, pace, rng } from "./world";
 
 export type DuelState = { left: number; right: number; done: boolean };
 export const DUEL = { grab: 3.3, end: 7.2, loop: 12 };
@@ -73,10 +73,10 @@ export function createDuel(canvas: HTMLCanvasElement, panels: () => { x: number;
     const f = S.map((s, i) => { const c = cam[i], R = rects[i]; if (!R) return 0; c.aspect = R.w / R.h; const tn = Math.tan(c.fov * Math.PI / 360), h = Math.max(6.3, 5.1 / c.aspect), d = h / 2 / tn; c.position.set(Math.sin(t * .3) * .16, .85 + Math.sin(t * .23) * .05, d); c.lookAt(0, .42, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(); s.W.px.value = R.h / (2 * tn); return s.step(T, t, dt, c); });
     const st = { left: Math.round((1 - f[0]) * 250300 / 100) * 100, right: Math.round(300 * (1 - f[1])), done: T > DUEL.end }, key = JSON.stringify(st); if (key !== lastKey) { lastKey = key; onState(st); }
   }
-  const draw = () => { rects.forEach((R, i) => { if (!R) return; r.setViewport(R.x, H - R.y - R.h, R.w, R.h); r.setScissor(R.x, H - R.y - R.h, R.w, R.h); r.render(S[i].W.scene, cam[i]); }); };
-  const size = () => { const b = canvas.getBoundingClientRect(); if (!b.width) return; H = b.height; rects = panels(); r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(b.width, b.height, false); };
+  const draw = (all = true) => { const top = all ? 0 : canvas.getBoundingClientRect().top; rects.forEach((R, i) => { if (!R || (!all && (top + R.y > innerHeight || top + R.y + R.h < 0))) return; /* off the screen */ r.setViewport(R.x, H - R.y - R.h, R.w, R.h); r.setScissor(R.x, H - R.y - R.h, R.w, R.h); r.render(S[i].W.scene, cam[i]); }); };
+  const q = pace(() => size()), size = () => { const b = canvas.getBoundingClientRect(); if (!b.width) return; H = b.height; rects = panels(); r.setPixelRatio(q.ratio()); r.setSize(b.width, b.height, false); };
   size(); let raf = 0, last = performance.now(), vis = false, first = true;
-  const loop = () => { cancelAnimationFrame(raf); if (!vis || document.hidden) return; raf = requestAnimationFrame((now) => { let el = Math.min((now - last) / 1000, .4); last = now; for (; el > .05; el -= .05) step(.05); step(Math.max(0, el)); draw(); /* a slow device drops frames, not story time */ if (first) { first = false; onFirstFrame(); } loop(); }); };
+  const loop = () => { cancelAnimationFrame(raf); if (!vis || document.hidden) return; raf = requestAnimationFrame((now) => { let el = Math.min((now - last) / 1000, .4); last = now; q.frame(el); for (; el > .05; el -= .05) step(.05); step(Math.max(0, el)); draw(false); /* a slow device drops frames, not story time */ if (first) { first = false; onFirstFrame(); } loop(); }); };
   const ro = new ResizeObserver(() => { size(); if (!first) draw(); }); ro.observe(canvas);
   const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { last = performance.now(); loop(); } }, { threshold: .12 }); io.observe(canvas);
   const onVis = () => { if (!document.hidden) { last = performance.now(); loop(); } }; document.addEventListener("visibilitychange", onVis);

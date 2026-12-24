@@ -1,5 +1,5 @@
 .doc { max-width: 920px; padding-block: 128px 0; }
-.doc .back { display: inline-flex; gap: 8px; color: var(--dim); font-weight: 700; margin-bottom: 36px; }
+.doc .back { display: inline-flex; gap: 8px; color: var(--dim); font-weight: 700; margin: -10px 0 26px; padding-block: 10px; }
 .doc .back:hover { color: #fff; }
 .doc h1 { font-size: clamp(40px, 5vw, 64px); margin-bottom: 20px; }
 .doc .intro { color: rgba(255,255,255,.8); font-size: 20px; max-width: 40em; margin-bottom: 48px; }
@@ -16,4 +16,10 @@
 .doc ul.list { list-style: disc; }
 .doc a.u { border-bottom: 1px solid var(--hot); color: #fff; }
 .doc .scroll { overflow-x: auto; }
-@media (max-width: 700px) { .doc table { font-size: 15px; } }
+/* on a phone every row is a small card, with the name of the column in front */
+@media (max-width: 700px) {
+  .doc { padding-top: 104px; } .doc .back { margin-bottom: 14px; } .doc .intro { font-size: 18px; margin-bottom: 32px; } .doc h2 { margin-top: 48px; }
+  .doc table, .doc tbody { display: block; font-size: 16px; } .doc thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .doc tbody { display: grid; gap: 12px; } .doc tr { display: block; padding: 16px 18px; border: 1px solid var(--line); border-radius: 18px; background: #120607; } .doc td { display: block; padding: 0; border: 0; } .doc td + td { margin-top: 8px; }
+  .doc td:first-child { font-size: 17px; line-height: 1.35; } .doc td[data-l]::before { content: attr(data-l) ": "; font-weight: 600; color: var(--dim); } .doc td, .doc li, .doc p { overflow-wrap: anywhere; }
+}

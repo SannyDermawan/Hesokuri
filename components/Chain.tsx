@@ -8,6 +8,7 @@ import { createPublicClient, http } from "viem";
 import { bscTestnet } from "viem/chains";
 import { BSC_RPC, hesokuriAbi, addrUrl } from "../lib/zama/chain";
 import { Icon } from "./Icons";
+import { bring, onSeen, stacked } from "./story";
 import type { Mood, Window3D } from "./three/chainStage";
 
 // Only the public address and id of the demo account; the codes stay on the server.
@@ -24,7 +25,7 @@ export default function Chain() {
   const [code, setCode] = useState({ ...RECORDED, live: false });
   const [step, setStep] = useState<[Step, Step]>(["end", "end"]), [usd, setUsd] = useState(250300), [mix, setMix] = useState(1);
   const [on, setOn] = useState(false), [guess, setGuess] = useState<string | null>(null), [tries, setTries] = useState(0);
-  const moods = useRef<[Mood, Mood]>(["glad", "lost"]), jobs = useRef<(() => void)[]>([]), busy = useRef(false), hover = useRef(false);
+  const moods = useRef<[Mood, Mood]>(["glad", "lost"]), jobs = useRef<(() => void)[]>([]), busy = useRef(false), late = useRef<() => void>(() => {}), hover = useRef(false);
 
   const mood = useCallback((i: 0 | 1, m: Mood) => { moods.current[i] = m; stage.current?.mood(i, m); }, []);
   const stop = useCallback(() => { jobs.current.forEach((f) => f()); jobs.current = []; }, []);
@@ -61,6 +62,12 @@ export default function Chain() {
     at(wait + 5600, () => { set("end"); busy.current = false; });
   }, [at, run, glass, mood]);
   const play = useCallback(() => { first(); second(3900); }, [first, second]);
+  /** the replay button; stacked on a phone, it goes back to the first page and the second waits until it is on screen */
+  const again = () => {
+    const b = box.current; if (!b) return; late.current(); if (!stacked(b)) { play(); return; }
+    const cards = b.querySelectorAll(".cc"); bring(cards[0]); first();
+    const t = setTimeout(() => { late.current = onSeen([cards[1]], () => second(300)); }, 1200); late.current = () => clearTimeout(t);
+  };
 
   useEffect(() => {
     const pc = createPublicClient({ chain: bscTestnet, transport: http(BSC_RPC) });
@@ -79,19 +86,19 @@ export default function Chain() {
       try { const a = createChain(el, windows, () => setOn(true)); stage.current = a; a.mood(0, moods.current[0]); a.mood(1, moods.current[1]); a.look(0, .5, .7); a.look(1, .5, .7); } catch { /* no WebGL: the pictures stay */ }
     }, { rootMargin: "700px" });
     // side by side, the second page follows the first; stacked on a phone, it waits until it is on screen
-    const cards = [...b.querySelectorAll(".cc")], stacked = innerWidth <= 900; let told = 0, late = false;
-    const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); if (e.target === cards[0]) { told = performance.now(); if (stacked && !late) first(); else play(); } else if (!told) late = true; else second(Math.max(300, 3000 - (performance.now() - told))); } }, { threshold: .45 });
-    near.observe(b); seen.observe(cards[0]); if (stacked) seen.observe(cards[1]);
+    const cards = [...b.querySelectorAll(".cc")], one = stacked(b); let told = 0, early = false;
+    const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); if (e.target === cards[0]) { told = performance.now(); if (one && !early) first(); else play(); } else if (!told) early = true; else second(Math.max(300, 3000 - (performance.now() - told))); } }, { threshold: .45 });
+    near.observe(b); seen.observe(cards[0]); if (one) seen.observe(cards[1]);
     // his eyes follow the pointer anywhere in the section
     const eyes = (e: PointerEvent) => { if (busy.current) return; b.querySelectorAll(".who").forEach((w, i) => { const r = w.getBoundingClientRect(); stage.current?.look(i, (e.clientX - r.left - r.width * .55) / 260, (r.top + r.height * .3 - e.clientY) / 220); }); };
     s.addEventListener("pointermove", eyes);
-    return () => { dead = true; near.disconnect(); seen.disconnect(); s.removeEventListener("pointermove", eyes); stop(); stage.current?.dispose(); stage.current = null; };
+    return () => { dead = true; near.disconnect(); seen.disconnect(); late.current(); s.removeEventListener("pointermove", eyes); stop(); stage.current?.dispose(); stage.current = null; };
   }, [first, second, play, stop]);
 
   // while the story plays, only a press skips it; a mouse that happens to rest here does not
   const over = (i: 0 | 1) => (e: RPE<HTMLDivElement>) => { if (step[1] !== "end") { if (e.type !== "pointerdown") return; finish(); } hover.current = true; const r = e.currentTarget.getBoundingClientRect(); glass(i, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (i && moods.current[1] !== "read") mood(1, "read"); };
   const out = (i: 0 | 1) => () => { hover.current = false; noGlass(); if (i && moods.current[1] === "read") mood(1, "lost"); };
-  const ask = (g: string) => { finish(); setGuess(g); setTries((n) => n + 1); mood(1, "shrug"); at(3600, () => { mood(1, "lost"); }); };
+  const ask = (g: string) => { late.current(); finish(); bring(box.current?.querySelectorAll(".cc")[1]); setGuess(g); setTries((n) => n + 1); mood(1, "shrug"); at(3600, () => { mood(1, "lost"); }); };
 
   // before a code lands, its characters run; they settle on the stored code, never on an amount
   const show = (s: string, off: number) => [...s].map((c, i) => (mix * 22 - off > i ? c : HEX[(i * 7 + off + Math.floor(mix * 40) * 5) % 16])).join("") + "…";
@@ -121,10 +128,10 @@ export default function Chain() {
         {card(1, "Hesokuri", locked, guess ? `${guess}? I can't tell.` : "I can't read any of this.", "Nothing", "He cannot tell if there are savings at all.", "lost")}
       </div>
       <div className={`turn${step[1] === "end" ? " now" : ""}`}>
-        <p><b>Your turn. How much is in Leo&apos;s savings?</b><span aria-live="polite">{sure || <>Guess, or point at a page to look closer.</>}</span></p>
+        <p><b>Your turn. How much is in Leo&apos;s savings?</b><span aria-live="polite">{sure || <>Guess, or touch a page to look closer.</>}</span></p>
         <div className="gs" role="group" aria-label="Guess the savings">{GUESS.map((g) => <button key={g} className={guess === g ? "a" : ""} aria-pressed={guess === g} onClick={() => ask(g)}>{g}</button>)}</div>
         <a className="tag" href={addrUrl(demo.contract)} target="_blank" rel="noreferrer"><span className={`dot${code.live ? "" : " rec"}`} />{code.live ? "Codes read live from BNB testnet" : "Codes recorded from BNB testnet"}</a>
-        <button className="round again" onClick={play} aria-label="Play the scene again" title="Play again"><Icon n="again" /></button>
+        <button className="round again" onClick={again} aria-label="Play the scene again" title="Play again"><Icon n="again" /></button>
       </div>
     </section>
   );

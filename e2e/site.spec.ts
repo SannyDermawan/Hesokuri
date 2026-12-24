@@ -157,3 +157,36 @@ test("every part has a reason: all six are readable at once, and a press stops t
   await page.waitForTimeout(6000);
   await expect(rows.nth(4)).toHaveAttribute("aria-pressed", "true");
 });
+
+test("phones and tablets, upright and on their side: nothing is cut off and every button is easy to tap", async ({ page, viewport }) => {
+  test.skip(!viewport || viewport.width !== 1440); // sets its own sizes, so one run is enough
+  await page.emulateMedia({ reducedMotion: "reduce" }); // every card shows its end at once
+  for (const [width, height] of [[320, 568], [360, 740], [390, 844], [430, 932], [667, 375], [844, 390], [768, 1024], [820, 1180], [1024, 1366]]) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/", "/limits", "/privacy"]) {
+      await page.goto(path);
+      const bad = await page.evaluate(() => {
+        const w = document.documentElement.clientWidth, out: string[] = [];
+        if (document.documentElement.scrollWidth > w) out.push(`page is ${document.documentElement.scrollWidth} wide`);
+        for (const e of document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main p, main b, main button, main summary, main input, .go, .bar a, footer a, .cc, .show, .pn, .lm")) {
+          const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.closest(".sr, .lens, .word")) continue;
+          const name = `${e.tagName} "${e.textContent?.trim().slice(0, 24)}"`;
+          if (r.right > w + 1 || r.left < -1) out.push(`${name} runs off the screen`);
+          if (w <= 900 && e.matches("button:not(.redo), summary, .go, .bar a, footer nav a") && r.height < 40) out.push(`${name} is ${Math.round(r.height)} high`);
+        }
+        for (const x of document.querySelectorAll<HTMLElement>(".dev, .pane")) if (x.scrollHeight > x.clientHeight + 1) out.push(`${x.className} is too full`);
+        return out;
+      });
+      expect(bad, `${path} at ${width} x ${height}`).toEqual([]);
+    }
+  }
+});
+
+test("stolen phone: he goes through every step, and the scene can be played again", async ({ page }) => {
+  await page.goto("/#lost");
+  const card = page.locator("#lost .cc").first(), slow = { timeout: 30_000 };
+  await expect(card.getByText("It locked me out.")).toBeVisible(slow);
+  await card.getByRole("button", { name: "Play the stolen phone again" }).click();
+  for (const say of ["I got his phone!", "Now, open up…", "Come on, come on!", "Hey!", "It locked me out."]) await expect(card.getByText(say)).toBeVisible(slow);
+  await expect(card.locator(".sum .on")).toHaveCount(3);
+});

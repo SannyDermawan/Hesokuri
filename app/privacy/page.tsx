@@ -29,7 +29,7 @@ export default function Privacy() {
         <div className="scroll">
           <table>
             <thead><tr><th>Data</th><th>Public?</th><th>Who can open it</th></tr></thead>
-            <tbody>{ROWS.map(([d, pub, who]) => <tr key={d}><td>{d}</td><td className={pub ? "yes" : "no"}>{pub ? "Yes" : "No"}</td><td>{who}</td></tr>)}</tbody>
+            <tbody>{ROWS.map(([d, pub, who]) => <tr key={d}><td>{d}</td><td data-l="Public" className={pub ? "yes" : "no"}>{pub ? "Yes" : "No"}</td><td data-l="Who can open it">{who}</td></tr>)}</tbody>
           </table>
         </div>
         <h2>Every action looks the same</h2>

@@ -39,7 +39,7 @@ export default function Limits() {
         <div className="scroll">
           <table>
             <thead><tr><th>Limit</th><th>Status</th><th>What you can do</th></tr></thead>
-            <tbody>{LIMITS.map(([a, b, c]) => <tr key={a}><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+            <tbody>{LIMITS.map(([a, b, c]) => <tr key={a}><td>{a}</td><td data-l="Status">{b}</td><td data-l="What you can do">{c}</td></tr>)}</tbody>
           </table>
         </div>
         <h2>Measured, not promised</h2>

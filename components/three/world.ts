@@ -194,4 +194,14 @@ export class Card {
   box(x: CanvasRenderingContext2D, fill: string, r = 34, tail = 30, pad = 4) { const W = this.W - pad, H = this.H - tail - pad, tx = this.tailX * this.W; x.fillStyle = fill; x.beginPath(); (x as any).roundRect(pad, pad, W - pad, H - pad, r); x.fill(); x.beginPath(); x.moveTo(tx - 22, H - 2); x.lineTo(tx + 22, H - 2); x.lineTo(tx, H + tail - 2); x.closePath(); x.fill(); }
   tick(dt: number, pos: THREE.Vector3, cam: THREE.Camera, k = 1) { const n = 3; for (let i = 0; i < n; i++) { this.v += ((this.on ? 1 : 0) - this.s) * 260 * dt / n - this.v * 19 * dt / n; this.s += this.v * dt / n; } this.mesh.visible = this.s > .02; this.mesh.position.copy(pos); this.mesh.quaternion.copy(cam.quaternion); this.mesh.scale.setScalar(clamp(this.s, 0, 1.3) * k); }
 }
+/** Keeps the 3D smooth: phones start with fewer pixels, and a device that still cannot keep up gets fewer again. */
+export function pace(resize: () => void) {
+  let cap = matchMedia("(max-width: 900px), (max-height: 500px)").matches || matchMedia("(pointer: coarse)").matches ? 1.5 : 1.75, skip = 12, n = 0, sum = 0;
+  return {
+    ratio: () => Math.min(devicePixelRatio, cap),
+    /** `s` is how long the last frame took */
+    frame(s: number) { if (skip) { skip--; return; } sum += s; if (++n < 40) return; const slow = sum / n > 1 / 27; n = sum = 0; if (slow && cap > 1 && devicePixelRatio > 1) { cap = Math.max(1, cap - .25); skip = 8; resize(); } },
+  };
+}
+
 export const font = (x: CanvasRenderingContext2D, w: number, px: number) => { x.font = `${w} ${px}px Mulish, system-ui, sans-serif`; };

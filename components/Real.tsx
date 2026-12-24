@@ -7,7 +7,7 @@ export default function Real() {
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     if (!ref.current) return;
-    const io = new IntersectionObserver(([e], o) => { if (e.isIntersecting) { setSeen(true); o.disconnect(); } }, { threshold: .4 });
+    const io = new IntersectionObserver(([e], o) => { if (e.isIntersecting) { setSeen(true); o.disconnect(); } }, { threshold: .25 });
     io.observe(ref.current);
     return () => io.disconnect();
   }, []);

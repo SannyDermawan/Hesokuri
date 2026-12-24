@@ -31,7 +31,7 @@ The reference for layout and story is the owner's preview (`referensi/pratinjau-
 | 72 hours | A vault door: the wheel turns as you drag time, bolts slide back at zero, everything spins shut on cancel; the door tilts with the cursor | Three.js, metal shading with an environment map |
 | Why not two PINs | Two locks guessed side by side for 6.2 s, sped up. The PIN runs to its code and opens; the 5 words stay locked. Hours and years are our estimate: 0.26 s a guess, 8 cores. The button plays it again | `components/Why.tsx`, with the robber from `three/chainStage.ts` |
 | Chain | One story in two pages (about 9.5 s, once, when the section is on screen). The robber looks up Leo: the normal page shows $250,300 and notes rain; the Hesokuri page shows two codes, he goes over them with a magnifying glass and gives up. Then the visitor can use the glass, guess the savings (every guess gets the same "maybe") or replay | `components/Chain.tsx` for the pages and timing, `components/three/chainStage.ts` for the robber. Both codes are read live from the demo contract on BNB testnet; recorded ones show, labelled as recorded, until it answers. The $250,300 page is an illustration of a normal wallet |
-| Stolen phone or paper | Left: 12 words and 5 secret words add up to new keys, at once. Right: a week runs day by day. It plays once with Leo stopping it on day 3; the visitor can also pick "Nobody looks", where the robber wins, and "Words forgotten" | `components/Lost.tsx`. The days stand in `FACTS`. The robber of `three/chainStage.ts` holds the stolen phone or paper |
+| Stolen phone or paper | Left: 12 words and 5 secret words add up to new keys, at once, while he shows off the old phone, taps it, shakes it and is locked out (`PHONE`). Right: a week runs day by day. It plays once with Leo stopping it on day 3; the visitor can also pick "Nobody looks", where the robber wins, and "Words forgotten" | `components/Lost.tsx`. The days stand in `FACTS`. Both cards have a replay button. The robber of `three/chainStage.ts` holds the stolen phone or paper |
 | Every part has a reason | Six things that could go wrong, each with the part that answers it. The list says everything; the picture on the right moves on every 5.2 s until the visitor picks a row | `components/Reasons.tsx`, drawn in CSS |
 | Navbar | Clear over the hero, a glass pill after 10 px of scroll. A white pill slides to the link of the section on screen. Demo is the two robberies, Security covers the two PINs and the 72-hour wait, Privacy is the blockchain; Limits has no link, so the pill leaves there | `components/Nav.tsx` |
 
@@ -40,6 +40,15 @@ The reference for layout and story is the owner's preview (`referensi/pratinjau-
 ## Layout rules checked
 
 On screens wider than 900 px every section, the footer included, fills one screen (`100svh`). On phones each section takes the height it needs.
+
+Four layouts, all in `components/site.css`:
+
+- **Phone, upright** (up to 639 px): one column. The two cards of a section are stacked, and each story starts when its own card is on screen (`components/story.ts`). In "Every part has a reason" the picture stays in view while the list scrolls under it.
+- **Phone on its side** (height up to 500 px) and **tablet, upright** (640 to 900 px): two cards next to each other. On its side, the hero and the vault put the text on the left.
+- **Laptop, desktop, tablet on its side:** one section, one screen. A big tablet held upright takes the height it needs.
+- **Large monitor** (from 1800 x 1000): the page and the cards grow.
+
+Buttons and links are at least 40 px high on phones. The long tables of `/limits` and `/privacy` become small cards. The 3D starts with fewer pixels on phones, lowers them again when frames are slow (`pace` in `three/world.ts`), and skips a card that is off the screen.
 
 Sizes: 1920×950, 1536×730, 1440×900, 1366×650, 1280×900, 768, 390. Text always in the left column of the hero, scene whole on the right; on phones: headline, buttons, then the scene. No sideways scroll at any size (checked with Playwright, see `docs/TEST-REPORT.md`). That Playwright check was made before the 3D hero; the 3D scenes were checked frame by frame at 1920×950, 1440×900, 1366×650, 1280×900, 1024×900, 768 and 390. Speech bubbles are part of the 3D scene, so they shrink with it.
 

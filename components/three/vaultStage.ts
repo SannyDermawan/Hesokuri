@@ -3,7 +3,7 @@
 // it, and a cancel throws the bolts home. Built in code like the other scenes.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { BILL, bundleMats, bundles, rng } from "./world";
+import { BILL, bundleMats, bundles, pace, rng } from "./world";
 import { clamp, damp, span } from "./people";
 
 const HINGE = 2.42, BOLT_Z = .4; // the bolts lie on the door and reach over the frame, so everyone sees them slide back
@@ -80,7 +80,7 @@ export function createVault(el: HTMLCanvasElement, onFirst: () => void): VaultSt
   const rim = new THREE.PointLight(0xff4b1f, 70, 20); rim.position.set(4, -2, 3); scene.add(rim);
   scene.add(new THREE.AmbientLight(0x401008, 1.2));
 
-  const size = () => { const b = el.getBoundingClientRect(); r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); };
+  const q = pace(() => size()), size = () => { const b = el.getBoundingClientRect(); r.setPixelRatio(q.ratio()); r.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); };
   size(); const ro = new ResizeObserver(size); ro.observe(el);
   const mouse = { x: 0, y: 0 }, mm = (e: PointerEvent) => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; };
   addEventListener("pointermove", mm, { passive: true });
@@ -106,7 +106,7 @@ export function createVault(el: HTMLCanvasElement, onFirst: () => void): VaultSt
   let raf = 0, last = performance.now(), first = true;
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
-    step(Math.max(0, Math.min((now - last) / 1000, .05))); last = now;
+    q.frame((now - last) / 1000); step(Math.max(0, Math.min((now - last) / 1000, .05))); last = now;
     if (first) { first = false; onFirst(); }
   };
   const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(loop); } }); io.observe(el);

@@ -5,7 +5,7 @@
 //  w   : he leaves. Leo types the 5 secret words, the sea opens in front of the pier, and the safe under it lights up.
 import * as THREE from "three";
 import { person, clothes, gait, clamp, damp, smooth, span, type Pose } from "./people";
-import { world, bundles, bundleMats, Card, font, DECK, FLOOR } from "./world";
+import { world, bundles, bundleMats, Card, font, DECK, FLOOR, pace } from "./world";
 
 export type Beat = "all" | "pin" | "pw" | "w";
 export type Money = { pin: string; pw: string; w: string };
@@ -143,16 +143,16 @@ export function createHero(canvas: HTMLCanvasElement, onFirstFrame: () => void) 
   }
 
   // ---------------- loop ----------------
-  const cv = { w: 0, h: 0 };
+  const cv = { w: 0, h: 0 }, q = pace(() => size());
   const size = () => {
-    const b = canvas.getBoundingClientRect(); if (!b.width || !b.height) return; cv.w = b.width; cv.h = b.height; asp = b.width / b.height; narrow = innerWidth <= 900; // the page stacks text and scene below this width
-    r.setPixelRatio(Math.min(devicePixelRatio, narrow ? 2 : 1.75)); r.setSize(cv.w, cv.h, false); cam.aspect = asp;
+    const b = canvas.getBoundingClientRect(); if (!b.width || !b.height) return; cv.w = b.width; cv.h = b.height; asp = b.width / b.height; narrow = matchMedia("(max-width: 900px), (max-height: 500px)").matches; // the page stacks text and scene below this width
+    r.setPixelRatio(q.ratio()); r.setSize(cv.w, cv.h, false); cam.aspect = asp;
     // on wide screens the text is on the left, so the action moves to the right
     shift = narrow ? 0 : asp < 1.5 ? .2 : .165; if (shift) cam.setViewOffset(cv.w, cv.h, -shift * cv.w, 0, cv.w, cv.h); else cam.clearViewOffset(); cam.updateProjectionMatrix();
   };
   size(); let raf = 0, last = performance.now(), vis = true, first = true;
   const draw = () => r.render(scene, cam);
-  const loop = () => { cancelAnimationFrame(raf); if (!vis || document.hidden) return; raf = requestAnimationFrame((now) => { let el = Math.min((now - last) / 1000, .4); last = now; for (; el > .05; el -= .05) step(.05); step(Math.max(0, el)); draw(); /* a slow device drops frames, not story time */ if (first) { first = false; onFirstFrame(); } loop(); }); };
+  const loop = () => { cancelAnimationFrame(raf); if (!vis || document.hidden) return; raf = requestAnimationFrame((now) => { let el = Math.min((now - last) / 1000, .4); last = now; q.frame(el); for (; el > .05; el -= .05) step(.05); step(Math.max(0, el)); draw(); /* a slow device drops frames, not story time */ if (first) { first = false; onFirstFrame(); } loop(); }); };
   const ro = new ResizeObserver(() => { size(); if (!first) draw(); }); ro.observe(canvas);
   const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { last = performance.now(); loop(); } }); io.observe(canvas);
   const onVis = () => { if (!document.hidden) { last = performance.now(); loop(); } }; document.addEventListener("visibilitychange", onVis);

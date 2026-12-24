@@ -3,9 +3,10 @@
 // the notes that rain when he can read the balance, and the question marks when he cannot.
 import * as THREE from "three";
 import { person, clothes, clamp, damp, smooth, type Pose } from "./people";
-import { font, rng } from "./world";
+import { font, pace, rng } from "./world";
 
-export type Mood = "hide" | "type" | "glad" | "read" | "lost" | "shrug";
+export type Mood = "hide" | "type" | "glad" | "read" | "lost" | "shrug"
+  | "win" | "tap" | "shake" | "jolt"; // with a stolen phone: he shows it off, tries it, shakes it, and is shut out
 export type Box = { x: number; y: number; w: number; h: number };
 export type Window3D = { card: Box; who: Box }; // the whole card, and where the robber stands inside it
 const NOTES = 34, DIST = 5.6, SHOW = 1.6; // metres of robber that fit in his box
@@ -27,8 +28,8 @@ function booth(locked: boolean, prop?: Prop) {
   const shine = mesh(new THREE.CircleGeometry(.13, 40), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: .1, depthWrite: false }), mag, 0, 0, .06); shine.renderOrder = 2;
   scene.add(mag); mag.scale.setScalar(.001);
 
-  const loot = new THREE.Group();
-  if (prop === "phone") { mesh(new THREE.BoxGeometry(.2, .37, .026), M.phone, loot).castShadow = true; mesh(new THREE.PlaneGeometry(.17, .33), new THREE.MeshBasicMaterial({ color: "#5a1206" }), loot, 0, 0, .015); const l = new THREE.MeshBasicMaterial({ color: "#ff9d78" }); mesh(new THREE.BoxGeometry(.07, .055, .004), l, loot, 0, -.02, .017); mesh(new THREE.TorusGeometry(.024, .007, 8, 20, Math.PI), l, loot, 0, .008, .017); }
+  const loot = new THREE.Group(), lit = new THREE.Group(); // `lit` is the phone's screen before it is locked
+  if (prop === "phone") { mesh(new THREE.BoxGeometry(.2, .37, .026), M.phone, loot).castShadow = true; mesh(new THREE.PlaneGeometry(.17, .33), new THREE.MeshBasicMaterial({ color: "#5a1206" }), loot, 0, 0, .015); mesh(new THREE.PlaneGeometry(.17, .33), new THREE.MeshBasicMaterial({ color: "#ffc7a3" }), lit, 0, 0, .021); const k = new THREE.MeshBasicMaterial({ color: "#a5330f" }); for (let i = 0; i < 9; i++) mesh(new THREE.CircleGeometry(.016, 16), k, lit, (i % 3 - 1) * .048, .05 - Math.floor(i / 3) * .05, .023); mesh(new THREE.PlaneGeometry(.1, .016), k, lit, 0, .115, .023); loot.add(lit); const l = new THREE.MeshBasicMaterial({ color: "#ff9d78" }); mesh(new THREE.BoxGeometry(.07, .055, .004), l, loot, 0, -.02, .017); mesh(new THREE.TorusGeometry(.024, .007, 8, 20, Math.PI), l, loot, 0, .008, .017); }
   if (prop === "paper") { const pg = new THREE.MeshStandardMaterial({ color: "#fff1e6", roughness: .9 }), ink = new THREE.MeshBasicMaterial({ color: "#8a4a34" }); mesh(new THREE.BoxGeometry(.29, .38, .008), pg, loot).castShadow = true; for (let i = 0; i < 12; i++) mesh(new THREE.BoxGeometry(.09, .016, .002), ink, loot, i % 2 ? .065 : -.065, .13 - Math.floor(i / 2) * .05, .006); }
   if (prop) scene.add(loot);
 
@@ -49,12 +50,18 @@ function booth(locked: boolean, prop?: Prop) {
     if (mood === "hide" || mood === "type") p = { hy: .74 + br, lean: .13, nx: .5 + tap * .025, ny: 1.02 + Math.max(0, tap) * .07, nz: .17, fx: .5 - tap * .025, fy: 1.02 + Math.max(0, -tap) * .07, fz: -.17, yaw: .3, nod: .1, smile: .9, brow: .8, eye: blink, lookX: .3, lookY: -.4 };
     else if (mood === "glad") { const wow = age < .55, hop = age > .55 && age < 2.3 ? Math.abs(Math.sin((age - .55) * 7.2)) * .1 : 0, jab = Math.max(0, Math.sin(t * 3.2)) * .05;
       p = { hy: .74 + br + hop, ay: hop, by: hop, lean: wow ? -.1 : .1, nx: wow ? .3 : .6 + jab, ny: wow ? 1.42 : 1.24, nz: .3, point: wow ? 0 : 1, fx: .14, fy: 1.24, fz: -.17, smile: 1.2, open: wow ? 1.1 : hop ? .9 : .55 + .2 * Math.sin(t * 3.2), eye: 1.3 * blink, browY: wow ? 1.4 : 1, brow: .5, yaw: .32, bagSwing: hop, ...look }; }
+    else if (mood === "win") { const hop = age > .25 && age < 1.5 ? Math.abs(Math.sin((age - .25) * 7.6)) * .09 : 0, up = smooth(age / .35);
+      p = { hy: .74 + br + hop, ay: hop, by: hop, lean: -.05, nx: .16, ny: .98, nz: .42, fx: .3, fy: 1.18 + .34 * up, fz: -.2, smile: 1.2, open: .35 + .55 * Math.abs(Math.sin(age * 6)) * (age < 1.4 ? 1 : .4), eye: 1.15 * blink, browY: .9, yaw: .4, bagSwing: hop, lookX: -.2, lookY: .5 }; }
+    else if (mood === "tap") { const poke = Math.max(0, Math.sin(t * 13)) * .07; p = { hy: .74 + br, lean: .12, nx: .55 - poke * .6, ny: 1.24 + Math.sin(t * 5) * .035, nz: .3 - poke, point: 1, fx: .42, fy: 1.14, fz: -.04, yaw: .3, nod: .16, tilt: Math.sin(t * 2.2) * .07, smile: .6, brow: .8, eye: .95 * blink, lookX: .1, lookY: -.5 }; }
+    else if (mood === "shake") { const s = Math.sin(t * 25), sway = Math.sin(t * 6.5); p = { hy: .735 + Math.abs(sway) * .03, lean: .08 + sway * .09, nx: .5 + s * .03, ny: 1.2 + s * .06, nz: .16, fx: .42 + s * .03, fy: 1.2 + s * .06, fz: -.08, yaw: .3 + sway * .12, nod: .06, tilt: sway * .1, brow: 1.1, browY: -.2, smile: -.9, open: .3 + .3 * Math.abs(s), eye: 1.1 * blink, bagSwing: sway * .12, lookX: .1, lookY: -.3 }; }
+    else if (mood === "jolt") { const j = age < .4 ? Math.sin(age / .4 * Math.PI) * .16 : 0; p = { hy: .74 + br + j, ay: j, by: j, lean: -.17, nx: .16, ny: 1.58 + Math.sin(t * 30) * .015, nz: .5, fx: .44, fy: 1.24, fz: -.3, eye: 1.35, browY: 1.5, brow: -.9, open: 1.05, yaw: .36, bagSwing: -j, lookX: .2, lookY: -.3 }; }
     else if (mood === "read") p = { hy: .74 + br, lean: .16, nx: .37, ny: 1.31, nz: .2, fx: .14, fy: 1.24, fz: -.17, yaw: .42 + look.lookX * .18, nod: -.06 - look.lookY * .12, tilt: Math.sin(t * 1.3) * .06, brow: .9, browY: -.2, eye: .8 * blink, smile: -.3, ...look };
     else if (mood === "lost") p = { hy: .74 + br, nx: .05, ny: 1.64 + Math.sin(t * 12) * .022 * (Math.sin(t * 1.1) > -.2 ? 1 : 0), nz: .3, fx: .14, fy: 1.24, fz: -.17, smile: -1, eye: 1.2 * blink, browY: .9, brow: -.6, yaw: .35, tilt: .2 + Math.sin(t * .9) * .05, lookX: look.lookX, lookY: look.lookY };
     else { const no = Math.sin(age * 9) * Math.exp(-age * .9), l = smooth(age / .3); p = { hy: .74 + br + .025 * l, lean: -.04, nx: .42, ny: 1.12 + .08 * l, nz: .52, fx: .4, fy: 1.12 + .08 * l, fz: -.46, smile: -1, eye: 1.15 * blink, browY: 1.2, brow: -.8, yaw: .4 + no * .4, tilt: .12, open: age > .3 && age < 1.5 ? .45 * Math.abs(Math.sin(age * 11)) : 0, lookX: look.lookX * .5, lookY: 0 }; }
     rob.root.position.y = (up - 1) * 2.1; rob.update(p, dt, mood === "read" ? 9 : 12);
 
     // the loot sits in the hand that is not busy, turned to the camera
+    lit.visible = mood !== "lost" && mood !== "jolt" && mood !== "shrug";
     if (prop) { rob.root.updateMatrixWorld(); const c = rob.cur, far = mood !== "shrug"; loot.position.copy(rob.root.localToWorld(P.set((far ? c.fx : c.nx) + .06, (far ? c.fy : c.ny) + .15, (far ? c.fz : c.nz) * rob.near))); loot.rotation.set(-.08, -.18, -.12 + Math.sin(t * 1.7) * .03); }
     lens = damp(lens, mood === "read" ? 1 : 0, 11, dt); mag.visible = lens > .02;
     if (mag.visible) { rob.root.updateMatrixWorld(); rob.head.localToWorld(P.set(.33, .03, .1)); P.y -= (1 - lens) * .35; mag.position.copy(P); mag.rotation.set(0, .16, -.1 + Math.sin(t * 1.6) * .04); mag.scale.setScalar(lens); dot.position.set(lx * .048, ly * .045, .03); white.scale.y = blink < 1 ? .1 : 1; dot.visible = blink === 1; }
@@ -71,15 +78,17 @@ export function createChain(canvas: HTMLCanvasElement, windows: () => Window3D[]
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); r.setClearColor(0, 0); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setScissorTest(true);
   const B = props ? [booth(true, props[0]), booth(true, props[1])] : [booth(false), booth(true)], cam = [0, 1].map(() => new THREE.PerspectiveCamera(20, 1, .1, 50)), half = [0, 1].map(() => ({ l: -1, r: 1, top: 2 }));
   let win = windows(), H = 0, t = 0, raf = 0, last = performance.now(), vis = false, first = true;
+  const q = pace(() => size());
   const size = () => {
-    const b = canvas.getBoundingClientRect(); if (!b.width) return; H = b.height; win = windows(); r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(b.width, b.height, false);
+    const b = canvas.getBoundingClientRect(); if (!b.width) return; H = b.height; win = windows(); r.setPixelRatio(q.ratio()); r.setSize(b.width, b.height, false);
     // the camera always looks straight at the robber; the card is a window that is moved over that view
     win.forEach(({ card: c, who: w }, i) => { const k = SHOW / w.h, ox = c.x + c.w / 2 - (w.x + w.w / 2), oy = c.y + c.h / 2 - (w.y + w.h / 2), v = cam[i]; v.fov = Math.atan(c.h * k / 2 / DIST) * 360 / Math.PI; v.aspect = c.w / c.h; v.position.set(0, 1.4, DIST); v.lookAt(0, 1.22, 0); v.setViewOffset(c.w, c.h, ox, oy, c.w, c.h); v.updateProjectionMatrix(); half[i] = { l: (ox - c.w / 2) * k * 1.15, r: (ox + c.w / 2) * k * 1.15, top: 1.22 + (c.h / 2 - oy) * k * 1.15 }; });
   };
   const step = (dt: number) => { t += dt; B.forEach((b, i) => b.step(t, dt, half[i])); };
-  const draw = () => { win.forEach(({ card: c }, i) => { r.setViewport(c.x, H - c.y - c.h, c.w, c.h); r.setScissor(c.x, H - c.y - c.h, c.w, c.h); r.render(B[i].scene, cam[i]); }); };
+  // stacked on a phone, one of the two cards is often off the screen: that one is not drawn
+  const draw = (all = true) => { const top = all ? 0 : canvas.getBoundingClientRect().top; win.forEach(({ card: c }, i) => { if (!all && (top + c.y > innerHeight || top + c.y + c.h < 0)) return; r.setViewport(c.x, H - c.y - c.h, c.w, c.h); r.setScissor(c.x, H - c.y - c.h, c.w, c.h); r.render(B[i].scene, cam[i]); }); };
   size();
-  const loop = () => { cancelAnimationFrame(raf); if (!vis || document.hidden) return; raf = requestAnimationFrame((now) => { let el = Math.min((now - last) / 1000, .4); last = now; for (; el > .05; el -= .05) step(.05); step(Math.max(0, el)); draw(); /* a slow device drops frames, not story time */ if (first) { first = false; onFirstFrame(); } loop(); }); };
+  const loop = () => { cancelAnimationFrame(raf); if (!vis || document.hidden) return; raf = requestAnimationFrame((now) => { let el = Math.min((now - last) / 1000, .4); last = now; q.frame(el); for (; el > .05; el -= .05) step(.05); step(Math.max(0, el)); draw(false); /* a slow device drops frames, not story time */ if (first) { first = false; onFirstFrame(); } loop(); }); };
   const ro = new ResizeObserver(() => { size(); if (!first) draw(); }); ro.observe(canvas);
   const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { last = performance.now(); loop(); } }, { threshold: .08 }); io.observe(canvas);
   const onVis = () => { if (!document.hidden) { last = performance.now(); loop(); } }; document.addEventListener("visibilitychange", onVis);
