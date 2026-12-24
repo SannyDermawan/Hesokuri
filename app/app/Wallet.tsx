@@ -398,7 +398,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   }, []);
   const [out, setOut] = useState(false); // the recovery sheet moved this account to another phone
   // What the chain says about replacing keys: a request by the 12 words alone, and a new sheet on its way.
-  const [rec, setRec] = useState<{ words: Hex; nonce: bigint; claimBy: string; claimAt: number; nextAt: number; wait: number } | null>(null);
+  const [rec, setRec] = useState<{ words: Hex; nonce: bigint; claimBy: string; claimAt: number; claimSalt: string; nextAt: number; wait: number } | null>(null);
   const [stopping, setStopping] = useState(false); const [nextWallet, setNextWallet] = useState<StoredWallet | null>(null);
   const [log, setLog] = useState<Log>(() => openLog(localStorage.getItem(LOGS), s.keys.dailyViewerKey)); const logRef = useRef(log);
   const write = useCallback((e: Omit<Entry, "t"> | null, counted?: bigint, sum?: bigint) => {
@@ -454,7 +454,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   const readRec = useCallback(async () => {
     if (wref.current.pending) return null; const { pc } = await lib(); const id = BigInt(wref.current.accountId);
     const [r, wait] = await Promise.all([pc.readContract({ address: C, abi: hesokuriAbi, functionName: "recoveryOf", args: [id] }), pc.readContract({ address: C, abi: hesokuriAbi, functionName: "claimDelay" })]);
-    const x = { words: r[0], nonce: r[1], claimBy: r[2].toLowerCase(), claimAt: Number(r[3]), nextAt: Number(r[5]), wait: Number(wait) }; if (alive.current) setRec(x); return x;
+    const x = { words: r[0], nonce: r[1], claimBy: r[2].toLowerCase(), claimAt: Number(r[3]), claimSalt: r[6], nextAt: Number(r[5]), wait: Number(wait) }; if (alive.current) setRec(x); return x;
   }, [C]);
   const readDaily = useCallback(async () => {
     setFailed(false); await readFee();
@@ -467,7 +467,8 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
     if (wref.current.asked) { const { asked: _, ...rest } = wref.current; wref.current = rest; kref.current(rest); }
     // New codes that were asked for on this same phone: use them once the chain has them, forget them if it was stopped.
     const nx = (() => { try { return JSON.parse(localStorage.getItem(NEXT)!) as StoredWallet | null; } catch { return null; } })();
-    if (nx) { if (nx.salt === a[3]) return swap(nx); if (r && !r.claimAt) localStorage.removeItem(NEXT); else setNextWallet(nx); }
+    if (nx) { if (nx.salt === a[3]) return swap(nx); if (r && r.claimSalt !== nx.salt) { localStorage.removeItem(NEXT); setNextWallet(null); } else setNextWallet(nx); }
+    if (a[3] !== wref.current.salt) return setOut(true); // the same phone, but somebody else's codes
     pc.getBalance({ address: a[1] as Hex }).then((b) => alive.current && setRescue(b)).catch(() => {});
     if (h === ZERO_HANDLE) return setDaily(0n);
     const [v] = await decrypt(s.keys.dailyViewerKey, C, [h as Hex]);
@@ -515,13 +516,19 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
     await wait(await wc.writeContract({ address: C, abi: hesokuriAbi, functionName: "deposit", args: [id, e[0], e[1], inputProof], gas: 3_000_000n, gasPrice: await gasPrice() }));
     arrived(0n, 0n); write(null, 0n); setDaily((d) => (d === null ? d : d + v));
   };
+  // Were the keys replaced, here or on another phone? Then the screen has to say so without waiting for the next action.
+  const moved = useCallback(async () => {
+    if (wref.current.pending) return false; const { pc } = await lib();
+    const a = await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "getAccount", args: [BigInt(wref.current.accountId)] }) as readonly unknown[];
+    return String(a[0]).toLowerCase() !== me.toLowerCase() || a[3] !== wref.current.salt;
+  }, [C, me]);
   const ready = daily !== null || failed;
   useEffect(() => {
-    if (!ready) return;
+    if (!ready && !wref.current.asked) return;
     let stop = false, t: ReturnType<typeof setTimeout>;
-    const tick = async () => { await readFee(); await readRec().catch(() => {}); await look().catch(() => {}); if (!stop) t = setTimeout(tick, 12_000); };
+    const tick = async () => { await readFee(); if (wref.current.asked) await readDaily().catch(() => {}); else { await readRec().catch(() => {}); if (await moved().catch(() => false)) await readDaily().catch(() => {}); await look().catch(() => {}); } if (!stop) t = setTimeout(tick, 12_000); };
     tick(); return () => { stop = true; clearTimeout(t); };
-  }, [ready, look, readFee, readRec]);
+  }, [ready, look, readFee, readRec, readDaily, moved]);
 
   // reread: deposits read the balance themselves; actions (act) already decrypt daily in useAct.
   const run: Run = async (label, f, after, reread = true) => {
@@ -539,7 +546,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
     const hash = await walletFor(s.keys.phoneKey).writeContract({ address: C, abi: hesokuriAbi, functionName: "finishRecovery", args: [BigInt(s.wallet.accountId)], gasPrice: await gasPrice() });
     const r = await pc.waitForTransactionReceipt({ hash }); if (r.status !== "success") throw Object.assign(new Error("reverted"), { hash }); return hash;
   }));
-  const ownAsk = rec?.claimAt && nextWallet && rec.claimBy === me.toLowerCase() ? <p className="warn calm"><Icon n="lock" /><span>{Date.now() / 1000 < rec.claimAt ? `Your new codes start to work on ${when(rec.claimAt)}. Until then the old ones do.` : <>Your new codes are ready. <button className="link" disabled={busy} onClick={() => paid(finishAsk)}>Start using them</button></>}</span></p> : null;
+  const ownAsk = rec?.claimAt && nextWallet?.salt === rec.claimSalt ? <p className="warn calm"><Icon n="lock" /><span>{Date.now() / 1000 < rec.claimAt ? `Your new codes start to work on ${when(rec.claimAt)}. Until then the old ones do.` : <>Your new codes are ready. <button className="link" disabled={busy} onClick={() => paid(finishAsk)}>Start using them</button></>}</span></p> : null;
   const demo = C === CONTRACTS.HesokuriDemo;
   const body = view === "send" ? <Send me={me} busy={busy} poor={poor} daily={total} fee={fee} back={() => go("home")} go={(to, amt) => paid(() => run("Send", async () => { const { hash } = await act({ to, amount: amt }); write({ k: "send", v: String(amt), to }); return hash; }, home, false))} />
     : view === "receive" ? <Receive me={me} back={() => go("home")} deposit={() => go("deposit")} got={inc} />
@@ -591,11 +598,12 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
       <div className="stack"><button className="pill hot" disabled={!due || busy} onClick={() => paid(finishAsk)}>{busy ? <><i className="spin" />Working…</> : "Finish"}</button><button className="pill out" onClick={() => recover(null)}>Use recovery sheet</button></div>
       <StatusLine st={st} /></>}
     </Gate>); }
-  if (rec?.claimAt && rec.claimBy !== mine) return (
+  // Also a request in this phone's own name is a stranger's, unless this phone made it. That one does not hold the money.
+  if (rec?.claimAt && nextWallet?.salt !== rec.claimSalt) return (
     <Gate art="vault" tall>
       {need ? <Fund me={me} fee={fee} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : <>
       <h1 className="big">Someone used your 12 words</h1>
-      <p className="sub">They asked for this wallet on another phone. No money can leave until this is settled. {nowSec < rec.claimAt ? `On ${when(rec.claimAt)} the other phone takes over.` : "The other phone can take over at any moment."}</p>
+      <p className="sub">They asked for new codes for this wallet. {rec.claimBy !== mine ? "No money can leave until this is settled. " : ""}{nowSec < rec.claimAt ? `On ${when(rec.claimAt)} they take over.` : "They can take over at any moment."}</p>
       <ul className="plain"><li>Was it you? Then there is nothing to do here.</li><li>Not you? Stop it with your 5 secret words. You get a new sheet, and the old one stops working for good.</li></ul>
       <div className="stack"><button className="pill hot" onClick={() => paid(() => setStopping(true))}>Stop them</button><button className="pill out" onClick={lock}>Close</button></div></>}
     </Gate>

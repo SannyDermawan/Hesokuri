@@ -2,7 +2,7 @@ import { Icon } from "./Icons";
 const CAN: [string, string][] = [
   ["Hide your savings", "The PIN and the everyday password both show only the $300."],
   ["Slow a thief down", "Savings cannot move for 72 hours, even with the 5 secret words."],
-  ["Let you cancel", "Once you are safe, your recovery sheet stops the move."],
+  ["Let you cancel", "Once you are safe, your recovery sheet and your secret words stop the move at once."],
 ];
 const CANNOT: [string, string][] = [
   ["Protect people", "It only protects money. It cannot stop someone from hurting you."],

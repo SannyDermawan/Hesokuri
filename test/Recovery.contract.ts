@@ -83,6 +83,15 @@ describe("Recovery: who wins", () => {
     assert.equal(await t.heso.read.accountOfPhoneKey([t.phone.account.address]), 1n);
   });
 
+  it("a stranger's request in the name of the owner's own phone can be told apart, and stopped", async () => {
+    const { t, id } = await wallet();
+    await t.recover(id, { newPhone: t.phone, newRec: t.recipient }); // the finder of the paper hopes that nothing looks odd
+    const r = await t.heso.read.recoveryOf([1n]);
+    assert.equal(r[2].toLowerCase(), t.phone.account.address.toLowerCase()); assert.equal(BigInt(r[6]), 2n); // not the salt that the phone made
+    await t.replacePaper(id, t.newSavingsViewer, t.words);
+    assert.equal(BigInt((await t.heso.read.recoveryOf([1n]))[6]), 0n); await assert.rejects(() => t.finish(id), /NothingAsked/);
+  });
+
   it("a request that is ready but not finished can still be stopped by the owner", async () => {
     const { t, id } = await wallet();
     await t.recover(id, { newPhone: t.stranger, newRec: t.recipient });

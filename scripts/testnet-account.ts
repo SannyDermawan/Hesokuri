@@ -1,9 +1,10 @@
 // Creates (or reuses) an account on a Hesokuri contract and deposits into it.
 import { toHex, type Address, type Hex } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
+import { proveRecovery } from "../lib/keys/sign.ts";
 import { CUSDC, cTokenAbi, ensureKey } from "./testnet-lib.ts";
 
-export async function ensureAccount(t: any, contractName: "Hesokuri" | "HesokuriDemo", prefix: string, phone: any, tag: bigint, salt: Hex) {
+export async function ensureAccount(t: any, contractName: "Hesokuri" | "HesokuriDemo", prefix: string, phone: any, tag: bigint, salt: Hex, words: Address) {
   const { viem, fhevm, pc, d } = t;
   const address: Address = d[contractName].address;
   const c = await viem.getContractAt(contractName, address, { client: { wallet: phone } });
@@ -17,7 +18,8 @@ export async function ensureAccount(t: any, contractName: "Hesokuri" | "Hesokuri
     values: [{ type: "euint128", value: tag }], contractAddress: address, userAddress: phone.account.address,
   });
   const hash = await c.write.createAccount([
-    privateKeyToAccount(keys.recovery).address, privateKeyToAccount(keys.dailyViewer).address, salt, encryptedValues[0], inputProof,
+    privateKeyToAccount(keys.recovery).address, words, privateKeyToAccount(keys.dailyViewer).address, salt,
+    await proveRecovery(keys.recovery, address, phone.account.address), encryptedValues[0], inputProof,
   ], { gasPrice: await safeGasPrice(pc) });
   const r = await pc.waitForTransactionReceipt({ hash });
   console.log(`createAccount ${contractName}`, r.status, hash);
@@ -42,13 +44,13 @@ export async function deposit(t: any, contractName: "Hesokuri" | "HesokuriDemo",
   return hash;
 }
 
-export async function act(t: any, contractName: "Hesokuri" | "HesokuriDemo", from: any, id: bigint, o: { to: Address; amount?: bigint; move?: bigint; tag: bigint; cancel?: boolean; peekKey?: Hex }) {
+export async function act(t: any, contractName: "Hesokuri" | "HesokuriDemo", from: any, id: bigint, o: { to: Address; amount?: bigint; move?: bigint; save?: bigint; tag: bigint; cancel?: boolean; peekKey?: Hex }) {
   const { viem, fhevm, pc, d } = t;
   const address: Address = d[contractName].address;
   const t0 = Date.now();
   const { encryptedValues, inputProof } = await fhevm.client.encryptValues({
     values: [
-      { type: "euint64", value: o.amount ?? 0n }, { type: "euint64", value: o.move ?? 0n },
+      { type: "euint64", value: o.amount ?? 0n }, { type: "euint64", value: o.move ?? 0n }, { type: "euint64", value: o.save ?? 0n },
       { type: "euint128", value: o.tag }, { type: "ebool", value: o.cancel ?? false },
     ],
     contractAddress: address, userAddress: from.account.address,
@@ -56,7 +58,7 @@ export async function act(t: any, contractName: "Hesokuri" | "HesokuriDemo", fro
   const encMs = Date.now() - t0;
   const c = await viem.getContractAt(contractName, address, { client: { wallet: from } });
   const peekKey = o.peekKey ?? generatePrivateKey();
-  const hash = await c.write.act([id, o.to, privateKeyToAccount(peekKey).address, encryptedValues[0], encryptedValues[1], encryptedValues[2], encryptedValues[3], inputProof], { gas: 3_000_000n, gasPrice: await safeGasPrice(pc) });
+  const hash = await c.write.act([id, o.to, privateKeyToAccount(peekKey).address, encryptedValues[0], encryptedValues[1], encryptedValues[2], encryptedValues[3], encryptedValues[4], inputProof], { gas: 3_000_000n, gasPrice: await safeGasPrice(pc) });
   const r = await pc.waitForTransactionReceipt({ hash });
   return { hash, receipt: r, encMs, proofLen: (inputProof.length - 2) / 2, peekKey };
 }

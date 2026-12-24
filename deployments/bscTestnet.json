@@ -1,7 +1,7 @@
 {
   "chainId": 97,
   "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
-  "deployer": "0x751d37b0e18b1d2ba230c048906149534ffef6d4",
+  "deployer": "0x99d72de586c0a342254f37aca46477e2441b3e9c",
   "v1": {
     "Hesokuri": {
       "address": "0x33D73F5a6780B5A2Ed4c9c1B0315d8d9ef857E0b",
@@ -17,16 +17,32 @@
     },
     "note": "v1: fixed savingsViewer. Replaced because user decryption requests are public on the Zama gateway."
   },
+  "v2": {
+    "Hesokuri": {
+      "address": "0xdE37F5D952Af2ea20C527bBeBeed781839a0f535",
+      "tx": "0x10cf1a7c79abf50119072d03a9e1d58a89b130415f5507383df6f043402d2342",
+      "block": 150115194,
+      "gasUsed": 1621219
+    },
+    "HesokuriDemo": {
+      "address": "0x442cC1dee0453428e73A84ee794Bda3E2DEeb7b1",
+      "tx": "0x7dd3cdf823ff3b36451e7733fc0b1622b21ad9494f8d2af4a1861ce5c5f4b046",
+      "block": 150115206,
+      "gasUsed": 1634365
+    },
+    "deployer": "0x751d37b0e18b1d2ba230c048906149534ffef6d4",
+    "note": "v2: the 12 recovery words alone replaced every key at once, so a leaked sheet could never be made worthless. Money could not go from everyday to savings."
+  },
   "Hesokuri": {
-    "address": "0xdE37F5D952Af2ea20C527bBeBeed781839a0f535",
-    "tx": "0x10cf1a7c79abf50119072d03a9e1d58a89b130415f5507383df6f043402d2342",
-    "block": 150115194,
-    "gasUsed": 1621219
+    "address": "0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b",
+    "tx": "0x1af55e3da887d83d950f4377a714f5c930c3ba698bba875770789a68e63cd91a",
+    "block": 150283456,
+    "gasUsed": 2505186
   },
   "HesokuriDemo": {
-    "address": "0x442cC1dee0453428e73A84ee794Bda3E2DEeb7b1",
-    "tx": "0x7dd3cdf823ff3b36451e7733fc0b1622b21ad9494f8d2af4a1861ce5c5f4b046",
-    "block": 150115206,
-    "gasUsed": 1634365
+    "address": "0xDCab49b87138AdFba404890632F18715C99db5B5",
+    "tx": "0xae183ec3b629881f1587517a8626547478788f6943f46aa09174f94d26197bb2",
+    "block": 150283466,
+    "gasUsed": 2511808
   }
 }

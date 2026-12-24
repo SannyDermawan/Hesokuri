@@ -29,7 +29,7 @@ test("rob both wallets, the 72-hour slider and cancel", async ({ page }) => {
   await slider.fill("72");
   await expect(page.locator(".hrs")).toHaveText("0h");
   await slider.fill("40"); // cancelling is only possible before the wait ends
-  await page.getByRole("button", { name: "Cancel with recovery sheet" }).click();
+  await page.getByRole("button", { name: "Cancel with sheet and words" }).click();
   await expect(page.locator(".hrs")).toHaveText("Cancelled");
 });
 
@@ -78,7 +78,7 @@ test("why not two PINs: the PIN falls, the words do not", async ({ page }) => {
 
 test("vault: opens when the 72 hours are over, closes when dragged back, stays locked after a cancel", async ({ page }) => {
   await page.goto("/#wait");
-  const s = page.locator("#wait"), slider = s.getByRole("slider"), cancel = s.getByRole("button", { name: "Cancel with recovery sheet" }), again = s.getByRole("button", { name: "Start over" });
+  const s = page.locator("#wait"), slider = s.getByRole("slider"), cancel = s.getByRole("button", { name: "Cancel with sheet and words" }), again = s.getByRole("button", { name: "Start over" });
   await expect(s).toHaveAttribute("data-vault", "shut");
   await slider.fill("72");
   await expect(s).toHaveAttribute("data-vault", "open");

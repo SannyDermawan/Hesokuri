@@ -1,6 +1,6 @@
 # Test report
 
-Generated 2026-12-23T11:55Z with `sh scripts/test-report.sh`. Output is copied as it came, failures included.
+Generated 2026-12-24T05:24Z with `sh scripts/test-report.sh`. Output is copied as it came, failures included.
 
 | Suite | Exit code |
 |---|---|
@@ -12,40 +12,72 @@ Generated 2026-12-23T11:55Z with `sh scripts/test-report.sh`. Output is copied a
 ## Contract rules
 
 ```
+(node:2412) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2430) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
 No contracts to compile
 Running node:test tests
 
   Hesokuri: money rules
-    ✔ dailyViewer reads daily; savings land only in savings (3071ms)
-    ✔ nobody can decrypt the savings handle directly: not dailyViewer, phoneKey or a stranger (350ms)
-    ✔ a peek shows savings only with the right tag, and only to its own one-time viewer (513ms)
-    ✔ a move waits exactly the delay, settles once, and never twice (588ms)
-    ✔ a wrong tag creates a zero slot without any error (347ms)
-    ✔ a cancel voids every older pending move (689ms)
-    ✔ a cancel with a wrong tag does nothing (434ms)
-    ✔ a move larger than savings moves nothing (384ms)
-    ✔ sending more than daily sends zero and does not revert (496ms)
-    ✔ only the phone key can act; only the recovery key can recover (291ms)
-    ✔ an encrypted input made for another sender is rejected (273ms)
-    ✔ recover cuts off the old phone, rotates viewers and tag, and cancels pending moves (857ms)
-    ✔ random actions never let account totals exceed the tokens the contract holds (2160ms)
+    ✔ dailyViewer reads daily; savings land only in savings (3002ms)
+    ✔ nobody can decrypt the savings handle directly: not dailyViewer, phoneKey or a stranger (362ms)
+    ✔ a peek shows savings only with the right tag, and only to its own one-time viewer (626ms)
+    ✔ a move waits exactly the delay, settles once, and never twice (683ms)
+    ✔ a wrong tag creates a zero slot without any error (483ms)
+    ✔ a cancel voids every older pending move (683ms)
+    ✔ a cancel with a wrong tag does nothing (500ms)
+    ✔ a move larger than savings moves nothing (461ms)
+    ✔ sending more than daily sends zero and does not revert (602ms)
+    ✔ only the phone key can act; only the recovery key can recover (385ms)
+    ✔ an encrypted input made for another sender is rejected (373ms)
+    ✔ recover cuts off the old phone, rotates viewers and tag, and cancels pending moves (1012ms)
+    ✔ random actions never let account totals exceed the tokens the contract holds (2395ms)
 
   Hesokuri: fixed rules
-    ✔ the real contract waits exactly 72 hours and the demo exactly 2 minutes (384ms)
-    ✔ has no admin, owner, pause, upgrade or setter in its ABI (187ms)
+    ✔ the real contract waits exactly 72 hours and the demo exactly 2 minutes (431ms)
+    ✔ has no admin, owner, pause, upgrade or setter in its ABI (220ms)
+
+  Recovery: who wins
+    ✔ stolen phone: paper and words replace every key at once, and the old paper is worthless (633ms)
+    ✔ leaked paper: the finder gets nothing for 7 days, the owner stops it, and the paper dies for good (513ms)
+    ✔ a robber with the phone, the PIN and the paper, but not the words, loses to the owner (432ms)
+    ✔ a robber with the phone who was told the words cannot shut the owner out for 7 days (491ms)
+    ✔ forgotten words: the paper alone gets the account back after 7 days, with new words (597ms)
+    ✔ forgotten words with the phone still in hand: the phone keeps working during the wait (501ms)
+    ✔ a stranger's request in the name of the owner's own phone can be told apart, and stopped (459ms)
+    ✔ a request that is ready but not finished can still be stopped by the owner (444ms)
+
+  Recovery: freezing
+    ✔ a finder can hold the owner's money only until the owner stops them once, then never again (960ms)
+    ✔ moves that a robber asked for do not settle while the account is held, and are cancelled when it is given back (501ms)
+
+  Recovery: signatures and keys
+    ✔ rejects changed keys, a reused signature, a wrong signer and a paper that proves nothing (392ms)
+    ✔ nobody can name another person's paper for their own account (300ms)
+    ✔ a phone key that already has an account cannot be taken over (403ms)
+
+  Paying each other and saving
+    ✔ a send to another account lands in their everyday balance at once, and only there (587ms)
+    ✔ everyday money goes into savings only with the words, only if there is enough, and comes back only after the wait (660ms)
+    ✔ a cancel also stops a request whose time is already up (384ms)
 
 
-15 passing (15 nodejs)
+31 passing (31 nodejs)
 ```
 
 ## Trace, local simulation
 
 ```
+(node:2500) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2512) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
 No contracts to compile
 Running node:test tests
 
   Trace (local simulation)
-    ✔ all act cases run the same FHE operations (2666ms)
+    ✔ all act cases run the same FHE operations (3896ms)
 
 
 1 passing (1 nodejs)
@@ -54,100 +86,88 @@ Running node:test tests
 ## Keys
 
 ```
+(node:2530) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
 TAP version 13
+# (node:2536) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: the word list has 7,776 unique words
 ok 1 - the word list has 7,776 unique words
   ---
-  duration_ms: 1.314118
+  duration_ms: 1.191538
   type: 'test'
   ...
 # Subtest: five words are picked from the list
 ok 2 - five words are picked from the list
   ---
-  duration_ms: 1.385581
-  type: 'test'
-  ...
-# Subtest: PIN and password open the same daily keys; anything else opens nothing
-ok 3 - PIN and password open the same daily keys; anything else opens nothing
-  ---
-  duration_ms: 1299.880143
+  duration_ms: 1.551822
   type: 'test'
   ...
 # Subtest: the five words make the same tag every time, with any spacing or case
-ok 4 - the five words make the same tag every time, with any spacing or case
+ok 3 - the five words make the same tag every time, with any spacing or case
   ---
-  duration_ms: 739.494416
-  type: 'test'
-  ...
-# Subtest: the stored wallet never contains the words, PIN or password
-ok 5 - the stored wallet never contains the words, PIN or password
-  ---
-  duration_ms: 483.489774
+  duration_ms: 1113.386367
   type: 'test'
   ...
 # Subtest: code rules
-ok 6 - code rules
+ok 4 - code rules
   ---
-  duration_ms: 0.533248
+  duration_ms: 0.757415
   type: 'test'
   ...
 # Subtest: PIN and everyday words open the same thing; only the secret words also give the savings tag
-ok 7 - PIN and everyday words open the same thing; only the secret words also give the savings tag
+ok 5 - PIN and everyday words open the same thing; only the secret words also give the savings tag
   ---
-  duration_ms: 2597.400778
+  duration_ms: 3417.895656
   type: 'test'
   ...
 # Subtest: a wallet that skipped the secret words is stored in the same shape
-ok 8 - a wallet that skipped the secret words is stored in the same shape
+ok 6 - a wallet that skipped the secret words is stored in the same shape
   ---
-  duration_ms: 1351.513149
+  duration_ms: 1879.941041
   type: 'test'
   ...
 # Subtest: the two sets never share a word
-ok 9 - the two sets never share a word
+ok 7 - the two sets never share a word
   ---
-  duration_ms: 19.857993
+  duration_ms: 31.109534
   type: 'test'
   ...
-# Subtest: a wallet from before (version 1) still opens with its old codes
-ok 10 - a wallet from before (version 1) still opens with its old codes
-  ---
-  duration_ms: 1021.399753
-  type: 'test'
-  ...
+# (node:2537) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
 # Subtest: known BIP-39 phrases give the known Ethereum keys
-ok 11 - known BIP-39 phrases give the known Ethereum keys
+ok 8 - known BIP-39 phrases give the known Ethereum keys
   ---
-  duration_ms: 142.487672
+  duration_ms: 185.938129
   type: 'test'
   ...
 # Subtest: a new phrase has 12 words and reads back to the same key, however it is typed
-ok 12 - a new phrase has 12 words and reads back to the same key, however it is typed
+ok 9 - a new phrase has 12 words and reads back to the same key, however it is typed
   ---
-  duration_ms: 2496.424229
+  duration_ms: 2844.17883
   type: 'test'
   ...
 # Subtest: mistakes are told apart
-ok 13 - mistakes are told apart
+ok 10 - mistakes are told apart
   ---
-  duration_ms: 2.751122
+  duration_ms: 2.562935
   type: 'test'
   ...
-# Subtest: the 0x key of an older sheet still works
-ok 14 - the 0x key of an older sheet still works
+# Subtest: the activity list opens only with its own key, and its size does not tell how much is in it
+ok 11 - the activity list opens only with its own key, and its size does not tell how much is in it
   ---
-  duration_ms: 2.068205
+  duration_ms: 35.454584
   type: 'test'
   ...
-1..14
-# tests 14
+1..11
+# tests 11
 # suites 0
-# pass 14
+# pass 11
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 7896.207845
+# duration_ms 7002.480585
 ```
 
 ## Browser checks
@@ -156,7 +176,7 @@ ok 14 - the 0x key of an older sheet still works
 Not run for this version. The specs are in e2e/. Run them with: npm run e2e
 ```
 
-## Wallet on BNB testnet (Playwright, real transactions, before the lock screen and the recovery sheet changed)
+## Wallet on BNB testnet (Playwright, real transactions, an earlier version of the wallet and contract)
 
 Run with `TESTNET_E2E=1 npx playwright test e2e/wallet-testnet.spec.ts --project=w1440`. Last run:
 

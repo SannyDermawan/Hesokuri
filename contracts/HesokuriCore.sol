@@ -396,13 +396,14 @@ abstract contract HesokuriCore {
         return (a.phoneKey, _paperInForce(a), a.dailyViewer, a.salt, a.head, a.tail);
     }
 
-    /// @notice Everything public about replacing keys. `askedAt` fields are 0 when nothing is on its way.
+    /// @notice Everything public about replacing keys. Fields are 0 when nothing is on its way. `claimSalt` lets a phone tell its
+    ///         own request from one that somebody else made in the name of the same phone.
     function recoveryOf(
         uint256 accountId
-    ) external view returns (address wordsKey, uint64 nonce, address claimPhoneKey, uint64 claimReadyAt, address nextRecoveryKey, uint64 nextRecoveryAt) {
+    ) external view returns (address wordsKey, uint64 nonce, address claimPhoneKey, uint64 claimReadyAt, address nextRecoveryKey, uint64 nextRecoveryAt, bytes32 claimSalt) {
         Account storage a = _account(accountId);
         bool rolled = _paperInForce(a) != a.recoveryKey;
-        return (a.wordsKey, a.nonce, _claims[accountId].phoneKey, a.claimAt, rolled ? address(0) : a.nextRecoveryKey, rolled ? 0 : a.nextRecoveryAt);
+        return (a.wordsKey, a.nonce, _claims[accountId].phoneKey, a.claimAt, rolled ? address(0) : a.nextRecoveryKey, rolled ? 0 : a.nextRecoveryAt, _claims[accountId].salt);
     }
 
     /// @notice Handle of the running total that other accounts sent to this one.

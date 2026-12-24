@@ -24,7 +24,7 @@ export const hesokuriAbi = [
   { type: "function", name: "receivedOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [{ type: "bytes32" }] },
   { type: "function", name: "recoveryOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [
     { name: "wordsKey", type: "address" }, { name: "nonce", type: "uint64" }, { name: "claimPhoneKey", type: "address" },
-    { name: "claimReadyAt", type: "uint64" }, { name: "nextRecoveryKey", type: "address" }, { name: "nextRecoveryAt", type: "uint64" } ] },
+    { name: "claimReadyAt", type: "uint64" }, { name: "nextRecoveryKey", type: "address" }, { name: "nextRecoveryAt", type: "uint64" }, { name: "claimSalt", type: "bytes32" } ] },
   { type: "function", name: "createAccount", stateMutability: "nonpayable", inputs: [
     { name: "recoveryKey", type: "address" }, { name: "wordsKey", type: "address" }, { name: "dailyViewer", type: "address" },
     { name: "salt", type: "bytes32" }, { name: "recoveryProof", type: "bytes" }, { name: "encTag", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [{ type: "uint256" }] },

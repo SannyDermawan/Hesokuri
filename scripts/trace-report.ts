@@ -1,12 +1,12 @@
-// Runs the five act cases N times each on BNB testnet and writes docs/TRACE-REPORT.md.
+// Runs the act cases N times each on BNB testnet and writes docs/TRACE-REPORT.md.
 // Usage: npx hardhat run scripts/trace-report.ts --network bscTestnet   (ROUNDS=5 by default)
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from "node:fs";
 import { keccak256, toHex, type Hex } from "viem";
 import { connect, loadDeploy, rand128, userDecrypt, ensureKey, walletFor, sleep } from "./testnet-lib.ts";
-import { ensureAccount, deposit, act } from "./testnet-account.ts";
+import { ensureAccount, deposit, act, safeGasPrice } from "./testnet-account.ts";
 
 const ROUNDS = Number(process.env.ROUNDS ?? 5);
-const RAW = "docs/evidence/v2-trace-raw.json";
+const RAW = "docs/evidence/v3-trace-raw.json";
 const base = await connect();
 const d = loadDeploy();
 const t = { ...base, d };
@@ -15,7 +15,11 @@ const me = phone.account.address;
 const TAG = BigInt(keccak256(toHex("hesokuri trace account tag (test only)"))) >> 128n;
 const OTHER = walletFor(ensureKey("TRACE_RECIPIENT_KEY")).account.address;
 
-const acc = await ensureAccount(t, "Hesokuri", "TRACE", phone, TAG, keccak256(toHex("trace-salt")));
+const acc = await ensureAccount(t, "Hesokuri", "TRACE", phone, TAG, keccak256(toHex("trace-salt")), walletFor(ensureKey("TRACE_WORDS_KEY")).account.address);
+// Another user of the same contract, to be paid inside it.
+const user = walletFor(ensureKey("TRACE_USER_KEY"));
+if ((await base.pc.getBalance({ address: user.account.address })) === 0n) await base.pc.waitForTransactionReceipt({ hash: await phone.sendTransaction({ to: user.account.address, value: 1_000_000_000_000_000n, gasPrice: await safeGasPrice(base.pc) }) });
+await ensureAccount(t, "Hesokuri", "TRACE_USER", user, rand128(), keccak256(toHex("trace-user-salt")), walletFor(ensureKey("TRACE_USER_WORDS_KEY")).account.address);
 console.log("trace account", acc.id);
 const raw: any = existsSync(RAW) ? JSON.parse(readFileSync(RAW, "utf8")) : { runs: [] };
 if (!raw.funded) {
@@ -26,8 +30,10 @@ if (!raw.funded) {
 
 const cases: Record<string, () => any> = {
   send: () => ({ to: OTHER, amount: 1_000_000n, tag: rand128() }),
+  "send-user": () => ({ to: user.account.address, amount: 1_000_000n, tag: rand128() }),
   "send-self": () => ({ to: me, amount: 1_000_000n, tag: rand128() }),
   move: () => ({ to: me, move: 100_000_000n, tag: TAG }),
+  save: () => ({ to: me, save: 1_000_000n, tag: TAG }),
   cancel: () => ({ to: me, cancel: true, tag: TAG }),
   refresh: () => ({ to: me, tag: rand128() }),
   "wrong-tag": () => ({ to: me, move: 100_000_000n, tag: TAG ^ 1n }),
