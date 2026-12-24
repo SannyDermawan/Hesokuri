@@ -147,6 +147,17 @@ test("stolen phone or paper: both secrets work at once, the paper alone waits, a
   await expect(s.locator(".cc").nth(1)).not.toHaveClass(/open/);
 });
 
+test("side by side, the stolen phone and the stolen paper play at the same time", async ({ page, viewport }) => {
+  test.skip(!viewport || viewport.width < 1024); // stacked cards start one by one, when they are on screen
+  await page.goto("/", { waitUntil: "load" });
+  const cards = page.locator("#lost .cc");
+  await page.locator("#lost").scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.querySelector("#lost .two")!.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect(page.locator("#lost .cc.is-run")).toHaveCount(2, { timeout: 30_000 }); // both at once
+  await expect(cards.nth(0).getByText("Old phone cut off")).toBeVisible({ timeout: 30_000 });
+  await expect(cards.nth(1).getByText("Stopped by Leo")).toBeVisible({ timeout: 1500 }); // and they end together
+});
+
 test("a press before a story has started is not overruled by that story", async ({ page }) => {
   await page.goto("/");
   await page.locator("#lost").getByRole("button", { name: "Nobody looks" }).dispatchEvent("click"); // no scrolling first

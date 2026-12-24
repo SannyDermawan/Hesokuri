@@ -19,6 +19,7 @@ const PHONE: { head: string; say: string; mood: Mood; ms: number }[] = [
   { head: "Old phone cut off", say: "It locked me out.", mood: "lost", ms: 0 },
 ];
 const LAST = PHONE.length - 1;
+const SEAL = 450, SLOW = (STEP * 3 - SEAL) / FACTS.stop; // ms from the last day to the ending; a day when both cards play together, so that both thieves lose at the same moment
 type Case = "stop" | "away" | "forgot";
 const WEEK: Record<Case, { pick: string; name: string; to: number; run: string; end: string; has: string; miss: string; bar: string; say: string; mood: Mood; pic: string; top: string; big: string; text: string }> = {
   stop: { pick: `Leo looks on day ${FACTS.stop}`, name: "The paper is stolen", to: FACTS.stop, run: "Request running", end: "Stopped by Leo", has: "12 words", miss: "5 secret words", bar: `Leo has the phone and the 5 words, but no paper. So the new 12 words start to work ${FACTS.days} days later.`, say: "Leo stopped me?!", mood: "lost", pic: "paper", top: "The paper alone must wait", big: `${FACTS.days} days`, text: "Leo sees the request and stops it, with the phone and the 5 words. The stolen paper cannot ask again." },
@@ -44,12 +45,12 @@ export default function Lost() {
     let ms = wait; PHONE.forEach((p, i) => { const go = () => { setKeys(i); mood(0, p.mood); }; if (i) at(0, ms, go); else go(); ms += p.ms; });
   }, [at, mood, stop]);
   /** plays the week of one case; without motion it goes straight to the end */
-  const week = useCallback((k: Case, wait = 0) => {
+  const week = useCallback((k: Case, wait = 0, len = DAY) => {
     const w = WEEK[k]; stop(1); setC(k); paper.current = k !== "forgot"; stage.current?.loot(1, paper.current);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setDay(w.to); setEnd(true); return; }
     setDay(0); setEnd(false); mood(1, k === "forgot" ? "lost" : "type");
-    for (let d = 1; d <= w.to; d++) at(1, wait + d * DAY, () => setDay(d));
-    at(1, wait + w.to * DAY + 450, () => { setEnd(true); mood(1, w.mood); });
+    for (let d = 1; d <= w.to; d++) at(1, wait + d * len, () => setDay(d));
+    at(1, wait + w.to * len + SEAL, () => { setEnd(true); mood(1, w.mood); });
   }, [at, mood, stop]);
   /** a press may change a card that has scrolled away on a phone: show it first */
   const again = (i: 0 | 1, k: Case = c) => { const wait = bring(box.current?.querySelectorAll(".cc")[i]) ? 700 : 0; if (i) { picked.current = true; week(k, wait); } else phone(wait); };
@@ -64,9 +65,9 @@ export default function Lost() {
       const windows = (): Window3D[] => { const o = b.getBoundingClientRect(), rel = (x: Element) => { const r = x.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; }; return [...b.querySelectorAll(".cc")].map((k) => ({ card: rel(k), who: rel(k.querySelector(".who")!) })); };
       try { const a = createChain(el, windows, () => setOn(true), ["phone", "paper"]); stage.current = a; for (const i of [0, 1] as const) { a.mood(i, moods.current[i]); a.look(i, .5, .6); } a.loot(1, paper.current); } catch { /* no WebGL: the pictures stay */ }
     }, { rootMargin: "500px" });
-    // side by side, the week follows the phone; stacked, each card waits until it is on screen
+    // side by side, both cards start and end together; stacked, each card waits until it is on screen
     const cards = [...b.querySelectorAll(".cc")], one = stacked(b);
-    const unsee = onSeen(one ? cards : cards.slice(0, 1), (i) => { if (!i) phone(); if (!picked.current && (i || !one)) week("stop", i ? 400 : STEP * 3 + 1600); });
+    const unsee = onSeen(one ? cards : cards.slice(0, 1), (i) => { if (!i) phone(); if (!picked.current && (i || !one)) week("stop", i ? 400 : 0, i ? DAY : SLOW); });
     near.observe(b);
     return () => { dead = true; near.disconnect(); unsee(); stop(0); stop(1); stage.current?.dispose(); stage.current = null; };
   }, [phone, week, stop]);
