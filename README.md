@@ -18,7 +18,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 |---|---|
 | Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 2 minutes |
 | Can the chain tell a savings action from a normal one? | We compared **30 real transactions** of 6 kinds: same input size, same 40 logs in the same order, gas within 60 units |
-| Paying, saving and recovery on testnet | 29 transactions on 24 December 2026, with a thief who has the 12 words and an owner who stops the request. We ran the app's code in Node, not in a browser. See [the transactions](#how-bnb-chain-is-used) |
+| Paying, saving and recovery on testnet | Run on 24 December 2026: a thief with the 12 words is stopped, and a savings move finishes after the demo's 2-minute wait. We ran the app's code in Node, not in a browser. See [the transactions](#how-bnb-chain-is-used) |
 | Tests | 43 contract, trace, key and recovery tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
@@ -165,7 +165,7 @@ Everything runs on BNB Smart Chain testnet (chain 97).
 | [`HesokuriDemo`](https://testnet.bscscan.com/address/0xDCab49b87138AdFba404890632F18715C99db5B5) | The same code with a 2-minute wait, so you can watch a move finish |
 | [`cUSDCMock`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's confidential test dollar (ERC-7984) |
 
-One run on `HesokuriDemo` on 24 December 2026, where the recovery wait is 2 minutes instead of 7 days. All 29 transactions are in [docs/evidence/recovery-v3.json](docs/evidence/recovery-v3.json):
+Two runs on `HesokuriDemo` on 24 December 2026, where both waits are 2 minutes. All 29 transactions of the first run are in [docs/evidence/recovery-v3.json](docs/evidence/recovery-v3.json):
 
 | Step | Transaction |
 |---|---|
@@ -176,8 +176,10 @@ One run on `HesokuriDemo` on 24 December 2026, where the recovery wait is 2 minu
 | A later replaces every key at once, with the paper and the five words | [0xf2ada92f…](https://testnet.bscscan.com/tx/0xf2ada92f9e7a250c746a52e570f45df883dc2bf60cce71e0e54c4c715e644252) |
 | B lost the phone and the words, and asks with the paper alone | [0x7cb1aec0…](https://testnet.bscscan.com/tx/0x7cb1aec07eaf79923a0a532fab0bae9a29a1f8116448d875775c6553c12c2dd6) |
 | After the wait, B is back in on a new phone | [0xfb82be2e…](https://testnet.bscscan.com/tx/0xfb82be2e22cd3e2c08f121467052d03b3422bfdbd23e451a7465793320fca501) |
+| A asks to move $5 out of savings | [0xdb83aff3…](https://testnet.bscscan.com/tx/0xdb83aff348c948257fe31807b87dab3050ac69a95423e6a714fc5313ac9c4ca4) |
+| A Refresh after the wait finishes the move | [0xb1d916af…](https://testnet.bscscan.com/tx/0xb1d916af36238c0bf3152f857c1a9889e41a5c28324e85b7fc6ac8721c0b423a) |
 
-A savings move that finishes after its wait was last run on testnet with our previous contract: [asked](https://testnet.bscscan.com/tx/0xd7f8e2ef88b36427d64d40ed03aa7f5c4905b78f3d7b90a62bff9fe8540b318a), [moved](https://testnet.bscscan.com/tx/0x4fc56da89b3adb01c67ea17e3b6250e073228ffd466acc87e2820dd3133f1423). For this version, the contract tests cover it.
+The last two rows are from a second run that day, also with the app's code in Node. The full 72-hour wait has only run in local tests. A Refresh that finishes requests has more logs. That happens to everyone, because every action leaves a request, usually for zero.
 
 **How receiving works.** Money from another Hesokuri account lands in your balance at once, and the amount stays hidden. Test dollars from an ordinary wallet, such as MetaMask, show in your balance too, but everyone can see that amount. Your next action puts them to use.
 
@@ -254,7 +256,7 @@ Hesokuri protects money, not people. It cannot stop violence.
 
 ## Path to mainnet
 
-1. Try this version in more browsers and on real phones, and run a full savings move on it on testnet.
+1. Try this version in more browsers and on real phones, and run a savings move with the full 72-hour wait on testnet.
 2. Get an independent audit of `HesokuriCore` and of how the app handles keys.
 3. Run a private pilot on testnet with about 10 people whose wealth is public: founders, speakers, traders.
 4. Move to BNB Chain mainnet. Zama's [core contracts are already there](https://docs.zama.org/protocol/addresses/mainnet/core). A confidential stablecoin is not: Zama's [token list](https://docs.zama.org/protocol/addresses/mainnet/apps) had none there on 23 December 2026.
