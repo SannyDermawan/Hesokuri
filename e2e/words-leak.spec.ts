@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import deploy from "../deployments/bscTestnet.json";
+import deploy from "../deployments/bscTestnet.json" with { type: "json" };
 
 const list = async (page: Page) => (await page.locator(".words span").allInnerTexts()).map((t) => t.replace(/^\d+\s*/, "").trim());
 

@@ -10,9 +10,9 @@ import { bscTestnet } from "viem/chains";
 test.skip(!process.env.TESTNET_E2E, "set TESTNET_E2E=1 to run on BNB testnet");
 test.setTimeout(20 * 60_000);
 
-const env = Object.fromEntries(fs.readFileSync(".env.local", "utf8").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]));
+const env = Object.fromEntries((process.env.TESTNET_E2E ? fs.readFileSync(".env.local", "utf8") : "").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]));
 const pc = createPublicClient({ chain: bscTestnet, transport: http("https://bsc-testnet-dataseed.bnbchain.org") });
-const deployer = createWalletClient({ account: privateKeyToAccount(env.DEPLOYER_PRIVATE_KEY as Hex), chain: bscTestnet, transport: http("https://bsc-testnet-dataseed.bnbchain.org") });
+const deployer = createWalletClient({ account: env.DEPLOYER_PRIVATE_KEY ? privateKeyToAccount(env.DEPLOYER_PRIVATE_KEY as Hex) : undefined!, chain: bscTestnet, transport: http("https://bsc-testnet-dataseed.bnbchain.org") });
 async function fund(to: string, amount = "0.004") {
   const gp = await pc.getGasPrice(); const gasPrice = (gp > 100_000_000n ? gp : 100_000_000n) * 12n / 10n;
   await pc.waitForTransactionReceipt({ hash: await deployer.sendTransaction({ to: to as Hex, value: parseEther(amount), gasPrice }) });
