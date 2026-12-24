@@ -6,7 +6,7 @@ Your PIN and your everyday password both open the same small balance. Five secre
 
 **What that looks like:** Leo, our example user, has $250,300 in test money. A robber makes Leo open the wallet, first with the PIN, then with a password. Both show **$300**. The other **$250,000** never appears.
 
-**Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0xdE37F5D952Af2ea20C527bBeBeed781839a0f535)
+**Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b)
 
 ![The live demo after tapping PIN: the robber says "Only $300?" and the phone shows a balance of $300](docs/readme/hero.jpg)
 
@@ -17,18 +17,17 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 | | |
 |---|---|
 | Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 2 minutes |
-| Can the chain tell a savings action from a normal one? | We compared **30 real transactions** of 6 kinds: same input size, same 44 logs in the same order |
-| The whole wallet, used on testnet from start to finish | 12 transactions: add money, send, open savings, move, cancel, recover. Run before the lock screen and the recovery sheet changed |
-| Two wallets paying each other with the current app | On testnet, 24 December 2026: A sends $40, B sees it with no test BNB at all, B sends $15 back. See [the transactions](#how-bnb-chain-is-used) |
-| Tests | 31 contract, key and recovery tests pass. Browser tests are in `e2e/` |
+| Can the chain tell a savings action from a normal one? | We compared **30 real transactions** of 6 kinds: same input size, same 40 logs in the same order, gas within 60 units |
+| Paying, saving and recovery on testnet | 29 transactions on 24 December 2026, with a thief who has the 12 words and an owner who stops the request. We ran the app's code in Node, not in a browser. See [the transactions](#how-bnb-chain-is-used) |
+| Tests | 43 contract, trace, key and recovery tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
 ## 4 clicks for judges
 
 1. [Be the robber](https://hesokuri-liart.vercel.app). Tap **PIN**, then **Everyday password**. Both show $300, read from BNB testnet. Now tap **5 secret words**.
 2. Scroll down and press **Rob both wallets** to see the same robbery on a normal wallet and on Hesokuri.
-3. Open [a payment](https://testnet.bscscan.com/tx/0xeab58e312258e86732bbb428b29b69b963643ad4047ad804004a3811c45dce53) and [a request to move savings](https://testnet.bscscan.com/tx/0x2f88d6b8f91072fdf8f05f78daa5bb9e03c3752017762c1b31b00f31ea6d2495) side by side. Same function, same 44 logs, and no amount in either.
-4. [The trace report](docs/TRACE-REPORT.md) has all 30 transactions, and the leak we found in our own first version.
+3. Open [a Refresh](https://testnet.bscscan.com/tx/0x7ad593b903ee384d7c67e858696bb7674e22b172440fa5c148113e8d8ad3c17f) and [a request to move savings](https://testnet.bscscan.com/tx/0xc6a76bfb0b17d939bb39f561acf2228d8db946ce68bc4c99142534edad232d2f) side by side. Same function, same 40 logs, same gas, and no amount in either.
+4. [The trace report](docs/TRACE-REPORT.md) has all 40 transactions, and the leak we found in our own first version.
 
 The demo runs on a public account with test money, and its codes are in this repo on purpose. If the testnet is down, the page shows a saved result and labels it "Recorded result".
 
@@ -45,7 +44,7 @@ An ordinary wallet has one door. Once it is open, everything is visible, in the 
 | You are forced to unlock your phone | The PIN and the everyday password open the same $300, and the screen never mentions savings | A robber who knows the app can ask for a second password |
 | You are forced to send money now | Only the everyday balance can be sent at once | You can lose the everyday balance |
 | You are held for hours | Savings move only 72 hours after a request | Held for longer than that, you can lose the savings |
-| Your phone is taken | Your recovery sheet, 12 words on paper, cuts off the old phone and cancels every request | The sheet must not be kept at home |
+| Your phone is taken | 12 words on paper and your five secret words cut it off ([the whole story](#what-if-the-phone-or-the-paper-is-stolen)) | You can lose the everyday money before you do that |
 
 These are reports by victims and police, not court findings ([sources](#sources-opened-23-december-2026)).
 
@@ -57,12 +56,7 @@ These are reports by victims and police, not court findings ([sources](#sources-
 | Everyday password (5 words) | The same balance | When someone says "now the password" |
 | 5 secret words | Savings | Rarely, and alone |
 
-The app picks both sets of words. Anything else gets "Wrong code".
-
-1. **Every wallet looks the same**, with or without savings. The phone keeps three sealed boxes of equal size, and the contract gives everyone a savings slot.
-2. **Every action is the same call.** Sending, asking to move savings, cancelling and Refresh all use one function, `act`. Fields that an action does not need still go out encrypted, holding a zero or a random value.
-3. **Savings wait 72 hours.** The time is fixed in the code and nobody can change it, us included.
-4. **The recovery sheet is the way out.** Its 12 words, the standard kind (BIP-39), work only on the recovery screen. The lock screen never asks for them. The sheet moves the account to a new phone and cancels every pending request.
+The app picks both sets of words. Anything else gets "Wrong code". Everyday money can go into savings at once. Coming back takes 72 hours.
 
 | The secret words open savings | Same robbery, two wallets | The wallet app |
 |---|---|---|
@@ -95,6 +89,41 @@ Ledger can link a [second PIN to hidden accounts](https://www.ledger.com/academy
 
 <sub>* We measured about 0.26 seconds per guess on one core (Argon2id, 64 MiB, 3 passes) and assumed 8 cores. Faster hardware needs less time.</sub>
 
+## Why each part is there
+
+Every part answers one attack or one mistake.
+
+| What could go wrong | What Hesokuri does about it |
+|---|---|
+| A robber looks for a second wallet | **One address for both balances.** A vault with its own address would show that there is a vault |
+| He searches the phone's storage | **Three sealed boxes of equal size**, whether you use savings or not |
+| He watches the blockchain | **One kind of action.** Sending, moving savings, cancelling and Refresh all call `act`, with every amount encrypted |
+| He reads your history | **The activity list shows only everyday payments.** It says that it is not complete, and never mentions savings |
+| He makes you move the savings | **A 72-hour wait**, fixed in the code. Nobody can shorten it, us included |
+| He sees how much you added | **The amount is hidden, on testnet only.** Every wallet makes the same $1,000,000 of test dollars in public and puts in an encrypted part |
+| You put the phone down unlocked | **It locks itself** after 5 minutes |
+| He keeps your phone | **The phone has its own random key.** It is not made from your 12 recovery words, so those words can cut the phone off |
+| Your money for fees is on the lost phone | **The recovery fee is set aside** at your first action, at an address that only the 12 words control |
+| He looks for the 12 words on the phone | **They are shown once and never stored.** They exist only on your paper |
+| You learn the rules too late | **Three short questions** before a new wallet opens: a stolen phone, lost words, a robber at the door |
+
+## What if the phone or the paper is stolen?
+
+Leo has $300 for every day and $250,000 in savings. The 12 recovery words are on paper at Leo's parents' house. The five secret words are only in Leo's head.
+
+| What happens | What Leo does | How it ends |
+|---|---|---|
+| **The phone is stolen** | Types the 12 words and the five secret words on a new phone | The old phone is cut off at once and every key is new, the 12 words too. Everyday money already sent is gone. The savings are safe |
+| **The phone is stolen and Leo forgot the five words** | Types the 12 words alone on a new phone | From that moment nothing can leave the wallet, even if the thief knows the PIN. After 7 days Leo is back in with new codes |
+| **The paper is stolen** | Opens the wallet on day 3, sees the warning and stops the thief with the five secret words | The thief could freeze the wallet, but not take anything. The paper alone cannot try again. Leo's 12 new words count from day 10, and then the paper is worthless |
+| **The paper is stolen and Leo does not open the wallet for 7 days** | Nothing | **The thief gets the wallet.** This risk remains |
+
+**Why two secrets?** At first the 12 words were enough. A thief with the paper could lock Leo out, Leo could lock the thief out, and it never ended. Now the paper alone can only ask, and Leo has a week to say no.
+
+**Why 7 days?** A shorter wait helps an owner who forgot the words, but also a thief whose victim is away. No way back at all would mean that a lost phone and forgotten words lose everything.
+
+Keep the paper and the five words apart. Whoever has both can take the wallet.
+
 ## What stays encrypted, and who can decrypt it
 
 | Data | Public? | Who can open it |
@@ -102,12 +131,13 @@ Ledger can link a [second PIN to hidden accounts](https://www.ledger.com/academy
 | Everyday balance | No | The everyday key, opened by the PIN or either password |
 | Savings balance | No | Whoever types the five secret words on your phone |
 | Amount sent | No | The sender and the recipient |
-| Requests to move savings, and cancels | No | Nobody. They look like any other action |
+| Moves into and out of savings, and cancels | No | Nobody. They look like any other action |
 | Sender and recipient addresses | **Yes** | Everyone |
 | Time of each transaction | **Yes** | Everyone |
 | Amount you add | No | Nobody. A one-time address puts it in, and its key is thrown away |
 | That money was added, and when | **Yes** | Everyone. Every wallet shows the same $1,000,000 of test dollars being made |
-| That the recovery sheet was used (not why) | **Yes** | Everyone |
+| That a recovery was asked for, stopped or finished | **Yes** | Everyone. It says nothing about savings |
+| Amount sent to you from an ordinary wallet | **Yes** | Everyone. From another Hesokuri wallet it is hidden |
 
 ## How Zama FHE is used
 
@@ -116,11 +146,12 @@ Without encryption, a robber needs only your address to see every dollar.
 | Need | FHE feature | Code |
 |---|---|---|
 | Two hidden balances | `euint64` for everyday money and for savings | [`HesokuriCore.sol`](contracts/HesokuriCore.sol), `Account` |
-| Check the five secret words on chain | An encrypted 128-bit tag, compared with `FHE.eq` | `act`, step 3 |
-| Never reveal "not enough money" | `FHE.le` and `FHE.select`. The action sends zero instead of failing | `act`, step 2 |
-| Cancel in secret | An encrypted counter (`euint32`). Requests with an old number move nothing | `act`, step 3 and `_settle` |
+| Check the five secret words on chain | An encrypted 128-bit tag, compared with `FHE.eq` | `act`, before step 1 |
+| Never reveal "not enough money" | `FHE.le` and `FHE.select`. The action sends zero instead of failing | `act`, step 3 and `_send` |
+| Save in secret | Every action carries an encrypted amount for savings, and it is usually zero | `act`, step 4 |
+| Cancel in secret | An encrypted counter (`euint32`). Requests with an old number move nothing | `act`, step 1 and `_settle` |
 | Choose everyday or savings in secret when you add money | An encrypted yes or no (`ebool`) | `deposit` |
-| Read savings without leaving a trail | A new one-time key for every action | `act`, step 5 |
+| Read savings without leaving a trail | A new one-time key for every action | `act`, step 6 |
 
 **The leak we found.** Zama's gateway publishes every decryption request with the address that asked. Our first version had one fixed address for reading savings, so anyone could see when savings were opened. Now every action creates a new one-time key and reads one value with it: the savings if the secret words were right, zero if not. Opening savings leaves the same kind of record as anything else. See the [trace report](docs/TRACE-REPORT.md#opening-savings-the-gateway-check).
 
@@ -130,31 +161,25 @@ Everything runs on BNB Smart Chain testnet (chain 97).
 
 | Contract | What it is |
 |---|---|
-| [`Hesokuri`](https://testnet.bscscan.com/address/0xdE37F5D952Af2ea20C527bBeBeed781839a0f535) | The real rule: savings wait 72 hours |
-| [`HesokuriDemo`](https://testnet.bscscan.com/address/0x442cC1dee0453428e73A84ee794Bda3E2DEeb7b1) | The same code with a 2-minute wait, so you can watch a move finish |
+| [`Hesokuri`](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b) | The real rule: savings wait 72 hours |
+| [`HesokuriDemo`](https://testnet.bscscan.com/address/0xDCab49b87138AdFba404890632F18715C99db5B5) | The same code with a 2-minute wait, so you can watch a move finish |
 | [`cUSDCMock`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's confidential test dollar (ERC-7984) |
 
-One run of the wallet app on `HesokuriDemo`, on 23 December 2026:
+One run on `HesokuriDemo` on 24 December 2026, where the recovery wait is 2 minutes instead of 7 days. All 29 transactions are in [docs/evidence/recovery-v3.json](docs/evidence/recovery-v3.json):
 
 | Step | Transaction |
 |---|---|
-| Add money to savings | [0x80b39727…](https://testnet.bscscan.com/tx/0x80b39727c6e407874e67ff28e446485d5f4a7408588c62515b8a0e648e60d6b0) |
-| Send | [0xad6c7b5e…](https://testnet.bscscan.com/tx/0xad6c7b5e368147ccc20e3c0c9f79641b933322eebed063026a7eae28a52ed5cc) |
-| Open savings | [0xa9bbef7b…](https://testnet.bscscan.com/tx/0xa9bbef7b38f1644a6ab2d87d709d1fc03bc72217a3e972da745bdd88b04ad350) |
-| Ask to move from savings | [0xd7f8e2ef…](https://testnet.bscscan.com/tx/0xd7f8e2ef88b36427d64d40ed03aa7f5c4905b78f3d7b90a62bff9fe8540b318a) |
-| Refresh after the wait: the money moves | [0x4fc56da8…](https://testnet.bscscan.com/tx/0x4fc56da89b3adb01c67ea17e3b6250e073228ffd466acc87e2820dd3133f1423) |
-| Cancel all requests | [0x10049782…](https://testnet.bscscan.com/tx/0x10049782853eec8d1a2d6aaf24bee0f8ea1976f030044f7bd2d2fed187ba6842) |
-| Recovery sheet: new phone, requests cancelled | [0xa659843a…](https://testnet.bscscan.com/tx/0xa659843ad9556eadcc4ae05e12e8d1c1c7c97d12b67ad17f0993452ca795cc06) |
+| A sends $10 to B. It lands in B's balance at once | [0x4bd8e8e3…](https://testnet.bscscan.com/tx/0x4bd8e8e3db9c64149cfd27e00d517ae0525d227e31d399bc52e3ef6ebb40a69d) |
+| A opens savings and puts $25 in | [0x28f1941e…](https://testnet.bscscan.com/tx/0x28f1941e87bfd415bb341bbfa9bc392ed51d0b680f7f23940b8db48e0ddb2151), [0x4f7b0296…](https://testnet.bscscan.com/tx/0x4f7b029682f5ed2a16cfaf9a688eba5acb7bcf1c66d9868889d7efbe609cb89a) |
+| A thief with only the 12 words asks for A's wallet | [0x89fe66c5…](https://testnet.bscscan.com/tx/0x89fe66c5607c174d4c3dda09de9698e9908fff0e368a55b741c01f50d0e5c067) |
+| A stops the thief with the five secret words and gets new paper | [0x29bf00a2…](https://testnet.bscscan.com/tx/0x29bf00a2196c2825117eeaec3bf2c5886706263e60f1c3163def075f1539a4b2) |
+| A later replaces every key at once, with the paper and the five words | [0xf2ada92f…](https://testnet.bscscan.com/tx/0xf2ada92f9e7a250c746a52e570f45df883dc2bf60cce71e0e54c4c715e644252) |
+| B lost the phone and the words, and asks with the paper alone | [0x7cb1aec0…](https://testnet.bscscan.com/tx/0x7cb1aec07eaf79923a0a532fab0bae9a29a1f8116448d875775c6553c12c2dd6) |
+| After the wait, B is back in on a new phone | [0xfb82be2e…](https://testnet.bscscan.com/tx/0xfb82be2e22cd3e2c08f121467052d03b3422bfdbd23e451a7465793320fca501) |
 
-Two separate wallets paying each other, on 24 December 2026 (all transactions are in [docs/evidence/two-wallets.json](docs/evidence/two-wallets.json)):
+A savings move that finishes after its wait was last run on testnet with our previous contract: [asked](https://testnet.bscscan.com/tx/0xd7f8e2ef88b36427d64d40ed03aa7f5c4905b78f3d7b90a62bff9fe8540b318a), [moved](https://testnet.bscscan.com/tx/0x4fc56da89b3adb01c67ea17e3b6250e073228ffd466acc87e2820dd3133f1423). For this version, the contract tests cover it.
 
-| Step | Transaction |
-|---|---|
-| A sends $40 to B. B sees $40 with no test BNB and no transaction | [0x11f74f6e…](https://testnet.bscscan.com/tx/0x11f74f6e844d427b28606b18f83b9f465ba70fa44c8deaa11c1fcb065d1d81ac) |
-| B's next action puts the $40 into the account | [0x801735e3…](https://testnet.bscscan.com/tx/0x801735e3c04911c23aaf4854816ea2b8c4cac6fc164e78b8e9e89118f0578209) |
-| B sends $15 back to A | [0x7b05e306…](https://testnet.bscscan.com/tx/0x7b05e3068e02a4a8b36978e7057206f61587266ae4b37c7e98f57e87bed94edb) |
-
-**How receiving works.** A send pays the other wallet's address in private dollars. The other wallet reads them there with its own key and shows them in the balance at once, which costs nothing. Its next action, which has a fee anyway, first puts them into the account.
+**How receiving works.** Money from another Hesokuri account lands in your balance at once, and the amount stays hidden. Test dollars from an ordinary wallet, such as MetaMask, show in your balance too, but everyone can see that amount. Your next action puts them to use.
 
 ## Judging criteria: where to look
 
@@ -203,31 +228,33 @@ Hesokuri protects money, not people. It cannot stop violence.
 **What no app can solve**
 - A robber who knows you are rich, or knows this app, can keep pushing or ask for a second password. The app gives no sign of one, but you cannot prove there is none. Keep an everyday balance that fits your life, for example about $2,000.
 - If someone gets your five secret words and holds you for more than 72 hours, you can lose the savings.
-- Whoever finds the 12 words of your recovery sheet can set new codes, cut off your phone, spend the everyday balance at once and take the savings after 72 hours. During the wait you can cancel with your own copy, but so can they. Keep it in a bank box or with family.
+- If a thief has your recovery paper and you do not open the wallet for 7 days, the thief gets the wallet. The warning shows as soon as you open the app, but there is no notification while it is closed.
+- Whoever has the paper and your five secret words can take the wallet at once.
 
 **What we chose**
 - You can lose the everyday balance. Keep only what you can afford to lose there.
 - The secret words open savings straight from the lock screen, without the PIN.
 - If you mix up the two sets, the savings show. The app cannot warn you, because a warning would be a sign. The savings still wait 72 hours, and you can cancel.
-- If you forget the secret words, only the recovery sheet can set new ones.
+- If you skip the five secret words when you make the wallet, you cannot stop someone who has your paper.
+- A thief with the paper can freeze your money once, until you stop it with your phone and the five words.
+- New paper counts after 7 days. Until then the old paper still works together with the five words, so that a robber with your phone cannot shut you out.
 - You wait 72 hours too. A fast way out for you is a fast way out for a robber.
 
 **What this version does not do yet**
-- "Cancel all" cannot stop a request whose 72 hours have already passed. It settles first.
-- Each action settles at most two ready requests, so after many actions a move can take longer than 72 hours. Press Refresh again.
+- Each action settles at most four ready requests, so after many actions a move can take longer than 72 hours. Press Refresh again.
 - If someone copies the phone's storage, they can try to guess the 6-digit PIN offline. That is why it guards only the everyday balance.
 - The amount you add is hidden on testnet, because every wallet makes the same $1,000,000 of free test dollars in public and puts in an encrypted part. Real dollars cannot be made this way. On mainnet, the amount that someone turns private would show, so it needs steps of equal size or money that is already private.
 - The Activity list on the phone holds only everyday payments. Money that came from savings is not in it, so a careful reader could see that the numbers do not add up.
 - The times of your transactions are public. Opening savings looks like a Refresh, but a long record of openings could show a pattern.
 - It depends on Zama's network, on the stablecoin issuer, and on using the official app: a modified one could leave a different trail.
-- Money you received waits at your phone's address until your next action. If the phone is lost before that, the recovery sheet cannot bring that part back. Press Refresh after you receive a larger amount.
-- The recovery sheet gives you a new address, so tell the people who pay you.
-- A new wallet is only on the device until its first action. The recovery sheet works from then on.
+- Money from an ordinary wallet waits at your phone's address until your next action. If the phone is lost before that, the recovery paper cannot bring that part back.
+- A new phone means a new address, so tell the people who pay you.
+- A new wallet is only on the device until its first action. The recovery paper works from then on.
 - It has not been audited.
 
 ## Path to mainnet
 
-1. Fix the first two points under "What this version does not do yet", then deploy again and repeat the trace test.
+1. Try this version in more browsers and on real phones, and run a full savings move on it on testnet.
 2. Get an independent audit of `HesokuriCore` and of how the app handles keys.
 3. Run a private pilot on testnet with about 10 people whose wealth is public: founders, speakers, traders.
 4. Move to BNB Chain mainnet. Zama's [core contracts are already there](https://docs.zama.org/protocol/addresses/mainnet/core). A confidential stablecoin is not: Zama's [token list](https://docs.zama.org/protocol/addresses/mainnet/apps) had none there on 23 December 2026.
