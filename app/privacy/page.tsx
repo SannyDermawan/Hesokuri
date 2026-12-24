@@ -15,7 +15,8 @@ const ROWS: [string, boolean, string][] = [
   ["Time of each transaction", true, "Everyone"],
   ["Amount you add", false, "Nobody. A one-time address puts it in, and its key is thrown away"],
   ["That you added money, and when", true, "Everyone. Every wallet shows the same $1,000,000 of test dollars being made, whatever it adds"],
-  ["That keys were replaced with the recovery sheet (not why)", true, "Everyone"],
+  ["Amounts sent to you from an ordinary wallet, such as MetaMask", true, "Everyone, until they join your balance"],
+  ["That the recovery sheet was used or replaced (not why)", true, "Everyone"],
 ];
 
 export default function Privacy() {
@@ -33,11 +34,11 @@ export default function Privacy() {
           </table>
         </div>
         <h2>Every action looks the same</h2>
-        <p>Sending money, asking to move savings, cancelling a request and the Refresh button all call the same function with the same encrypted fields. Fields you do not use are filled with an encrypted zero, and every action writes one savings request slot, even when it is empty. We measured this on BNB testnet: see the <a className="u" href={LINKS.traceReport}>trace report</a>.</p>
+        <p>Sending money, asking to move savings, putting everyday money into savings, cancelling a request and the Refresh button all call the same function with the same encrypted fields. Fields you do not use are filled with an encrypted zero, and every action writes one savings request slot, even when it is empty. We measured this on BNB testnet: see the <a className="u" href={LINKS.traceReport}>trace report</a>.</p>
         <h2>Reading savings leaves no trail</h2>
         <p>Zama&apos;s network keeps a public record of every request to open a number, with the address that asked. A fixed savings key would show up there each time you look. So the app uses a new one-time key for every action and opens the result every time, whether or not you typed the 5 secret words. For actions without them, the result is zero.</p>
         <h2>Money that others send you</h2>
-        <p>It arrives at your address as private dollars. Your wallet reads the amount with your own key, in the same way whichever code opened it, and your next action puts it into your account.</p>
+        <p>From another Hesokuri wallet it lands in your balance at once, and only you and the sender know the amount. From an ordinary wallet it arrives at your address first. If it came as plain test dollars, everyone can see that amount. Your next action puts it into your encrypted balance, in the same way whichever code opened the wallet.</p>
         <h2>What stays on your phone</h2>
         <ul className="list">
           <li>Three sealed boxes of the same size, in random order. Your PIN opens one, your everyday password opens one, your 5 secret words open the third. If you skipped the secret words, the third box is random bytes, so the phone does not show whether you use savings.</li>
@@ -46,7 +47,7 @@ export default function Privacy() {
           <li>A list of your everyday Send, Receive and Add money, sealed so that only your codes can read it. Nothing about savings is ever written to it.</li>
         </ul>
         <h2>Who holds what</h2>
-        <p>There is no admin, owner, pause or upgrade in the contract. We cannot see your balances, freeze your money or change the 72-hour rule. The contract code and the tests are on <a className="u" href={LINKS.repo}>GitHub</a>.</p>
+        <p>There is no admin, owner, pause or upgrade in the contract. We cannot see your balances, freeze your money or change the waiting times. The contract code and the tests are on <a className="u" href={LINKS.repo}>GitHub</a>.</p>
       </div>
       <Footer />
     </main>

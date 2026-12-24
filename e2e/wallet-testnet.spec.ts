@@ -95,7 +95,7 @@ test("create, add money, send, two passwords, move after 2 min, cancel, recover"
   await page.getByRole("button", { name: "Ask to move" }).click();
   await done(page, "ask to move 300");
   await page.waitForTimeout(130_000);
-  // Every action writes a slot and at most two ready ones settle per action, oldest first.
+  // Every action writes a slot and at most four ready ones settle per action, oldest first.
   for (let i = 1; i <= 3; i++) await refresh(page, `refresh ${i} after 2 min`);
   await expect(bal(page)).toHaveText("$1,700", { timeout: 120_000 });
 
@@ -108,25 +108,36 @@ test("create, add money, send, two passwords, move after 2 min, cancel, recover"
   await page.waitForTimeout(130_000);
   for (let i = 1; i <= 3; i++) await refresh(page, `refresh ${i} after cancel`);
   await expect(bal(page)).toHaveText("$1,700", { timeout: 120_000 });
+
+  // Everyday money goes into savings at once
+  await page.getByRole("button", { name: "To savings" }).click();
+  await page.getByLabel("Put into savings").fill("100");
+  await page.getByRole("button", { name: "Put into savings" }).click();
+  await done(page, "put 100 into savings");
+  await expect(bal(page)).toHaveText("$1,800", { timeout: 120_000 });
   await page.getByRole("button", { name: "Close savings" }).click();
   await pin(page, "135790");
-  await expect(bal(page)).toHaveText("$750", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$650", { timeout: 120_000 });
 
   // Recovery sheet: new phone keys, new PIN, two new passwords
   await page.getByRole("button", { name: "Lock" }).click();
   await page.getByRole("button", { name: "Use your recovery sheet" }).click();
   await page.getByLabel("12 recovery words").fill(sheet);
   await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel("5 secret words").fill(secret); // with them it happens at once
+  await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("New 6-digit PIN").fill("246810");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "I have them" }).click();
   await page.getByRole("button", { name: "I wrote them down" }).click();
   await page.getByRole("button", { name: "Skip this" }).click();
+  await page.getByRole("button", { name: "I saved it" }).click(); // a new sheet: the old one is worthless now
+  await page.getByRole("button", { name: "Skip this" }).click();
   await fund(recoveryAddress, "0.004");
   await page.getByRole("button", { name: "Lock out old phone" }).click();
   await expect(page.locator(".status.ok")).toContainText("old phone is cut off", { timeout: 240_000 });
   txs.push({ step: "recover", tx: (await page.locator(".status.ok a").getAttribute("href")) ?? "" });
-  await expect(bal(page)).toHaveText("$750", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$650", { timeout: 120_000 });
 
   // The old codes stop working
   await page.getByRole("button", { name: "Lock" }).click();

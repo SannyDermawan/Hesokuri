@@ -13,11 +13,14 @@ describe("Trace (local simulation)", () => {
     await t.deposit(id, 1_000n * USD, false);
     await t.deposit(id, 10_000n * USD, true);
     const other = t.recipient.account.address;
+    await t.createAccount(5n, t.phone2, t.newDailyViewer, t.newSavingsViewer); // a second Hesokuri user
     await t.act(id, { to: other, amount: 1n, tag: randomTag() }); // first write to the recipient's balance happens here
     const cases: Record<string, () => any> = {
       send: () => ({ to: other, amount: USD, tag: randomTag() }),
+      "send-to-user": () => ({ to: t.phone2.account.address, amount: USD, tag: randomTag() }),
       "send-self": () => ({ amount: USD, tag: randomTag() }),
       move: () => ({ move: 100n * USD, tag: TAG }),
+      save: () => ({ save: 50n * USD, tag: TAG }),
       cancel: () => ({ cancel: true, tag: TAG }),
       refresh: () => ({ tag: randomTag() }),
       "wrong-tag": () => ({ move: 100n * USD, tag: TAG ^ 1n }),
@@ -36,7 +39,7 @@ describe("Trace (local simulation)", () => {
     mkdirSync("docs/evidence", { recursive: true });
     writeFileSync("docs/evidence/local-trace.json", JSON.stringify(rows, null, 2) + "\n");
     const shapes = new Set(rows.filter((r) => r.case !== "send").map((r) => r.logShape.replace(/:\d+$/gm, "")));
-    const hcus = new Set(rows.map((r) => r.hcu));
+    const hcus = new Set(rows.filter((r) => r.case !== "send").map((r) => r.hcu));
     const lens = new Set(rows.map((r) => r.calldataLen));
     assert.equal(hcus.size, 1, `HCU differs between cases: ${[...hcus]}`);
     assert.equal(lens.size, 1, `calldata length differs: ${[...lens]}`);

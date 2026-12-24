@@ -1,4 +1,4 @@
-// Deploys Hesokuri (72 h) and HesokuriDemo (2 min) to BNB testnet against Zama's cUSDCMock.
+// Deploys Hesokuri (72 h, 7 days for recovery by the paper alone) and HesokuriDemo (2 min for both) to BNB testnet against Zama's cUSDCMock.
 import { connect, loadDeploy, saveDeploy, CUSDC } from "./testnet-lib.ts";
 
 const { viem, pc, deployer } = await connect();
@@ -16,3 +16,4 @@ for (const name of ["Hesokuri", "HesokuriDemo"] as const) {
 }
 console.log("delay Hesokuri", await (await viem.getContractAt("Hesokuri", d.Hesokuri.address)).read.delay());
 console.log("delay Demo", await (await viem.getContractAt("HesokuriDemo", d.HesokuriDemo.address)).read.delay());
+for (const name of ["Hesokuri", "HesokuriDemo"] as const) console.log("claim delay", name, await (await viem.getContractAt(name, d[name].address) as any).read.claimDelay());

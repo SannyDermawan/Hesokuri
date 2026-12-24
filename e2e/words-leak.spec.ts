@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import deploy from "../deployments/bscTestnet.json";
 
 const list = async (page: Page) => (await page.locator(".words span").allInnerTexts()).map((t) => t.replace(/^\d+\s*/, "").trim());
 
@@ -35,7 +36,7 @@ test("the words never leave the screen", async ({ page }) => {
 
 test("wrong code always says the same thing, and the lock screen gives no hint", async ({ page }) => {
   await page.goto("/app");
-  await page.evaluate(() => { const box = (n: string) => ({ v: 1, iv: "0x" + n.repeat(12), ct: "0x" + n.repeat(97) }); localStorage.setItem("hesokuri.wallet.v1", JSON.stringify({ v: 2, chainId: 97, contract: "0x0000000000000000000000000000000000000001", accountId: "1", salt: "0x" + "11".repeat(32), wraps: [box("00"), box("01"), box("02")] })); });
+  await page.evaluate((contract) => { const box = (n: string) => ({ v: 1, iv: "0x" + n.repeat(12), ct: "0x" + n.repeat(129) }); localStorage.setItem("hesokuri.wallet.v1", JSON.stringify({ v: 3, chainId: 97, contract, accountId: "1", salt: "0x" + "11".repeat(32), wraps: [box("00"), box("01"), box("02")] })); }, deploy.HesokuriDemo.address as string);
   await page.reload();
   const hint = /saving|secret|everyday|hour/i;
   await page.getByLabel("6-digit PIN").fill("123456");

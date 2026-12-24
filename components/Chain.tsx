@@ -7,14 +7,15 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as RPE } fr
 import { createPublicClient, http } from "viem";
 import { bscTestnet } from "viem/chains";
 import { BSC_RPC, hesokuriAbi, addrUrl } from "../lib/zama/chain";
+import deploy from "../deployments/bscTestnet.json";
 import { Icon } from "./Icons";
 import { bring, onSeen, stacked } from "./story";
 import type { Mood, Window3D } from "./three/chainStage";
 
 // Only the public address and id of the demo account; the codes stay on the server.
-const demo = { contract: "0x442cC1dee0453428e73A84ee794Bda3E2DEeb7b1" as const, accountId: 1n };
-// Read from the same contract on 23 Dec 2026. Shown only while the network has not answered.
-const RECORDED = { daily: "a78c7e5ec1856848", savings: "8a438d3c3c14b7e4" };
+const demo = { contract: deploy.HesokuriDemo.address as `0x${string}`, accountId: 1n };
+// Read from the same contract on 24 Dec 2026. Shown only while the network has not answered.
+const RECORDED = { daily: "09a72722a2a06e5b", savings: "8480974d54f6e469" };
 type Stage = { mood: (i: number, m: Mood) => void; look: (i: number, x: number, y: number) => void; dispose: () => void };
 // what each card shows: nothing yet, the address being typed, the page, and what he makes of it
 type Step = "off" | "type" | "page" | "end";

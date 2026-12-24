@@ -8,9 +8,10 @@ import { randomBytes } from "@noble/ciphers/utils.js";
 import { bytesToHex, hexToBytes, type Hex } from "viem";
 
 export type Entry = { k: "send" | "in" | "add"; v: string; t: number; to?: string }; // v: millionths of a dollar
-/** `counted`: received dollars that are already in the list and still wait at the address. */
-export type Log = { items: Entry[]; counted: string };
-export const EMPTY_LOG: Log = { items: [], counted: "0" };
+/** `counted`: dollars from outside Hesokuri that are already in the list and still wait at the address. */
+/** `total`: the running total of `receivedOf` on the chain that is already in the list. */
+export type Log = { items: Entry[]; counted: string; total: string };
+export const EMPTY_LOG: Log = { items: [], counted: "0", total: "0" };
 const MAX = 200, BLOCK = 4096;
 const keyOf = (viewerKey: Hex) => hkdf(sha256, hexToBytes(viewerKey), undefined, new TextEncoder().encode("hesokuri/v1/activity"), 32);
 

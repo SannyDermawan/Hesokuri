@@ -1,0 +1,225 @@
+{
+ "at": "2026-12-24T06:15:29.904Z",
+ "contract": "HesokuriDemo (waits of 2 minutes)",
+ "how": "The real app components and the real client in Node with jsdom, not a browser. The set-aside recovery fee was lowered to 0.0002 test BNB for this run.",
+ "steps": [
+  {
+   "step": "70 plain test USD from an ordinary wallet show in the balance of a wallet that has no account yet",
+   "txs": [
+    {
+     "who": "ordinary wallet",
+     "call": "USDC mint",
+     "hash": "0x8bea0f7fb50ccb420f97b1447c0389142f4b11affe095ed1839b4c78412a6fc6"
+    },
+    {
+     "who": "ordinary wallet",
+     "call": "USDC transfer",
+     "hash": "0x4d5c9a5b9a68a949412a2d1f4875544a3c19a1fb5b0e0706b09063f9a298a3e5"
+    }
+   ]
+  },
+  {
+   "step": "A spends them: 20 to B, who has no account yet and sees them without a transaction",
+   "txs": [
+    {
+     "who": "A",
+     "call": "createAccount",
+     "hash": "0x78980789ca2a8d67eff09cb1643f58dec5cd5112a2e9d2feff20a703d0239628"
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0xc2e5f482c0d04c4ecdab4f2bfc4e26ff43c71e52ce246256b698f425b2caa753"
+    },
+    {
+     "who": "A",
+     "call": "approve",
+     "hash": "0x83a3e88608b22f7648712301d5e1c2653bf33a60a61f0d5104071d343917e6aa"
+    },
+    {
+     "who": "A",
+     "call": "wrap",
+     "hash": "0x67bf528fe9fc2a6323adea44f11d24a0f6896c719967c3e92bc8eca475bae358"
+    },
+    {
+     "who": "A",
+     "call": "setOperator",
+     "hash": "0xaa12a17256a9293a91fa6d5d74459206cd4ee3859469b36dbd495918f5eded49"
+    },
+    {
+     "who": "A",
+     "call": "deposit",
+     "hash": "0xd10fe1ef267c1c607eaee78f942e97cff4971d4df7952d91356044db44224e9e"
+    },
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x23a3998eee0d357fd5926a4fc530cce2cc135e07c0e1cf52c981e7ae079c344c"
+    }
+   ]
+  },
+  {
+   "step": "B opens an account",
+   "txs": [
+    {
+     "who": "B",
+     "call": "createAccount",
+     "hash": "0x6a472299ef76cac26e7329dfa29f5a06d15f660fd42db10f63dec1912cf953e1"
+    },
+    {
+     "who": "B",
+     "call": "send tBNB",
+     "hash": "0xb903b68f0b46ee9c627018d87edc283eca08d787c6b28ab9fc81313946be26ff"
+    },
+    {
+     "who": "B",
+     "call": "setOperator",
+     "hash": "0x2b9da9ac27b7f63797405b460f4bf325c30d2c6f311bd85e2813c3e8eca03d83"
+    },
+    {
+     "who": "B",
+     "call": "deposit",
+     "hash": "0x8bc1c8ba2b9adf1d749e34f81a75a2e3d06ea9770734af9da8adce9914980764"
+    },
+    {
+     "who": "B",
+     "call": "act",
+     "hash": "0xae07b13890bab0403f1bf75bd7ebbb57d406076fb390fc4987520a41b3459352"
+    }
+   ]
+  },
+  {
+   "step": "A sends 10 to B's account: it lands in B's balance at once, inside the contract",
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x4bd8e8e3db9c64149cfd27e00d517ae0525d227e31d399bc52e3ef6ebb40a69d"
+    }
+   ]
+  },
+  {
+   "step": "A puts 25 of everyday money into savings",
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x28f1941e87bfd415bb341bbfa9bc392ed51d0b680f7f23940b8db48e0ddb2151"
+    },
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x4f7b029682f5ed2a16cfaf9a688eba5acb7bcf1c66d9868889d7efbe609cb89a"
+    }
+   ]
+  },
+  {
+   "step": "With the PIN: 15, and nothing about savings in Activity",
+   "txs": []
+  },
+  {
+   "step": "A thief with only the 12 words asks for A's wallet",
+   "txs": [
+    {
+     "who": "Thief",
+     "call": "recover",
+     "hash": "0x89fe66c5607c174d4c3dda09de9698e9908fff0e368a55b741c01f50d0e5c067"
+    }
+   ]
+  },
+  {
+   "step": "A sees the alert, stops it with the 5 secret words and gets a new sheet",
+   "txs": [
+    {
+     "who": "A",
+     "call": "replacePaper",
+     "hash": "0x29bf00a2196c2825117eeaec3bf2c5886706263e60f1c3163def075f1539a4b2"
+    }
+   ]
+  },
+  {
+   "step": "The thief cannot ask again, and A can act",
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0xf2908ab9ad4d1935fcc5dd29abbe6f0484925eedd70e26ee138509f23aa257ad"
+    }
+   ]
+  },
+  {
+   "step": "B, without phone and words, asks with the 12 words; the old phone is held at once",
+   "txs": [
+    {
+     "who": "B2",
+     "call": "recover",
+     "hash": "0x7cb1aec07eaf79923a0a532fab0bae9a29a1f8116448d875775c6553c12c2dd6"
+    }
+   ]
+  },
+  {
+   "step": "After the wait (2 minutes in the demo contract) B finishes on the new phone: 30, and the old phone is locked out",
+   "txs": [
+    {
+     "who": "B2",
+     "call": "finishRecovery",
+     "hash": "0xfb82be2e22cd3e2c08f121467052d03b3422bfdbd23e451a7465793320fca501"
+    }
+   ]
+  },
+  {
+   "step": "Once the wait is over, the replaced sheet is dead",
+   "txs": []
+  },
+  {
+   "step": "A makes another new sheet from the savings screen",
+   "txs": [
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x78174318828e0c105ae1ede2f30e0e076178b443135dd5a9baa3ba1a5f7de2a2"
+    },
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0xf3a911d41a0c0e289ad16f816932c2e1d7f60bcbf0b08754dfd29cd939447b50"
+    },
+    {
+     "who": "A",
+     "call": "replacePaper",
+     "hash": "0x4f43c8a64c499c0bb000d6ba70d4c521e015e94b680e507318c3f14044db31b1"
+    }
+   ]
+  },
+  {
+   "step": "With the new sheet and the 5 words A replaces every key at once, on a new phone: 15",
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0xc27d87bd69520399270bf604b09eee47ae6e4bf3de6a3fdcd92bbfb807dccb09"
+    },
+    {
+     "who": "A2",
+     "call": "recover",
+     "hash": "0xf2ada92f9e7a250c746a52e570f45df883dc2bf60cce71e0e54c4c715e644252"
+    }
+   ]
+  },
+  {
+   "step": "The savings are still there: 25",
+   "txs": [
+    {
+     "who": "A2",
+     "call": "send tBNB",
+     "hash": "0x37bc16fde05d95597cb152d4aecb9fd805421af1407deee6f19163b7bc12ad8a"
+    },
+    {
+     "who": "A2",
+     "call": "act",
+     "hash": "0x2d5643cdb965dad7690b1c099498f41ac568242a3fc15b0053b0f39afe13972c"
+    }
+   ]
+  }
+ ]
+}

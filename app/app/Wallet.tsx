@@ -12,25 +12,29 @@ import deploy from "../../deployments/bscTestnet.json";
 import { CUSDC, USDC, hesokuriAbi, tokenAbi, addrUrl } from "../../lib/zama/chain";
 import {
   generateTwoSets, normalizeWords, deriveSavings, randomSavingsSlot, newDailyKeys, makeBoxes, openWallet,
-  isValidPin, randomSalt, randomTag, newPeekKey, WRONG_CODE, type StoredWallet, type DailyKeys,
+  isValidPin, randomSalt, randomTag, newPeekKey, WRONG_CODE, type StoredWallet, type DailyKeys, type Savings,
 } from "../../lib/keys";
 import { openLog, sealLog, type Entry, type Log } from "../../lib/keys/log";
 import { newRecoveryPhrase, readSheet, recoveryKeyOf, type SheetError } from "../../lib/keys/recovery";
+import { proveRecovery, signKeys, signPaper } from "../../lib/keys/sign";
 import { Choice, Copy, Gate, Head, Icon, Logo, PinBox, Qr, SheetBox, StatusLine, WordList, WordsBox, short, type Art, type IconName, type Status } from "./ui";
 
 type Which = "Hesokuri" | "HesokuriDemo";
 const CONTRACTS: Record<Which, `0x${string}`> = { Hesokuri: (deploy as any).Hesokuri.address, HesokuriDemo: (deploy as any).HesokuriDemo.address };
-const STORE = "hesokuri.wallet.v1";
+const STORE = "hesokuri.wallet.v1", NEXT = "hesokuri.next.v1"; // NEXT: new codes on the same phone that wait for a request of the 12 words to finish
 const USD = 1_000_000n;
 const POOL = 1_000_000n * USD; // made in public by every Add money, whatever the amount
 const LOGS = "hesokuri.activity.v1", IDLE = "hesokuri.autolock";
-const RESERVE = 300_000_000_000_000n; // 0.0003 tBNB kept at the recovery address: enough for a few recoveries
-const RESCUE = 100_000_000_000_000n; // one recovery costs about 0.00007
+const RESERVE = 400_000_000_000_000n; // 0.0004 tBNB kept at the recovery address: enough for a few recoveries
+const RESCUE = 150_000_000_000_000n; // one recovery costs about 0.0001
 const LOW = 500_000_000_000_000n; // 0.0005 tBNB: below this an action may not get through
 const FAUCET = "https://www.bnbchain.org/en/testnet-faucet";
 
-type Session = { keys: DailyKeys; wallet: StoredWallet; tag: bigint | null }; // tag: opened with the secret words
+type Session = { keys: DailyKeys; wallet: StoredWallet; secret: Savings | null }; // secret: opened with the secret words
+type Own = { keys: DailyKeys; wallet: StoredWallet }; // the open wallet that a recovery on the same phone starts from
 
+const isOld = (w: StoredWallet) => w.v !== 3 || !Object.values(CONTRACTS).some((c) => c.toLowerCase() === w.contract.toLowerCase());
+const when = (sec: number) => new Date(sec * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const load = (): StoredWallet | null => { try { const s = localStorage.getItem(STORE); return s ? JSON.parse(s) : null; } catch { return null; } };
 const save = (w: StoredWallet) => localStorage.setItem(STORE, JSON.stringify(w));
 const usd = (v: bigint) => "$" + (Number(v) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -47,17 +51,31 @@ export default function Wallet() {
   useEffect(() => { setStored(load()); }, []);
   const [idle, setIdle] = useState(false); // locked by itself
   const lock = () => { setIdle(false); setSess(null); };
-  const enter = (w: StoredWallet, k: DailyKeys) => { localStorage.removeItem(LOGS); setStored(w); setSess({ wallet: w, keys: k, tag: null }); setMode("home"); };
+  const [own, setOwn] = useState<Own | null>(null);
+  const enter = (w: StoredWallet, k: DailyKeys) => { if (!own) localStorage.removeItem(LOGS); localStorage.removeItem(NEXT); setOwn(null); setStored(w); setSess({ wallet: w, keys: k, secret: null }); setMode("home"); };
+  const leave = () => { setOwn(null); setMode("home"); };
 
   return (
     <div className="wl">
       {stored === undefined ? null
-        : sess ? <Home s={sess} keep={(w) => { save(w); setStored(w); setSess((x) => x && { ...x, wallet: w }); }} lock={lock} sleep={() => { setSess(null); setIdle(true); }} recover={() => { lock(); setMode("recover"); }} />
-        : mode === "create" ? <Create onDone={enter} back={() => setMode("home")} />
-        : mode === "recover" ? <Recover onDone={enter} back={() => setMode("home")} />
-        : stored ? <Unlock w={stored} idle={idle} onOpen={(k, tag) => setSess({ wallet: stored, keys: k, tag })} onRecover={() => setMode("recover")} />
+        : sess ? <Home key={sess.wallet.salt} s={sess} keep={(w) => { save(w); setStored(w); setSess((x) => x && { ...x, wallet: w }); }} lock={lock} sleep={() => { setSess(null); setIdle(true); }}
+            swap={(w) => { localStorage.removeItem(NEXT); save(w); setStored(w); setSess(null); }} recover={(o) => { setOwn(o); lock(); setMode("recover"); }} />
+        : mode === "create" ? <Create onDone={enter} back={leave} />
+        : mode === "recover" ? <Recover own={own} onDone={enter} back={leave} />
+        : stored && isOld(stored) ? <Replaced create={() => setMode("create")} recover={() => setMode("recover")} />
+        : stored ? <Unlock w={stored} idle={idle} onOpen={(k, secret) => setSess({ wallet: stored, keys: k, secret })} onRecover={() => setMode("recover")} />
         : <Welcome create={() => setMode("create")} recover={() => setMode("recover")} />}
     </div>
+  );
+}
+
+function Replaced({ create, recover }: { create: () => void; recover: () => void }) {
+  return (
+    <Gate art="sea" tall link>
+      <h1 className="big">This test wallet has retired</h1>
+      <p className="sub">It belongs to an earlier test contract. A newer and safer one has replaced it, and the test money stays behind. Test money is free, so a new wallet takes only a few minutes.</p>
+      <div className="stack"><button className="pill hot" onClick={create}>Create a new wallet</button><button className="pill out" onClick={recover}>Use recovery sheet</button></div>
+    </Gate>
   );
 }
 
@@ -75,13 +93,12 @@ function Welcome({ create, recover }: { create: () => void; recover: () => void 
   );
 }
 
-function Unlock({ w, idle, onOpen, onRecover }: { w: StoredWallet; idle: boolean; onOpen: (k: DailyKeys, tag: bigint | null) => void; onRecover: () => void }) {
+function Unlock({ w, idle, onOpen, onRecover }: { w: StoredWallet; idle: boolean; onOpen: (k: DailyKeys, secret: Savings | null) => void; onRecover: () => void }) {
   const [way, setWay] = useState<"pin" | "password">("pin");
   const [pin, setPin] = useState("");
   const box = useRef<HTMLInputElement>(null); const [n, setN] = useState(0);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const old = w.v !== 2;
   const turn = (x: "pin" | "password") => { setWay(x); setPin(""); setN(0); setErr(""); };
   const go = async () => {
     const code = way === "pin" ? pin : box.current?.value ?? "";
@@ -90,20 +107,19 @@ function Unlock({ w, idle, onOpen, onRecover }: { w: StoredWallet; idle: boolean
     // Both passwords and the PIN take exactly this path. Wrong is always "Wrong code".
     const o = await openWallet(code, w).catch(() => null);
     setBusy(false);
-    if (o) onOpen(o.keys, o.tag); else setErr(WRONG_CODE);
+    if (o) onOpen(o.keys, o.secret); else setErr(WRONG_CODE);
   };
   return (
     <Gate art="sea" tall>
       <h1 className="big">Welcome back</h1>
       <p className="sub">{idle ? "Locked, because nobody used it for a while." : "Only your codes open this wallet."}</p>
       {way === "pin" ? <PinBox key="pin" id="code" label="6-digit PIN" value={pin} onChange={(x) => { setPin(x); setErr(""); }} onEnter={go} />
-        : <WordsBox key="password" id="code" label="Password" box={box} count={n} free={old} onCount={(x) => { setN(x); setErr(""); }} onEnter={go} />}
+        : <WordsBox key="password" id="code" label="Password" box={box} count={n} onCount={(x) => { setN(x); setErr(""); }} onEnter={go} />}
       <div className="err" role="alert">{err}</div>
       <div className="stack">
         <button className="pill hot" disabled={busy || (way === "pin" ? pin.length < 6 : !n)} onClick={go}>{busy ? <><i className="spin" />Checking…</> : "Open"}</button>
         <button className="pill out" disabled={busy} onClick={() => turn(way === "pin" ? "password" : "pin")}>{way === "pin" ? "Use password" : "Use PIN"}</button>
       </div>
-      {old ? <p className="note">This wallet was made before passwords became 5 words. Your old codes still open it. To get new ones, use your recovery sheet.</p> : null}
       <p className="note">Lost your phone or codes? <button className="link" onClick={onRecover}>Use your recovery sheet</button></p>
     </Gate>
   );
@@ -133,6 +149,12 @@ function Practice({ everyday, secret, done, back }: { everyday: string[]; secret
   </>;
 }
 
+function Sheet({ phrase }: { phrase: string[] }) {
+  return <div className="sheet printable"><b>Hesokuri recovery sheet</b><small>BNB testnet</small>
+    <ol>{phrase.map((w, i) => <li key={i}><i>{i + 1}</i>{w}</li>)}</ol>
+    <p>Only for “Use recovery sheet”. The lock screen never asks for 12 words. Keep it away from your 5 secret words. Nobody from Hesokuri will ever ask for it.</p></div>;
+}
+
 /** Two taps that show the sheet is really on paper. */
 function SheetCheck({ phrase, done, back }: { phrase: string[]; done: () => void; back: () => void }) {
   const [qs] = useState(() => {
@@ -152,7 +174,7 @@ function SheetCheck({ phrase, done, back }: { phrase: string[]; done: () => void
 
 const QUIZ: { q: string; right: string; wrong: string; yes: string; no: string }[] = [
   { q: "Your phone is stolen, but you still have your 12 words. Can you set a new PIN, everyday password and 5 secret words?", right: "Yes, and the old phone is locked out", wrong: "No, the wallet is gone",
-    yes: "Right. Choose “Use recovery sheet” on any other phone.", no: "The 12 words are made for this. They set new codes and lock out the old phone." },
+    yes: "Right. With your 5 secret words it happens at once. Without them the money is held while you wait.", no: "The 12 words are made for this. They set new codes and stop the old phone." },
   { q: "You lose your phone and your 12 words. Can Hesokuri get your money back?", right: "No, nobody can", wrong: "Yes, support can reset it",
     yes: "Right. We never have a copy of your words or your keys.", no: "We never see your words or your keys, so there is nothing we could reset. Keep the sheet safe." },
   { q: "Someone forces you to open your wallet. What do you type?", right: "My PIN or everyday password", wrong: "My 5 secret words",
@@ -174,8 +196,7 @@ function Quiz({ done }: { done: () => void }) {
 
 const SHEET_SAYS = (e: SheetError) => e.why === "count" ? `The sheet has 12 words. You typed ${e.n}.`
   : e.why === "word" ? `Word ${e.at}, “${e.word}”, is not a recovery word. Check the spelling.`
-  : e.why === "key" ? "This key is not complete. It has 0x and then 64 characters."
-  : "Every word exists, but together they are not a valid sheet. Check the order, and look for one wrong word.";
+   : "Every word exists, but together they are not a valid sheet. Check the order, and look for one wrong word.";
 
 const EverydayWords = ({ words }: { words: string[] }) => <>
   <Head title="Your everyday password">The wallet made these 5 words for you, on this device. They open the same small balance as your PIN. If someone asks for your password, type these.</Head>
@@ -185,7 +206,7 @@ const EverydayWords = ({ words }: { words: string[] }) => <>
 const SecretWords = ({ words }: { words: string[] }) => <>
   <Head title="Your 5 secret words">The wallet made these 5 words too. They open your savings. Type them in the same password box, but only when you are alone.</Head>
   <WordList words={words} />
-  <ul className="plain"><li>Write them on a different paper. Keep it with your recovery sheet, away from home.</li><li>Do not write what they are for. We never store them.</li></ul>
+  <ul className="plain"><li>Write them on their own paper. Never keep it with your recovery sheet: together they open everything.</li><li>Do not write what they are for. We never store them.</li><li>They also stop anyone who finds your recovery sheet.</li></ul>
 </>;
 
 const CREATE_ART: [Art, string][] = [
@@ -194,7 +215,7 @@ const CREATE_ART: [Art, string][] = [
   ["savings", "Only the secret words open the savings."],
   ["sea", "Two sets of 5 words, one password box."],
   ["vault", "Nobody can skip the wait. Not a robber, not you, not us."],
-  ["vault", "The sheet cancels every move that is still waiting."],
+  ["vault", "With your 5 secret words, the sheet works at once."],
   ["sea", "Only you can open this wallet. We cannot reset it."],
 ];
 
@@ -210,8 +231,10 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
   const prep = useRef<Promise<{ w: StoredWallet }> | null>(null);
   // The phrase exists only until it is on paper. After that only the public address of its key is kept.
   const [phrase, setPhrase] = useState<string[] | null>(null);
-  const [recAddr, setRecAddr] = useState<`0x${string}` | null>(null);
-  useEffect(() => { const p = newRecoveryPhrase(); setPhrase(p); setRecAddr(privateKeyToAccount(recoveryKeyOf(p)).address); }, []);
+  const rec = useRef<{ addr: Hex; proof: (C: Hex) => Promise<Hex> } | null>(null);
+  useEffect(() => { const p = newRecoveryPhrase(), key = recoveryKeyOf(p), made: Record<string, Promise<Hex>> = {}; setPhrase(p);
+    for (const C of Object.values(CONTRACTS)) made[C] = proveRecovery(key, C, phoneAddr); // signed now, because the words are gone later
+    rec.current = { addr: privateKeyToAccount(key).address, proof: (C) => made[C] }; }, [phoneAddr]);
   const [st, setSt] = useState<Status>(null);
 
   useEffect(() => { setSets((x) => x ?? generateTwoSets()); }, []);
@@ -221,12 +244,12 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
   // The secret words are gone by then, so their tag is encrypted now and waits on the device in that form.
   const prepare = async () => {
     const { encrypt } = await lib();
-    if (!sets || !recAddr) throw new Error("no words");
+    if (!sets || !rec.current) throw new Error("no words");
     const C = CONTRACTS[which], everyday = sets.everyday.join(" "), secret = skip ? null : sets.secret.join(" ");
     const slot = secret === null ? randomSavingsSlot() : await deriveSavings(secret, keys.salt);
     const { encryptedValues, inputProof } = await encrypt(C, phoneAddr, [{ type: "euint128", value: slot.tag }]);
-    const wraps = await makeBoxes({ pin, everyday, secret, tag: slot.tag, salt: keys.salt, keys: keys.daily });
-    const w: StoredWallet = { v: 2, chainId: 97, contract: C, accountId: "0", salt: keys.salt, wraps, pending: { rec: recAddr, tag: encryptedValues[0], proof: inputProof } };
+    const wraps = await makeBoxes({ pin, everyday, secret, savings: slot, salt: keys.salt, keys: keys.daily });
+    const w: StoredWallet = { v: 3, chainId: 97, contract: C, accountId: "0", salt: keys.salt, wraps, pending: { rec: rec.current.addr, recProof: await rec.current.proof(C), words: privateKeyToAccount(slot.wordsKey).address, tag: encryptedValues[0], proof: inputProof } };
     return { w };
   };
   const start = () => { prep.current = prepare(); prep.current.catch(() => {}); };
@@ -253,7 +276,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
         <div className="row2"><button className="pill out" onClick={() => setStep(0)}>Back</button><button className="pill hot" onClick={() => setStep(2)}>I have them</button></div>
       </>}
       {step === 2 && sets && <>
-        {skip ? <><Head title="Your 5 secret words">Skipped. Your wallet is stored in the same shape as every other wallet, so nobody can tell. You can add them later with your recovery sheet.</Head><div className="gap" /></> : <SecretWords words={sets.secret} />}
+        {skip ? <><Head title="Your 5 secret words">Skipped. Your wallet is stored in the same shape as every other wallet, so nobody can tell. But without them, nobody can stop a person who finds your recovery sheet. You can add them later with your 12 words, after a wait.</Head><div className="gap" /></> : <SecretWords words={sets.secret} />}
         <div className="row2"><button className="pill out" onClick={() => setSkip((x) => !x)}>{skip ? "Use words" : "Skip for now"}</button><button className="pill hot" onClick={() => setStep(3)}>{skip ? "Continue" : "I wrote them down"}</button></div>
       </>}
       {step === 3 && sets && <Practice everyday={sets.everyday} secret={skip ? null : sets.secret} done={() => setStep(4)} back={() => setStep(2)} />}
@@ -264,10 +287,8 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
         <div className="row2"><button className="pill out" onClick={() => setStep(3)}>Back</button><button className="pill hot" onClick={() => { start(); setStep(5); }}>Next</button></div>
       </>}
       {step === 5 && phrase && <>
-        <Head title="Recovery sheet">The wallet made these 12 words for you. If your phone is taken, they cut it off. Keep them on paper, away from home.</Head>
-        <div className="sheet printable"><b>Hesokuri recovery sheet</b><small>BNB testnet</small>
-          <ol>{phrase.map((w, i) => <li key={i}><i>{i + 1}</i>{w}</li>)}</ol>
-          <p>Only for “Use recovery sheet”. The lock screen never asks for 12 words. Whoever has this sheet can take over the wallet. Nobody from Hesokuri will ever ask for it.</p></div>
+        <Head title="Recovery sheet">The wallet made these 12 words for you. If your phone is taken, they stop it. Keep them on paper, away from home.</Head>
+        <Sheet phrase={phrase} />
         <div className="row2"><button className="pill out" onClick={() => window.print()}>Print</button><button className="pill hot" onClick={() => setStep(6)}>I saved it</button></div>
       </>}
       {step === 6 && phrase && <SheetCheck phrase={phrase} back={() => setStep(5)} done={() => setPhrase(null)} />}
@@ -284,7 +305,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
 
 type Turn = <T>(f: () => Promise<T>) => Promise<T>;
 function useAct(s: Session, onDaily: (v: bigint) => void, turn: Turn, open: (say?: (t: string) => void) => Promise<bigint>, fold: RefObject<(id: bigint) => Promise<void>>) {
-  return useCallback(async (o: { to?: `0x${string}`; amount?: bigint; move?: bigint; tag?: bigint; cancel?: boolean }): Promise<{ hash: string; peek: Promise<bigint | null> }> => {
+  return useCallback(async (o: { to?: `0x${string}`; amount?: bigint; move?: bigint; save?: bigint; tag?: bigint; cancel?: boolean }): Promise<{ hash: string; peek: Promise<bigint | null> }> => {
     // Every action is the same call with the same encrypted fields (PRD 8.1), and every action
     // gets a fresh one-time peek key whose peek is decrypted afterwards, used or not.
     const { encrypt, walletFor, pc, gasPrice, decrypt } = await lib();
@@ -294,13 +315,13 @@ function useAct(s: Session, onDaily: (v: bigint) => void, turn: Turn, open: (say
     const { hash, id } = await turn(async () => {
     // The slow part, encrypting, runs while the account is opened or received money is put in.
     const sealed = encrypt(C, me, [
-      { type: "euint64", value: o.amount ?? 0n }, { type: "euint64", value: o.move ?? 0n },
+      { type: "euint64", value: o.amount ?? 0n }, { type: "euint64", value: o.move ?? 0n }, { type: "euint64", value: o.save ?? 0n },
       { type: "euint128", value: o.tag ?? randomTag() }, { type: "ebool", value: o.cancel ?? false },
     ]); sealed.catch(() => {});
     const id = await open(); await fold.current(id);
     const { encryptedValues: e, inputProof } = await sealed;
     const hash = await walletFor(s.keys.phoneKey).writeContract({ address: C, abi: hesokuriAbi, functionName: "act", gas: 3_000_000n, gasPrice: await gasPrice(),
-      args: [id, o.to ?? me, privateKeyToAccount(peekKey).address, e[0], e[1], e[2], e[3], inputProof] });
+      args: [id, o.to ?? me, privateKeyToAccount(peekKey).address, e[0], e[1], e[2], e[3], e[4], inputProof] });
     const r = await pc.waitForTransactionReceipt({ hash });
     if (r.status !== "success") throw Object.assign(new Error("reverted"), { hash });
     return { hash, id }; });
@@ -347,7 +368,7 @@ function Shell({ me, list, view, go, lock, children }: { me: string; list: boole
   );
 }
 
-function Home({ s, keep, lock, sleep, recover }: { s: Session; keep: (w: StoredWallet) => void; lock: () => void; sleep: () => void; recover: () => void }) {
+function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: StoredWallet) => void; lock: () => void; sleep: () => void; swap: (w: StoredWallet) => void; recover: (own: Own | null) => void }) {
   const [view, setView] = useState<View>("home");
   const [daily, setDaily] = useState<bigint | null>(null);
   const [failed, setFailed] = useState(false);
@@ -376,9 +397,12 @@ function Home({ s, keep, lock, sleep, recover }: { s: Session; keep: (w: StoredW
     return () => { on.forEach((e) => window.removeEventListener(e, touch)); document.removeEventListener("visibilitychange", check); clearInterval(t); };
   }, []);
   const [out, setOut] = useState(false); // the recovery sheet moved this account to another phone
+  // What the chain says about replacing keys: a request by the 12 words alone, and a new sheet on its way.
+  const [rec, setRec] = useState<{ words: Hex; nonce: bigint; claimBy: string; claimAt: number; claimSalt: string; nextAt: number; wait: number } | null>(null);
+  const [stopping, setStopping] = useState(false); const [nextWallet, setNextWallet] = useState<StoredWallet | null>(null);
   const [log, setLog] = useState<Log>(() => openLog(localStorage.getItem(LOGS), s.keys.dailyViewerKey)); const logRef = useRef(log);
-  const write = useCallback((e: Omit<Entry, "t"> | null, counted?: bigint) => {
-    const l: Log = { items: e ? [{ ...e, t: Date.now() }, ...logRef.current.items] : logRef.current.items, counted: String(counted ?? logRef.current.counted) };
+  const write = useCallback((e: Omit<Entry, "t"> | null, counted?: bigint, sum?: bigint) => {
+    const l: Log = { items: e ? [{ ...e, t: Date.now() }, ...logRef.current.items] : logRef.current.items, counted: String(counted ?? logRef.current.counted), total: String(sum ?? logRef.current.total ?? 0) };
     logRef.current = l; setLog(l); try { localStorage.setItem(LOGS, sealLog(l, s.keys.dailyViewerKey)); } catch { /* storage is full or blocked: the list is only a convenience */ }
   }, [s.keys.dailyViewerKey]);
   const wref = useRef(s.wallet), kref = useRef(keep); kref.current = keep;
@@ -407,7 +431,7 @@ function Home({ s, keep, lock, sleep, recover }: { s: Session; keep: (w: StoredW
     if (id === 0n) {
       say?.("opening your account, only this once.");
       const hash = await walletFor(s.keys.phoneKey).writeContract({ address: C, abi: hesokuriAbi, functionName: "createAccount", gasPrice: await gasPrice(),
-        args: [w.pending.rec, privateKeyToAccount(s.keys.dailyViewerKey).address, w.salt as Hex, w.pending.tag, w.pending.proof] });
+        args: [w.pending.rec, w.pending.words, privateKeyToAccount(s.keys.dailyViewerKey).address, w.salt, w.pending.recProof, w.pending.tag, w.pending.proof] });
       const r = await pc.waitForTransactionReceipt({ hash });
       if (r.status !== "success") throw Object.assign(new Error("reverted"), { hash });
       for (let i = 0; i < 6 && id === 0n; i++) { if (i) await new Promise((ok) => setTimeout(ok, 1500)); id = await find(); }
@@ -427,53 +451,84 @@ function Home({ s, keep, lock, sleep, recover }: { s: Session; keep: (w: StoredW
   const paid = (f: () => void) => { if (poor) { setNeed({ go: f }); window.scrollTo?.(0, 0); } else f(); };
 
   const readFee = useCallback(async () => { const { pc } = await lib(); const b = await pc.getBalance({ address: me }).catch(() => null); if (b !== null && alive.current) setFee(b); return b; }, [me]);
+  const readRec = useCallback(async () => {
+    if (wref.current.pending) return null; const { pc } = await lib(); const id = BigInt(wref.current.accountId);
+    const [r, wait] = await Promise.all([pc.readContract({ address: C, abi: hesokuriAbi, functionName: "recoveryOf", args: [id] }), pc.readContract({ address: C, abi: hesokuriAbi, functionName: "claimDelay" })]);
+    const x = { words: r[0], nonce: r[1], claimBy: r[2].toLowerCase(), claimAt: Number(r[3]), claimSalt: r[6], nextAt: Number(r[5]), wait: Number(wait) }; if (alive.current) setRec(x); return x;
+  }, [C]);
   const readDaily = useCallback(async () => {
     setFailed(false); await readFee();
     if (wref.current.pending) return setDaily(0n);
     const { pc, decrypt, ZERO_HANDLE } = await lib();
     const id = BigInt(wref.current.accountId);
     const [a, h] = await Promise.all([pc.readContract({ address: C, abi: hesokuriAbi, functionName: "getAccount", args: [id] }) as Promise<readonly unknown[]>, pc.readContract({ address: C, abi: hesokuriAbi, functionName: "dailyOf", args: [id] })]);
-    if (String(a[0]).toLowerCase() !== me.toLowerCase()) return setOut(true);
+    const r = await readRec();
+    if (String(a[0]).toLowerCase() !== me.toLowerCase()) return r?.claimBy === me.toLowerCase() ? undefined : setOut(true); // asked for from here, still waiting
+    if (wref.current.asked) { const { asked: _, ...rest } = wref.current; wref.current = rest; kref.current(rest); }
+    // New codes that were asked for on this same phone: use them once the chain has them, forget them if it was stopped.
+    const nx = (() => { try { return JSON.parse(localStorage.getItem(NEXT)!) as StoredWallet | null; } catch { return null; } })();
+    if (nx) { if (nx.salt === a[3]) return swap(nx); if (r && r.claimSalt !== nx.salt) { localStorage.removeItem(NEXT); setNextWallet(null); } else setNextWallet(nx); }
+    if (a[3] !== wref.current.salt) return setOut(true); // the same phone, but somebody else's codes
     pc.getBalance({ address: a[1] as Hex }).then((b) => alive.current && setRescue(b)).catch(() => {});
     if (h === ZERO_HANDLE) return setDaily(0n);
     const [v] = await decrypt(s.keys.dailyViewerKey, C, [h as Hex]);
     setDaily(v);
-  }, [C, me, readFee, s.keys.dailyViewerKey]);
+  }, [C, me, readFee, readRec, s.keys.dailyViewerKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { readDaily().catch(() => { setDaily(null); setFailed(true); }); }, [readDaily]);
 
   // ---- money from other people ----
-  // Send pays the other wallet's address in private dollars. Receiving is free: they count as part of the balance as soon
-  // as they arrive. The next action, which has a fee anyway, first puts them into the account (`fold`). All of this runs in
-  // the same way whichever code opened the wallet, and always fills the balance that the PIN shows.
-  const seen = useRef(""), incRef = useRef(0n);
-  const arrived = (v: bigint) => { incRef.current = v; setInc(v); };
+  // A send between Hesokuri accounts lands in the other balance by itself. Dollars from outside (an ordinary wallet such as
+  // MetaMask, or a private transfer) land at this address. They count as part of the balance as soon as they arrive, and the
+  // next action, which has a fee anyway, first puts them into the account (`fold`). Receiving is free either way. All of this
+  // runs in the same way whichever code opened the wallet, and always fills the balance that the PIN shows.
+  const seen = useRef({ total: "", enc: "", encV: 0n, plain: 0n }), incRef = useRef({ enc: 0n, plain: 0n });
+  const arrived = (enc: bigint, plain: bigint) => { incRef.current = { enc, plain }; setInc(enc + plain); };
   const look = useCallback(() => turn(async () => {
     if (!alive.current) return;
-    const { pc, decrypt, ZERO_HANDLE } = await lib();
-    const h = await pc.readContract({ address: CUSDC, abi: tokenAbi, functionName: "confidentialBalanceOf", args: [me] }) as Hex;
-    if (h === seen.current) return;
-    const v = h === ZERO_HANDLE ? 0n : (await decrypt(s.keys.phoneKey, CUSDC, [h]))[0]; seen.current = h;
+    const { pc, decrypt, ZERO_HANDLE } = await lib(); const x = seen.current; let got = 0n;
+    const [plain, h, t] = await Promise.all([
+      pc.readContract({ address: USDC, abi: tokenAbi, functionName: "balanceOf", args: [me] }),
+      pc.readContract({ address: CUSDC, abi: tokenAbi, functionName: "confidentialBalanceOf", args: [me] }),
+      wref.current.pending ? ZERO_HANDLE as Hex : pc.readContract({ address: C, abi: hesokuriAbi, functionName: "receivedOf", args: [BigInt(wref.current.accountId)] }),
+    ]);
+    if (t !== x.total && t !== ZERO_HANDLE) {
+      const [sum] = await decrypt(s.keys.dailyViewerKey, C, [t]); x.total = t; const old = BigInt(logRef.current.total ?? 0);
+      if (sum !== old) { got = sum > old ? sum - old : 0n; write(got ? { k: "in", v: String(got) } : null, undefined, sum); await readDaily(); }
+    }
+    if (h !== x.enc) { x.encV = h === ZERO_HANDLE ? 0n : (await decrypt(s.keys.phoneKey, CUSDC, [h]))[0]; x.enc = h; }
     if (!alive.current) return;
-    const more = v - BigInt(logRef.current.counted); arrived(v);
+    const v = x.encV + plain, more = v - BigInt(logRef.current.counted); arrived(x.encV, plain);
     if (more !== 0n) write(more > 0n ? { k: "in", v: String(more) } : null, v);
-    if (more > 0n) setSt((x) => (x?.kind === "wait" ? x : { kind: "ok", text: `You received ${usd(more)}.` }));
-  }), [me, s.keys.phoneKey, turn, write]);
+    if (more > 0n) got += more;
+    if (got > 0n) setSt((y) => (y?.kind === "wait" ? y : { kind: "ok", text: `You received ${usd(got)}.` }));
+  }), [C, me, readDaily, s.keys, turn, write]);
   fold.current = async (id) => {
-    const v = incRef.current; if (v === 0n) return;
-    const { encrypt, walletFor, pc, gasPrice } = await lib();
-    await allow(s.keys.phoneKey, C);
-    const { encryptedValues: e, inputProof } = await encrypt(C, me, [{ type: "euint64", value: v }, { type: "ebool", value: false }]);
-    const hash = await walletFor(s.keys.phoneKey).writeContract({ address: C, abi: hesokuriAbi, functionName: "deposit", args: [id, e[0], e[1], inputProof], gas: 3_000_000n, gasPrice: await gasPrice() });
-    const r = await pc.waitForTransactionReceipt({ hash }); if (r.status !== "success") throw Object.assign(new Error("reverted"), { hash });
-    arrived(0n); write(null, 0n); setDaily((d) => (d === null ? d : d + v));
+    const { enc, plain } = incRef.current, v = enc + plain; if (v === 0n) return;
+    const { encrypt, walletFor, pc, gasPrice } = await lib(); const wc = walletFor(s.keys.phoneKey);
+    const sealed = encrypt(C, me, [{ type: "euint64", value: v }, { type: "ebool", value: false }]); sealed.catch(() => {});
+    const wait = async (hash: Hex) => { const r = await pc.waitForTransactionReceipt({ hash }); if (r.status !== "success") throw Object.assign(new Error("reverted"), { hash }); };
+    if (plain > 0n) {
+      await wait(await wc.writeContract({ address: USDC, abi: tokenAbi, functionName: "approve", args: [CUSDC, plain], gasPrice: await gasPrice() }));
+      await wait(await wc.writeContract({ address: CUSDC, abi: tokenAbi, functionName: "wrap", args: [me, plain], gasPrice: await gasPrice() }));
+      arrived(v, 0n);
+    }
+    await allow(s.keys.phoneKey, C); const { encryptedValues: e, inputProof } = await sealed;
+    await wait(await wc.writeContract({ address: C, abi: hesokuriAbi, functionName: "deposit", args: [id, e[0], e[1], inputProof], gas: 3_000_000n, gasPrice: await gasPrice() }));
+    arrived(0n, 0n); write(null, 0n); setDaily((d) => (d === null ? d : d + v));
   };
+  // Were the keys replaced, here or on another phone? Then the screen has to say so without waiting for the next action.
+  const moved = useCallback(async () => {
+    if (wref.current.pending) return false; const { pc } = await lib();
+    const a = await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "getAccount", args: [BigInt(wref.current.accountId)] }) as readonly unknown[];
+    return String(a[0]).toLowerCase() !== me.toLowerCase() || a[3] !== wref.current.salt;
+  }, [C, me]);
   const ready = daily !== null || failed;
   useEffect(() => {
-    if (!ready) return;
+    if (!ready && !wref.current.asked) return;
     let stop = false, t: ReturnType<typeof setTimeout>;
-    const tick = async () => { await readFee(); await look().catch(() => {}); if (!stop) t = setTimeout(tick, 12_000); };
+    const tick = async () => { await readFee(); if (wref.current.asked) await readDaily().catch(() => {}); else { await readRec().catch(() => {}); if (await moved().catch(() => false)) await readDaily().catch(() => {}); await look().catch(() => {}); } if (!stop) t = setTimeout(tick, 12_000); };
     tick(); return () => { stop = true; clearTimeout(t); };
-  }, [ready, look, readFee]);
+  }, [ready, look, readFee, readRec, readDaily, moved]);
 
   // reread: deposits read the balance themselves; actions (act) already decrypt daily in useAct.
   const run: Run = async (label, f, after, reread = true) => {
@@ -486,13 +541,19 @@ function Home({ s, keep, lock, sleep, recover }: { s: Session; keep: (w: StoredW
   const total = daily === null ? null : daily + inc;
   const note = !inc && fresh ? <p className="warn calm"><Icon n="eye" /><span>Look around, nothing here costs anything. Your first action opens your account on BNB testnet, and from then on your recovery sheet works too, with its fee already set aside.</span></p>
     : poor ? <p className="warn"><Icon n="alert" /><span>Your test BNB is almost gone, and every action needs a little. <button className="link" onClick={() => setNeed({ go: () => {} })}>Get more, free</button></span></p> : null;
+  const finishAsk = () => run("Finish", () => turn(async () => {
+    const { walletFor, pc, gasPrice } = await lib();
+    const hash = await walletFor(s.keys.phoneKey).writeContract({ address: C, abi: hesokuriAbi, functionName: "finishRecovery", args: [BigInt(s.wallet.accountId)], gasPrice: await gasPrice() });
+    const r = await pc.waitForTransactionReceipt({ hash }); if (r.status !== "success") throw Object.assign(new Error("reverted"), { hash }); return hash;
+  }));
+  const ownAsk = rec?.claimAt && nextWallet?.salt === rec.claimSalt ? <p className="warn calm"><Icon n="lock" /><span>{Date.now() / 1000 < rec.claimAt ? `Your new codes start to work on ${when(rec.claimAt)}. Until then the old ones do.` : <>Your new codes are ready. <button className="link" disabled={busy} onClick={() => paid(finishAsk)}>Start using them</button></>}</span></p> : null;
   const demo = C === CONTRACTS.HesokuriDemo;
   const body = view === "send" ? <Send me={me} busy={busy} poor={poor} daily={total} fee={fee} back={() => go("home")} go={(to, amt) => paid(() => run("Send", async () => { const { hash } = await act({ to, amount: amt }); write({ k: "send", v: String(amt), to }); return hash; }, home, false))} />
     : view === "receive" ? <Receive me={me} back={() => go("home")} deposit={() => go("deposit")} got={inc} />
     : view === "deposit" ? <Deposit s={s} busy={busy} back={() => go("home")} done={home} run={run} paid={paid} turn={turn} open={open} fee={fee} write={write} />
     : view === "activity" ? <Activity log={log} />
-    : view === "settings" ? <Settings me={me} C={C} demo={demo} recover={recover} mins={mins} pick={(n) => { localStorage.setItem(IDLE, String(n)); setMins(n); }} rescue={fresh ? 0n : rescue} />
-    : s.tag !== null ? null : (
+    : view === "settings" ? <Settings me={me} C={C} demo={demo} recover={() => recover(fresh ? null : { keys: s.keys, wallet: wref.current })} mins={mins} pick={(n) => { localStorage.setItem(IDLE, String(n)); setMins(n); }} rescue={fresh ? 0n : rescue} paper={s.secret !== null && !fresh ? () => paid(() => setStopping(true)) : null} rec={rec} />
+    : s.secret !== null ? null : (
       <div className="cols">
         <div>
           <section className="bcard">
@@ -507,7 +568,7 @@ function Home({ s, keep, lock, sleep, recover }: { s: Session; keep: (w: StoredW
             <button onClick={() => go("deposit")}><Icon n="plus" />Add money</button>
             <button disabled={busy} onClick={() => paid(() => run("Refresh", async () => (await act({})).hash, undefined, false))}><Icon n="refresh" />Refresh</button>
           </div>
-          {note}
+          {ownAsk}{note}
           <h2>Tokens</h2>
           <ul className="toks">
             <li><i className="tk usd">$</i><span><b>Test USD</b>Private. The amount is encrypted on the chain.</span><strong>{hide ? "••••" : total === null ? "…" : usd(total)}</strong></li>
@@ -518,18 +579,39 @@ function Home({ s, keep, lock, sleep, recover }: { s: Session; keep: (w: StoredW
       </div>
     );
 
+  const mine = me.toLowerCase(), nowSec = Date.now() / 1000;
+  if (stopping && rec) return <NewSheet s={s} C={C} id={BigInt(s.wallet.accountId)} rec={rec} turn={turn} done={() => { setStopping(false); setSt({ kind: "ok", text: "The new sheet is on its way. Keep the old one until it takes over." }); spared.current = false; readRec(); readDaily().catch(() => {}); }} back={() => setStopping(false)} />;
   if (out) return (
     <Gate art="sea" tall>
       <h1 className="big">This phone was locked out</h1>
       <p className="sub">Someone used this wallet&apos;s recovery sheet on another device. The codes on this phone no longer open the money.</p>
-      <ul className="plain"><li>Was it you? Your balance is safe on the other device.</li><li>Got this phone back and want to use it again? Type the same 12 words here. This phone gets new codes, and the other device is locked out.</li></ul>
-      <div className="stack"><button className="pill hot" onClick={recover}>Use my 12 words here</button><button className="pill out" onClick={lock}>Close</button></div>
+      <ul className="plain"><li>Was it you? Your balance is safe on the other device.</li><li>Got this phone back and want to use it again? Type the 12 words of your newest sheet here. This phone gets new codes, and the other device is locked out.</li></ul>
+      <div className="stack"><button className="pill hot" onClick={() => recover(null)}>Use my 12 words here</button><button className="pill out" onClick={lock}>Close</button></div>
+    </Gate>
+  );
+  if (s.wallet.asked) { const at = rec?.claimAt || s.wallet.asked.readyAt, due = nowSec >= at; return (
+    <Gate art="vault" tall>
+      {need ? <Fund me={me} fee={fee} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : <>
+      <h1 className="big">{due ? "Your wallet is ready" : "Almost yours again"}</h1>
+      <p className="sub">{due ? "The wait is over. One last step moves it to this phone." : `The old phone can no longer move anything. This phone takes over on ${when(at)}.`}</p>
+      <ul className="plain"><li>Did you find your 5 secret words? Use your recovery sheet again, and it happens at once.</li></ul>
+      <div className="stack"><button className="pill hot" disabled={!due || busy} onClick={() => paid(finishAsk)}>{busy ? <><i className="spin" />Working…</> : "Finish"}</button><button className="pill out" onClick={() => recover(null)}>Use recovery sheet</button></div>
+      <StatusLine st={st} /></>}
+    </Gate>); }
+  // Also a request in this phone's own name is a stranger's, unless this phone made it. That one does not hold the money.
+  if (rec?.claimAt && nextWallet?.salt !== rec.claimSalt) return (
+    <Gate art="vault" tall>
+      {need ? <Fund me={me} fee={fee} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : <>
+      <h1 className="big">Someone used your 12 words</h1>
+      <p className="sub">They asked for new codes for this wallet. {rec.claimBy !== mine ? "No money can leave until this is settled. " : ""}{nowSec < rec.claimAt ? `On ${when(rec.claimAt)} they take over.` : "They can take over at any moment."}</p>
+      <ul className="plain"><li>Was it you? Then there is nothing to do here.</li><li>Not you? Stop it with your 5 secret words. You get a new sheet, and the old one stops working for good.</li></ul>
+      <div className="stack"><button className="pill hot" onClick={() => paid(() => setStopping(true))}>Stop them</button><button className="pill out" onClick={lock}>Close</button></div></>}
     </Gate>
   );
   // Savings stay mounted behind the other screens, so coming back does not send another action.
   // The form stays mounted behind the test BNB screen, so nothing has to be typed twice.
-  return <Shell me={me} list={s.tag === null} view={view} go={go} lock={lock}>
-    {s.tag !== null ? <div hidden={view !== "home" || !!need}>{note}<SavingsView s={s} tag={s.tag} act={act} daily={total} ready={ready} fresh={fresh} poor={poor} paid={paid} add={() => go("deposit")} close={lock} /></div> : null}
+  return <Shell me={me} list={s.secret === null} view={view} go={go} lock={lock}>
+    {s.secret !== null ? <div hidden={view !== "home" || !!need}>{ownAsk}{note}<SavingsView s={s} tag={s.secret.tag} act={act} daily={total} ready={ready} fresh={fresh} poor={poor} paid={paid} add={() => go("deposit")} close={lock} /></div> : null}
     {need ? <Fund me={me} fee={fee} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : null}
     <div hidden={!!need}>{body}</div><div className="toast"><StatusLine st={st} close={() => setSt(null)} /></div>
   </Shell>;
@@ -580,7 +662,7 @@ function Send({ me, busy, poor, daily, fee, back, go }: { me: string; busy: bool
       <Head title="Review" back={() => setAmt(null)} />
       <div className="total"><span>You send</span><strong>{usd(amt)}</strong></div>
       <dl className="facts">
-        <div><dt>To</dt><dd><span className="mono">{to}</span><br />{known ? "A Hesokuri wallet. It arrives in their balance." : null}</dd></div>
+        <div><dt>To</dt><dd><span className="mono">{to}</span><br />{known ? "A Hesokuri wallet. It arrives in their balance at once." : null}</dd></div>
         <div><dt>From</dt><dd>Your balance</dd></div>
         <div><dt>Network</dt><dd>BNB testnet</dd></div>
         <div><dt>Fee</dt><dd>Paid in test BNB. You have {bnb(fee)}.</dd></div>
@@ -608,12 +690,13 @@ function Send({ me, busy, poor, daily, fee, back, go }: { me: string; busy: bool
 function Receive({ me, got, back, deposit }: { me: string; got: bigint; back: () => void; deposit: () => void }) {
   return (
     <div className="flow">
-      <Head title="Receive" back={back}>Give this address to another Hesokuri user.</Head>
+      <Head title="Receive" back={back}>Give this address to anyone who pays you in test dollars.</Head>
       <div className="panel qrbig"><Qr address={me} /><code>{me}</code><Copy text={me} /></div>
       <ul className="plain">
         <li>Receiving is free. You need no test BNB, and what they send shows in your balance by itself.{got ? ` ${usd(got)} has arrived.` : ""}</li>
-        <li>BNB testnet only. This address also takes test BNB for fees.</li>
-        <li>A recovery sheet gives you a new address. Tell people when it changes.</li>
+        <li>From another Hesokuri wallet the amount is private. From an ordinary wallet, such as MetaMask, everyone can see it.</li>
+        <li>BNB testnet only. This address takes test USDC, and test BNB for fees.</li>
+        <li>After you use your recovery sheet on a new phone, your address changes. Tell people.</li>
         <li>No one to send you money yet? <button className="link" onClick={deposit}>Add test money</button></li>
       </ul>
     </div>
@@ -635,7 +718,7 @@ function Activity({ log }: { log: Log }) {
   );
 }
 
-function Settings({ me, C, demo, recover, mins, pick, rescue }: { mins: number; pick: (n: number) => void; rescue: bigint | null; me: string; C: string; demo: boolean; recover: () => void }) {
+function Settings({ me, C, demo, recover, mins, pick, rescue, paper, rec }: { paper: (() => void) | null; rec: { nextAt: number; wait: number } | null; mins: number; pick: (n: number) => void; rescue: bigint | null; me: string; C: string; demo: boolean; recover: () => void }) {
   return (
     <div className="flow">
       <Head title="Settings" />
@@ -648,10 +731,11 @@ function Settings({ me, C, demo, recover, mins, pick, rescue }: { mins: number; 
       <h2>Safety</h2>
       <dl className="facts">
         <div><dt>Lock by itself</dt><dd><span className="seg" role="group" aria-label="Lock by itself after">{[1, 5, 15].map((n) => <button key={n} type="button" aria-pressed={mins === n} className={mins === n ? "on" : ""} onClick={() => pick(n)}>{n} min</button>)}</span></dd></div>
-        <div><dt>Recovery fee</dt><dd>{rescue === null ? "…" : rescue >= RESCUE ? `Set aside: ${bnb(rescue)}. If your phone is stolen, your 12 words can lock it out at once.` : "Not set aside yet. It happens by itself with your next action, when you have enough test BNB."}</dd></div>
+        <div><dt>Recovery fee</dt><dd>{rescue === null ? "…" : rescue >= RESCUE ? `Set aside: ${bnb(rescue)}. If your phone is stolen, your 12 words can stop it at once.` : "Not set aside yet. It happens by itself with your next action, when you have enough test BNB."}</dd></div>
       </dl>
       <ul className="links">
-        <li><button onClick={recover}><span><b>Use a recovery sheet</b>Cut off a lost phone and set new codes.</span><Icon n="next" /></button></li>
+        {paper ? <li><button onClick={paper}><span><b>Make a new recovery sheet</b>{rec?.nextAt ? `A new one takes over on ${when(rec.nextAt)}.` : `If someone may have seen the old one. It takes over after ${rec ? span(rec.wait) : "a wait"}.`}</span><Icon n="next" /></button></li> : null}
+        <li><button onClick={recover}><span><b>Set new codes</b>With your 12 words.</span><Icon n="next" /></button></li>
       </ul>
       <p className="note">Prototype. Not audited. Do not use real money.</p>
     </div>
@@ -659,7 +743,7 @@ function Settings({ me, C, demo, recover, mins, pick, rescue }: { mins: number; 
 }
 
 function Deposit({ s, busy, back, done, run, paid, turn, open, fee, write }: { write: (e: Omit<Entry, "t"> | null, counted?: bigint) => void; fee: bigint | null; s: Session; busy: boolean; back: () => void; done: () => void; run: Run; paid: (f: () => void) => void; turn: Turn; open: (say?: (t: string) => void) => Promise<bigint> }) {
-  const toSav = s.tag !== null; // the open wallet decides where it goes; on the chain both look the same
+  const toSav = s.secret !== null; // the open wallet decides where it goes; on the chain both look the same
   const [a, setA] = useState("300"); const [err, setErr] = useState("");
   const me = privateKeyToAccount(s.keys.phoneKey).address;
   const go = () => {
@@ -700,7 +784,7 @@ function Deposit({ s, busy, back, done, run, paid, turn, open, fee, write }: { w
   );
 }
 
-const span = (sec: number) => (sec >= 3600 ? `${sec / 3600} hours` : `${sec / 60} minutes`);
+const span = (sec: number) => (sec > 3 * 86400 ? `${Math.round(sec / 86400)} days` : sec >= 3600 ? `${sec / 3600} hours` : `${sec / 60} minutes`);
 function left(ms: number) {
   const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60;
   return h ? `${h} h ${m} min` : `${m}:${String(x).padStart(2, "0")}`;
@@ -715,7 +799,7 @@ function SavingsView({ s, tag, act, daily, ready, fresh, poor, paid, add, close 
   const [asked, setAsked] = useState<{ v: bigint; since: number }[]>([]);
   const [now, setNow] = useState(0);
   const C = s.wallet.contract; const busy = st?.kind === "wait" || (bal === null && !failed);
-  const run = useCallback(async (label: string, o: { move?: bigint; cancel?: boolean }, after?: () => void) => {
+  const run = useCallback(async (label: string, o: { move?: bigint; save?: bigint; cancel?: boolean }, after?: () => void) => {
     setSt({ kind: "wait", text: `${label}… on the chain this looks exactly like a Refresh.` }); setFailed(false);
     try {
       const { hash, peek } = await act({ ...o, tag });
@@ -737,8 +821,10 @@ function SavingsView({ s, tag, act, daily, ready, fresh, poor, paid, add, close 
     return () => clearTimeout(t);
   }, [ready, run, fresh, poor]);
   useEffect(() => { if (!asked.length) return; setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [asked.length]);
+  const [way, setWay] = useState<"out" | "in">("out"); const most = way === "out" ? bal : daily;
   const ask = () => {
-    const v = parseUsd(a); if (v === null || v === 0n) return setErr("Check the amount."); setErr("");
+    const v = parseUsd(a); if (v === null || v === 0n) return setErr("Check the amount."); if (most !== null && v > most) return setErr(`You have ${usd(most)} there.`); setErr("");
+    if (way === "in") return paid(() => run("Put into savings", { save: v }, () => setA("")));
     paid(() => run("Ask to move", { move: v }, () => { setNow(Date.now()); setAsked((x) => [...x, { v, since: Date.now() }]); setA(""); }));
   };
   return (
@@ -752,11 +838,12 @@ function SavingsView({ s, tag, act, daily, ready, fresh, poor, paid, add, close 
         </section>
         <div className="spot"><StatusLine st={st} close={() => setSt(null)} /></div>
         <section className="panel move">
-          <div className="field"><label htmlFor="mv">Move to everyday money</label>
-            <div className="money"><i>$</i><input id="mv" inputMode="decimal" autoComplete="off" value={a} onChange={(e) => { setA(e.target.value); setErr(""); }} placeholder="0" />{bal ? <button type="button" className="chip" onClick={() => setA(plain(bal))}>Max</button> : null}</div></div>
-          <p className="hint">Everyday money is {daily === null ? "…" : usd(daily)} now. To send some to another person, move it there first, then open with your PIN.</p>
+          <span className="seg" role="group" aria-label="Direction"><button type="button" aria-pressed={way === "out"} className={way === "out" ? "on" : ""} onClick={() => { setWay("out"); setErr(""); }}>To everyday</button><button type="button" aria-pressed={way === "in"} className={way === "in" ? "on" : ""} onClick={() => { setWay("in"); setErr(""); }}>To savings</button></span>
+          <div className="field"><label htmlFor="mv">{way === "out" ? "Move to everyday money" : "Put into savings"}</label>
+            <div className="money"><i>$</i><input id="mv" inputMode="decimal" autoComplete="off" value={a} onChange={(e) => { setA(e.target.value); setErr(""); }} placeholder="0" />{most ? <button type="button" className="chip" onClick={() => setA(plain(most))}>Max</button> : null}</div></div>
+          <p className="hint">Everyday money is {daily === null ? "…" : usd(daily)} now. {way === "out" ? "To send some to another person, move it there first, then open with your PIN." : `This happens at once. Getting it back takes ${delay ? span(delay) : "the wait"}. On the chain it looks like a Refresh.`}</p>
           <div className="err" role="alert">{err}</div>
-          <div className="stack"><button className="pill hot" disabled={busy} onClick={ask}>Ask to move</button></div>
+          <div className="stack"><button className="pill hot" disabled={busy} onClick={ask}>{way === "out" ? "Ask to move" : "Put into savings"}</button></div>
         </section>
       </div>
       <aside className="rail">
@@ -769,111 +856,178 @@ function SavingsView({ s, tag, act, daily, ready, fresh, poor, paid, add, close 
         </section>
         <section className="panel">
           <h2>How the wait works</h2>
-          <ol className="how"><li>You ask to move an amount.</li><li>It waits {delay ? span(delay) : "…"}. Nobody can skip this.</li><li>After that, a Refresh moves it, if savings still cover it. You may need to press twice.</li></ol>
+          <ol className="how"><li>You ask to move an amount.</li><li>It waits {delay ? span(delay) : "…"}. Nobody can skip this.</li><li>After that, a Refresh moves it, if savings still cover it. If many requests are waiting, press again.</li></ol>
         </section>
       </aside>
     </div>
   );
 }
 
-function Recover({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => void; back: () => void }) {
-  const [step, setStep] = useState(0);
-  const [rec, setRec] = useState(""); const [which, setWhich] = useState<Which>("HesokuriDemo");
-  const [pin, setPin] = useState("");
-  const [sets] = useState(generateTwoSets);
-  const [err, setErr] = useState(""); const [st, setSt] = useState<Status>(null);
-  const [finding, setFinding] = useState(false);
-  const [acct, setAcct] = useState<bigint | null>(null);
-  const box = useRef<HTMLTextAreaElement>(null); const [n, setN] = useState(0);
-  const [both, setBoth] = useState<Record<Which, bigint> | null>(null);
-  const recAddr = useMemo(() => (rec ? privateKeyToAccount(rec as Hex).address : null), [rec]);
-  // Finds the account that this recovery sheet controls (scan; the testnet contracts hold few accounts).
-  const scan = async (w: Which, addr: string): Promise<bigint | null> => {
-    const { pc } = await lib(); const C = CONTRACTS[w];
-    const total = Number(await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "accountCount" }));
-    for (let i = total; i >= 1; i--) {
-      const a: any = await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "getAccount", args: [BigInt(i)] });
-      if (a[1].toLowerCase() === addr.toLowerCase()) return BigInt(i);
-    }
-    return null;
+/** Replaces the 12 words from the phone, with the 5 secret words as the proof. It also stops a request made with the old ones. */
+function NewSheet({ s, C, id, rec, turn, done, back }: { s: Session; C: Hex; id: bigint; rec: { words: Hex; nonce: bigint; claimAt: number; wait: number }; turn: Turn; done: () => void; back: () => void }) {
+  const [key, setKey] = useState<Hex | null>(s.secret?.wordsKey ?? null);
+  const [phrase] = useState(newRecoveryPhrase); const [seen, setSeen] = useState(false); const [ok, setOk] = useState(false);
+  const [err, setErr] = useState(""); const [st, setSt] = useState<Status>(null); const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLInputElement>(null); const [n, setN] = useState(0); const me = privateKeyToAccount(s.keys.phoneKey).address;
+  const check = async () => {
+    const t = box.current?.value ?? ""; if (busy || !t.trim()) return; setBusy(true); setErr("");
+    const d = await deriveSavings(t, s.wallet.salt); setBusy(false);
+    if (privateKeyToAccount(d.wordsKey).address === rec.words) { if (box.current) box.current.value = ""; setKey(d.wordsKey); } else setErr("Those are not the 5 secret words of this wallet.");
   };
-  const use = (w: Which, id: bigint) => { setWhich(w); setAcct(id); setErr(""); setStep(1); };
+  const send = async () => {
+    setOk(true); setSt({ kind: "wait", text: rec.claimAt ? "Stopping them and changing the sheet…" : "Changing the sheet…" });
+    try {
+      const hash = await turn(async () => {
+        const { walletFor, pc, gasPrice } = await lib(); const nk = recoveryKeyOf(phrase), addr = privateKeyToAccount(nk).address;
+        const nonce = (await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "recoveryOf", args: [id] }))[1];
+        const h = await walletFor(s.keys.phoneKey).writeContract({ address: C, abi: hesokuriAbi, functionName: "replacePaper", gasPrice: await gasPrice(), args: [id, addr, await proveRecovery(nk, C, me), await signPaper(key!, C, id, nonce, addr)] });
+        const r = await pc.waitForTransactionReceipt({ hash: h }); if (r.status !== "success") throw new Error("x");
+        // Its own fee, so that the new sheet works even if this phone is gone the next day.
+        try { if (await pc.getBalance({ address: me }) >= RESERVE + LOW) await pc.waitForTransactionReceipt({ hash: await walletFor(s.keys.phoneKey).sendTransaction({ to: addr, value: RESERVE, gasPrice: await gasPrice() }) }); } catch { /* tried again later */ }
+        return h;
+      });
+      setSt({ kind: "ok", text: "Done.", tx: hash }); setTimeout(done, 1200);
+    } catch { setSt({ kind: "bad", text: "That did not go through. Check your test BNB and try again." }); }
+  };
+  return (
+    <Gate art="vault">
+      {!key ? <>
+        <Head title="Your 5 secret words">They prove that this wallet is yours.</Head>
+        <WordsBox id="sw" label="5 secret words" box={box} count={n} onCount={(x) => { setN(x); setErr(""); }} onEnter={check} />
+        <div className="err" role="alert">{err}</div>
+        <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" disabled={!n || busy} onClick={check}>{busy ? <><i className="spin" />Checking…</> : "Next"}</button></div>
+        <p className="note">No secret words, or forgotten? Then this cannot be stopped from here.</p>
+      </> : ok ? <>
+        <Head title={rec.claimAt ? "Stopping them" : "Changing your sheet"}>The old sheet stops working after {span(rec.wait)}. Destroy it then, not before.</Head>
+        <div className="gap" /><StatusLine st={st} />
+        {st?.kind === "bad" ? <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" onClick={send}>Try again</button></div> : null}
+      </> : !seen ? <>
+        <Head title="Your new recovery sheet">Print or write down these 12 words. They take over from the old ones after {span(rec.wait)}.</Head>
+        <Sheet phrase={phrase} />
+        <div className="row2"><button className="pill out" onClick={() => window.print()}>Print</button><button className="pill hot" onClick={() => setSeen(true)}>I saved it</button></div>
+      </> : <SheetCheck phrase={phrase} back={() => setSeen(false)} done={send} />}
+    </Gate>
+  );
+}
+
+type Found = { which: Which; id: bigint; salt: Hex; words: Hex; nonce: bigint; claimBy: string; claimAt: number; nextAt: number; wait: number };
+function Recover({ own, onDone, back }: { own: Own | null; onDone: (w: StoredWallet, k: DailyKeys) => void; back: () => void }) {
+  const [step, setStep] = useState(0); const go = (n: number) => { setErr(""); setStep(n); };
+  const [key, setKey] = useState<Hex | null>(null); const [at, setAt] = useState<Found | null>(null); const [both, setBoth] = useState<Found[] | null>(null);
+  const [words, setWords] = useState<Hex | null>(null); // the words key, once the 5 secret words were right
+  const [pin, setPin] = useState(""); const [sets] = useState(generateTwoSets); const [phrase] = useState(newRecoveryPhrase); const [checked, setChecked] = useState(false);
+  const [err, setErr] = useState(""); const [st, setSt] = useState<Status>(null); const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null); const [n, setN] = useState(0); const wbox = useRef<HTMLInputElement>(null); const [wn, setWn] = useState(0);
+  const recAddr = useMemo(() => (key ? privateKeyToAccount(key).address : null), [key]);
+  // On the phone that is already open, the same phone key and address stay, so it keeps working while it waits.
+  const same = !!own && !!at && own.wallet.contract === CONTRACTS[at.which] && own.wallet.accountId === String(at.id);
+  const find = async (which: Which, addr: Hex): Promise<Found | null> => {
+    const { pc } = await lib(); const C = CONTRACTS[which], read = (functionName: any, args: any[] = []) => pc.readContract({ address: C, abi: hesokuriAbi, functionName, args } as any) as Promise<any>;
+    const id: bigint = await read("accountOfRecoveryKey", [addr]); if (id === 0n) return null;
+    const [a, r, wait] = await Promise.all([read("getAccount", [id]), read("recoveryOf", [id]), read("claimDelay")]);
+    if (![a[1], r[4]].some((x: string) => x.toLowerCase() === addr.toLowerCase())) return null; // an old sheet whose successor counts now
+    return a[1].toLowerCase() === addr.toLowerCase() ? { which, id, salt: a[3], words: r[0], nonce: r[1], claimBy: r[2], claimAt: Number(r[3]), nextAt: Number(r[5]), wait: Number(wait) } : { which, id: 0n, salt: "0x", words: "0x", nonce: 0n, claimBy: "", claimAt: 0, nextAt: 1, wait: Number(wait) };
+  };
   const search = async () => {
-    if (finding || !box.current) return;
+    if (busy || !box.current) return;
     const got = readSheet(box.current.value);
     if ("error" in got) return setErr(SHEET_SAYS(got.error)); // the words stay in the box, so one typo is easy to fix
-    setErr(""); setFinding(true);
+    setErr(""); setBusy(true);
     try {
-      const addr = privateKeyToAccount(got.key).address;
-      const [demo, main] = await Promise.all([scan("HesokuriDemo", addr), scan("Hesokuri", addr)]);
-      if (demo === null && main === null) return setErr("The words are fine, but no wallet on BNB testnet uses them. A new wallet can be found after its first action. Is this the right sheet?");
-      if (box.current) box.current.value = ""; setN(0); setRec(got.key);
-      if (demo !== null && main !== null) setBoth({ HesokuriDemo: demo, Hesokuri: main });
-      else if (demo !== null) use("HesokuriDemo", demo); else use("Hesokuri", main!);
-    } catch { setErr("Could not reach BNB testnet. Try again."); } finally { setFinding(false); }
+      const addr = privateKeyToAccount(got.key).address, f = (await Promise.all([find("HesokuriDemo", addr), find("Hesokuri", addr)])).filter((x) => x !== null);
+      if (!f.length) return setErr("The words are fine, but no wallet on BNB testnet uses them. A new wallet can be found after its first action, and a sheet stops working once a newer one has replaced it.");
+      const ok = f.filter((x) => x.id > 0n); if (!ok.length) return setErr("This sheet is new and does not count yet. Use the one before it, or wait until this one takes over.");
+      if (box.current) box.current.value = ""; setN(0); setKey(got.key); setAt(ok[0]);
+      if (ok.length > 1) setBoth(ok); else go(1);
+    } catch { setErr("Could not reach BNB testnet. Try again."); } finally { setBusy(false); }
   };
-  const restart = () => { setRec(""); setBoth(null); setErr(""); setStep(0); };
-  const toWords = () => { if (!isValidPin(pin)) return setErr("Use exactly 6 digits for the PIN."); setErr(""); setStep(2); };
-  const finish = async () => {
-    setSt({ kind: "wait", text: "Locking out the old phone and cancelling every move that is waiting…" });
-    try {
-      const { encrypt, walletFor, pc, gasPrice } = await lib();
-      const C = CONTRACTS[which]; const salt = randomSalt(); const daily = newDailyKeys();
-      const secret = sets.secret.join(" "), d = await deriveSavings(secret, salt);
-      const { encryptedValues, inputProof } = await encrypt(C, recAddr!, [{ type: "euint128", value: d.tag }]);
-      const hash = await walletFor(rec as Hex).writeContract({ address: C, abi: hesokuriAbi, functionName: "recover", gasPrice: await gasPrice(),
-        args: [acct!, privateKeyToAccount(daily.phoneKey).address, privateKeyToAccount(daily.dailyViewerKey).address, salt, encryptedValues[0], inputProof] });
-      const r = await pc.waitForTransactionReceipt({ hash }); if (r.status !== "success") throw new Error("x");
-      const w: StoredWallet = { v: 2, chainId: 97, contract: C, accountId: String(acct), salt, wraps: await makeBoxes({ pin, everyday: sets.everyday.join(" "), secret, tag: d.tag, salt, keys: daily }) };
-      save(w); setPin(""); setRec(""); setSt({ kind: "ok", text: "Done. The old phone is cut off. This phone has a new address, so it needs its own test BNB for fees.", tx: hash });
-      setTimeout(() => onDone(w, daily), 1500);
-    } catch { setSt({ kind: "bad", text: "Recovery failed. The recovery address needs a little test BNB for the fee." }); }
+  const prove = async () => {
+    const t = wbox.current?.value ?? ""; if (busy || !t.trim() || !at) return; setBusy(true); setErr("");
+    const d = await deriveSavings(t, at.salt); setBusy(false);
+    if (privateKeyToAccount(d.wordsKey).address === at.words) { setWords(d.wordsKey); go(2); } else setErr("Those are not the 5 secret words of this wallet.");
   };
+  const alone = () => {
+    if (at!.claimAt) return setErr(`Someone already asked for this wallet with these 12 words, and it is held until ${when(at!.claimAt)}. Only your 5 secret words can take it back before that.`);
+    if (at!.nextAt) return setErr(`A new sheet takes over on ${when(at!.nextAt)}, and until then these 12 words need the 5 secret words. After that, use the new sheet.`);
+    setWords(null); go(2);
+  };
+  const restart = () => { setKey(null); setAt(null); setBoth(null); setWords(null); go(0); };
+  const toWords = () => { if (!isValidPin(pin)) return setErr("Use exactly 6 digits for the PIN."); go(3); };
   const [has, setHas] = useState<bigint | null>(null);
   useEffect(() => {
-    if (step !== 5 || !recAddr) return;
+    if (step !== 7 || !recAddr) return;
     let stop = false; const tick = async () => { const { pc } = await lib(); const b = await pc.getBalance({ address: recAddr }).catch(() => null); if (!stop) { if (b !== null) setHas(b); setTimeout(() => { if (!stop) tick(); }, 5000); } };
     tick(); return () => { stop = true; };
   }, [step, recAddr]);
   const paidFor = has !== null && has >= RESCUE;
+  const finish = async () => {
+    if (!at || !key || !recAddr) return;
+    setSt({ kind: "wait", text: words ? "Replacing every key and stopping the old phone…" : "Asking for the wallet…" });
+    try {
+      const { encrypt, walletFor, pc, gasPrice } = await lib();
+      const C = CONTRACTS[at.which], salt = randomSalt(), daily = same ? own!.keys : newDailyKeys(), secret = sets.secret.join(" "), d = await deriveSavings(secret, salt), nk = recoveryKeyOf(phrase), phone = privateKeyToAccount(daily.phoneKey).address;
+      const { encryptedValues, inputProof } = await encrypt(C, recAddr, [{ type: "euint128", value: d.tag }]);
+      const k = { phoneKey: phone, dailyViewer: privateKeyToAccount(daily.dailyViewerKey).address, salt, recoveryKey: privateKeyToAccount(nk).address, wordsKey: privateKeyToAccount(d.wordsKey).address };
+      const sig = words ? await signKeys(words, C, at.id, at.nonce, k, encryptedValues[0]) : "0x";
+      const hash = await walletFor(key).writeContract({ address: C, abi: hesokuriAbi, functionName: "recover", gasPrice: await gasPrice(), args: [at.id, { ...k, recoveryProof: await proveRecovery(nk, C, phone) }, encryptedValues[0], inputProof, sig] });
+      const r = await pc.waitForTransactionReceipt({ hash }); if (r.status !== "success") throw new Error("x");
+      const w: StoredWallet = { v: 3, chainId: 97, contract: C, accountId: String(at.id), salt, wraps: await makeBoxes({ pin, everyday: sets.everyday.join(" "), secret, savings: d, salt, keys: daily }), ...(words || same ? {} : { asked: { readyAt: Math.floor(Date.now() / 1000) + at.wait } }) };
+      setPin(""); setKey(null); setWords(null);
+      if (!words && same) { localStorage.setItem(NEXT, JSON.stringify(w)); setSt({ kind: "ok", text: `Asked. Keep using your old codes for ${span(at.wait)}. Your new codes and the new sheet count after that.`, tx: hash }); setTimeout(back, 5000); return; }
+      save(w); setSt({ kind: "ok", text: words ? (same ? "Done. Your new codes and the new sheet count from now on." : "Done. The old phone is cut off. This phone has a new address, so it needs its own test BNB for fees.") : "Asked. The old phone can no longer move anything.", tx: hash });
+      setTimeout(() => onDone(w, daily), 2500);
+    } catch { setSt({ kind: "bad", text: "That did not go through. Check the network and try again." }); }
+  };
   const waiting = st?.kind === "wait" || st?.kind === "ok";
   return (
-    <Gate art="sea" top={<Progress n={step} names={["Your sheet", "New PIN", "Everyday password", "Secret words", "Try them", "Lock out"]} />}>
+    <Gate art="sea" top={<Progress n={step} names={["Your sheet", "Proof", "New PIN", "Everyday password", "Secret words", "Try them", "New sheet", "Finish"]} />}>
       {step === 0 && !both && <>
-        <Head title="Use your recovery sheet">Type the 12 words from your sheet. This cuts off the old phone and sets new codes.</Head>
+        <Head title="Use your recovery sheet">Type the 12 words from your newest sheet. They stop the old phone and set new codes.</Head>
         <SheetBox id="rk" label="12 recovery words" box={box} count={n} onCount={(x) => { setN(x); setErr(""); }} onEnter={search} />
-        <p className="hint">Older sheets have one long key that starts with 0x. It works here too.</p>
         <div className="err" role="alert">{err}</div>
-        <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" disabled={finding || !n} onClick={search}>{finding ? <><i className="spin" />Searching…</> : "Next"}</button></div>
+        <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" disabled={busy || !n} onClick={search}>{busy ? <><i className="spin" />Searching…</> : "Next"}</button></div>
       </>}
-      {step === 0 && both && <>
+      {step === 0 && both && at && <>
         <Head title="Two wallets use this sheet">Choose the one to recover. You can come back for the other.</Head>
-        <Choice on={which === "HesokuriDemo"} name="Demo contract" text={short(CONTRACTS.HesokuriDemo)} pick={() => setWhich("HesokuriDemo")} />
-        <Choice on={which === "Hesokuri"} name="Main contract" text={short(CONTRACTS.Hesokuri)} pick={() => setWhich("Hesokuri")} />
-        <div className="row2"><button className="pill out" onClick={restart}>Back</button><button className="pill hot" onClick={() => use(which, both[which])}>Next</button></div>
+        {both.map((x) => <Choice key={x.which} on={at.which === x.which} name={x.which === "Hesokuri" ? "Main contract" : "Demo contract"} text={short(CONTRACTS[x.which])} pick={() => setAt(x)} />)}
+        <div className="row2"><button className="pill out" onClick={restart}>Back</button><button className="pill hot" onClick={() => go(1)}>Next</button></div>
       </>}
-      {step === 1 && <>
-        <Head title="Choose a new PIN">The old PIN and both old passwords stop working.</Head>
-        <PinBox id="np" label="New 6-digit PIN" value={pin} onChange={(x) => { setPin(x); setErr(""); }} onEnter={toWords} />
+      {step === 1 && at && <>
+        <Head title="Do you know your 5 secret words?">With them you get in right away. This question is the same for every wallet.</Head>
+        <WordsBox id="sw" label="5 secret words" box={wbox} count={wn} onCount={(x) => { setWn(x); setErr(""); }} onEnter={prove} />
         <div className="err" role="alert">{err}</div>
-        <div className="row2"><button className="pill out" onClick={restart}>Back</button><button className="pill hot" onClick={toWords}>Next</button></div>
+        <div className="row2"><button className="pill out" onClick={restart}>Back</button><button className="pill hot" disabled={!wn || busy} onClick={prove}>{busy ? <><i className="spin" />Checking…</> : "Next"}</button></div>
+        <p className="note">Skipped or forgot them? <button className="link" onClick={alone}>Go on without them</button>. {same ? `Your new codes then count after ${span(at.wait)}, and this phone keeps working.` : `The old phone stops at once, and you get in after ${span(at.wait)}.`}</p>
       </>}
       {step === 2 && <>
-        <EverydayWords words={sets.everyday} />
-        <div className="row2"><button className="pill out" onClick={() => setStep(1)}>Back</button><button className="pill hot" onClick={() => setStep(3)}>I have them</button></div>
+        <Head title="Choose a new PIN">The old PIN and both old passwords stop working{words ? "" : ` after ${at ? span(at.wait) : "the wait"}`}.</Head>
+        <PinBox id="np" label="New 6-digit PIN" value={pin} onChange={(x) => { setPin(x); setErr(""); }} onEnter={toWords} />
+        <div className="err" role="alert">{err}</div>
+        <div className="row2"><button className="pill out" onClick={() => go(1)}>Back</button><button className="pill hot" onClick={toWords}>Next</button></div>
       </>}
       {step === 3 && <>
-        <SecretWords words={sets.secret} />
-        <div className="row2"><button className="pill out" onClick={() => setStep(2)}>Back</button><button className="pill hot" onClick={() => setStep(4)}>I wrote them down</button></div>
+        <EverydayWords words={sets.everyday} />
+        <div className="row2"><button className="pill out" onClick={() => go(2)}>Back</button><button className="pill hot" onClick={() => go(4)}>I have them</button></div>
       </>}
-      {step === 4 && <Practice everyday={sets.everyday} secret={sets.secret} done={() => setStep(5)} back={() => setStep(3)} />}
-      {step === 5 && <>
-        <Head title="Lock out the old phone">The phone you lost stops working for this wallet, and every move that is still waiting is cancelled.</Head>
-        <dl className="facts"><div><dt>Changes</dt><dd>PIN, everyday password, 5 secret words and your address</dd></div><div><dt>Stays</dt><dd>Your balance, your savings and these 12 words</dd></div></dl>
-        <p className="hint">{paidFor || st?.kind === "ok" ? "The network fee is already set aside, so you can do this right now." : "The 12 words pay a small network fee from their own address. Send about 0.0003 test BNB there first."}</p>
+      {step === 4 && <>
+        <SecretWords words={sets.secret} />
+        <div className="row2"><button className="pill out" onClick={() => go(3)}>Back</button><button className="pill hot" onClick={() => go(5)}>I wrote them down</button></div>
+      </>}
+      {step === 5 && <Practice everyday={sets.everyday} secret={sets.secret} done={() => go(6)} back={() => go(4)} />}
+      {step === 6 && !checked && <>
+        <Head title="Your new recovery sheet">The old 12 words stop working {words ? "as soon as you finish" : "when the wait is over"}, so nobody can use a copy of them. Keep these instead.</Head>
+        <Sheet phrase={phrase} />
+        <div className="row2"><button className="pill out" onClick={() => window.print()}>Print</button><button className="pill hot" onClick={() => setChecked(true)}>I saved it</button></div>
+      </>}
+      {step === 6 && checked && <SheetCheck phrase={phrase} back={() => setChecked(false)} done={() => go(7)} />}
+      {step === 7 && at && <>
+        <Head title={same ? "Set the new codes" : words ? "Lock out the old phone" : "Ask for your wallet"}>{same ? (words ? "Every old code and the old sheet stop working, and every move that is still waiting is cancelled." : `Your new codes count after ${span(at.wait)}. This phone keeps working with the old ones until then.`)
+          : words ? "The phone you lost stops working for this wallet, and every move that is still waiting is cancelled." : `The phone you lost can move nothing from now on. This phone takes over after ${span(at.wait)}.`}</Head>
+        <dl className="facts"><div><dt>Changes</dt><dd>PIN, everyday password, 5 secret words, 12 recovery words{same ? "" : " and your address"}</dd></div><div><dt>Stays</dt><dd>Your balance and your savings</dd></div></dl>
+        <p className="hint">{paidFor || waiting ? "The network fee is already set aside, so you can do this right now." : "The 12 words pay a small network fee from their own address. Send about 0.0004 test BNB there first."}</p>
         {recAddr && has !== null && !paidFor && !waiting ? <div className="fund"><Qr address={recAddr} /><div><code className="addr">{recAddr}</code><Copy text={recAddr} /></div></div> : null}
         <div className="gap" />
-        <div className="row2"><button className="pill out" disabled={waiting} onClick={() => setStep(4)}>Back</button><button className="pill hot" disabled={waiting || has === null || !paidFor} onClick={finish}>Lock out old phone</button></div>
+        <div className="row2"><button className="pill out" disabled={waiting} onClick={() => go(6)}>Back</button><button className="pill hot" disabled={waiting || has === null || !paidFor} onClick={finish}>{same ? "Set new codes" : words ? "Lock out old phone" : "Ask for it"}</button></div>
         <StatusLine st={st} />
       </>}
     </Gate>

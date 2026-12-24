@@ -9,6 +9,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { parseEther } from "viem";
 import { connect, loadDeploy, ensureKey, walletFor, userDecrypt, sleep, rand128 } from "./testnet-lib.ts";
 import { deposit, act, safeGasPrice } from "./testnet-account.ts";
+import { proveRecovery } from "../lib/keys/sign.ts";
 import { generateTwoSets, deriveSavings, makeBoxes, randomSalt, newPeekKey } from "../lib/keys/index.ts";
 
 const FILE = "deployments/demo.json";
@@ -17,7 +18,7 @@ const d = loadDeploy();
 const t = { ...base, d };
 const C = d.HesokuriDemo.address;
 let demo: any = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : null;
-if (demo?.stub) demo = null;
+if (demo?.stub || demo?.contract !== C) demo = null; // a new contract gets a new demo account
 
 const phoneKey = ensureKey("LEO_PHONE_KEY");
 const dailyViewerKey = ensureKey("LEO_DAILY_VIEWER_KEY");
@@ -29,10 +30,10 @@ if (!demo) {
   const two = generateTwoSets();
   const words = two.secret.join(" "), password = two.everyday.join(" ");
   const pin = "482916";
-  const { tag } = await deriveSavings(words, salt);
-  const wraps = await makeBoxes({ pin, everyday: password, secret: words, tag, salt, keys: { phoneKey, dailyViewerKey } });
+  const savings = await deriveSavings(words, salt);
+  const wraps = await makeBoxes({ pin, everyday: password, secret: words, savings, salt, keys: { phoneKey, dailyViewerKey } });
   demo = {
-    v: 2,
+    v: 3,
     label: "DEMO ACCOUNT. Test money on BNB testnet only. These codes are public on purpose.",
     chainId: 97, contract: C, salt, pin, password, words, wraps,
     phoneKeyAddress: phone.account.address,
@@ -57,7 +58,7 @@ let id = await c.read.accountOfPhoneKey([phone.account.address]);
 if (id === 0n) {
   const sav = await deriveSavings(demo.words, demo.salt);
   const { encryptedValues, inputProof } = await base.fhevm.client.encryptValues({ values: [{ type: "euint128", value: sav.tag }], contractAddress: C, userAddress: phone.account.address });
-  const h = await c.write.createAccount([demo.recovery, demo.dailyViewer, demo.salt, encryptedValues[0], inputProof], { gasPrice: await safeGasPrice(base.pc) });
+  const h = await c.write.createAccount([demo.recovery, privateKeyToAccount(sav.wordsKey).address, demo.dailyViewer, demo.salt, await proveRecovery(recoveryKey, C, phone.account.address), encryptedValues[0], inputProof], { gasPrice: await safeGasPrice(base.pc) });
   await base.pc.waitForTransactionReceipt({ hash: h });
   demo.txs.createAccount = h;
   id = await c.read.accountOfPhoneKey([phone.account.address]);

@@ -123,11 +123,7 @@ describe("Hesokuri: money rules", () => {
     const id = await t.createAccount(TAG);
     await assert.rejects(() => t.act(id, { tag: randomTag(), from: t.stranger }));
     await assert.rejects(() => t.act(id, { tag: randomTag(), from: t.recovery }));
-    const { encryptedValues, inputProof } = await t.enc(t.stranger.account.address, [{ type: "euint128", value: TAG }]);
-    const c = await t.asUser(t.stranger);
-    await assert.rejects(() =>
-      c.write.recover([BigInt(id), t.stranger.account.address, t.stranger.account.address, `0x${"00".repeat(32)}`, encryptedValues[0], inputProof]),
-    );
+    await assert.rejects(() => t.recover(id, { from: t.stranger }), /NotRecoveryKey/);
   });
 
   it("an encrypted input made for another sender is rejected", async () => {
@@ -137,12 +133,13 @@ describe("Hesokuri: money rules", () => {
     const { encryptedValues, inputProof } = await t.enc(t.stranger.account.address, [
       { type: "euint64", value: 0n },
       { type: "euint64", value: 0n },
+      { type: "euint64", value: 0n },
       { type: "euint128", value: TAG },
       { type: "ebool", value: false },
     ]);
     const c = await t.asUser(t.phone);
     await assert.rejects(() =>
-      c.write.act([BigInt(id), t.phone.account.address, t.stranger.account.address, encryptedValues[0], encryptedValues[1], encryptedValues[2], encryptedValues[3], inputProof]),
+      c.write.act([BigInt(id), t.phone.account.address, t.stranger.account.address, encryptedValues[0], encryptedValues[1], encryptedValues[2], encryptedValues[3], encryptedValues[4], inputProof]),
     );
   });
 
@@ -154,13 +151,7 @@ describe("Hesokuri: money rules", () => {
     await t.act(id, { move: 4_000n * USD, tag: TAG }); // robber-made request
 
     const NEWTAG = 0x9999n;
-    const { encryptedValues, inputProof } = await t.enc(t.recovery.account.address, [{ type: "euint128", value: NEWTAG }]);
-    const c = await t.asUser(t.recovery);
-    const hash = await c.write.recover([
-      BigInt(id), t.phone2.account.address, t.newDailyViewer.account.address,
-      `0x${"22".repeat(32)}`, encryptedValues[0], inputProof,
-    ]);
-    await t.publicClient.waitForTransactionReceipt({ hash });
+    await t.recover(id, { tag: NEWTAG, sign: t.words });
 
     await assert.rejects(() => t.act(id, { tag: randomTag(), from: t.phone }), "old phone is cut off");
     await assert.rejects(() => t.daily(id, t.dailyViewer), "old daily viewer has no access to the new handle");
@@ -176,7 +167,7 @@ describe("Hesokuri: money rules", () => {
     await t.act(id, { move: 1_000n * USD, tag: TAG, from: t.phone2 }); // old tag no longer works
     await t.act(id, { move: 2_000n * USD, tag: NEWTAG, from: t.phone2 });
     await t.networkHelpers.time.increase(73n * H);
-    // up to 2 matured requests settle per action, so two refreshes clear three requests
+    // every matured request settles, at most 4 per action
     await t.act(id, { tag: randomTag(), from: t.phone2 });
     await t.act(id, { tag: randomTag(), from: t.phone2 });
     assert.equal(await t.daily(id, t.newDailyViewer), 2_300n * USD);
@@ -190,11 +181,12 @@ describe("Hesokuri: money rules", () => {
     await t.deposit(ids[0], 1_000n * USD, false);
     await t.deposit(ids[0], 5_000n * USD, true);
     for (let i = 0; i < 25; i++) {
-      const k = rnd(5);
+      const k = rnd(6);
       const v = BigInt(rnd(3000)) * USD;
       if (k === 0) await t.act(ids[0], { to: t.recipient.account.address, amount: v, tag: randomTag() });
       else if (k === 1) await t.act(ids[0], { move: v, tag: TAG });
       else if (k === 2) await t.act(ids[0], { cancel: true, tag: TAG });
+      else if (k === 5) await t.act(ids[0], { save: v, tag: rnd(4) ? TAG : randomTag() });
       else if (k === 3) await t.deposit(ids[0], v, rnd(2) === 0);
       else await t.act(ids[0], { tag: randomTag() });
       if (rnd(3) === 0) await t.networkHelpers.time.increase(BigInt(60 + rnd(120)));
@@ -213,6 +205,8 @@ describe("Hesokuri: fixed rules", () => {
     assert.equal(await a.heso.read.delay(), 72n * 3600n);
     const b = await setup("HesokuriDemo");
     assert.equal(await b.heso.read.delay(), 120n);
+    assert.equal(await a.heso.read.claimDelay(), 7n * DAY);
+    assert.equal(await b.heso.read.claimDelay(), 120n);
   });
 
   it("has no admin, owner, pause, upgrade or setter in its ABI", async () => {
@@ -223,7 +217,7 @@ describe("Hesokuri: fixed rules", () => {
     assert.deepEqual(hits, [], `forbidden functions: ${hits.join(",")}`);
     assert.deepEqual(
       names.sort(),
-      ["SETTLE_PER_ACT", "accountCount", "accountOfPhoneKey", "act", "confidentialProtocolId", "createAccount", "dailyOf", "delay", "deposit", "getAccount", "lastPeekOf", "recover", "savingsOf", "slotOf", "token"].sort().filter((n) => names.includes(n)),
+["SETTLE_PER_ACT", "LABEL", "accountCount", "accountOfPhoneKey", "accountOfRecoveryKey", "act", "claimDelay", "confidentialProtocolId", "createAccount", "dailyOf", "delay", "deposit", "finishRecovery", "getAccount", "lastPeekOf", "paperHash", "receivedOf", "recover", "recoverHash", "recoveryOf", "recoveryProofHash", "replacePaper", "savingsOf", "slotOf", "token"].sort().filter((n) => names.includes(n)),
     );
   });
 });
