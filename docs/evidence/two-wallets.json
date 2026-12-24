@@ -1,0 +1,133 @@
+{
+ "date": "2026-12-24",
+ "contract": "HesokuriDemo",
+ "how": "The wallet component of this repository ran twice, side by side, in a simulated page (jsdom) with the real client, the real BNB testnet and Zama's testnet relayer.",
+ "txs": [
+  {
+   "run": "send and receive",
+   "wallet": "A",
+   "call": "createAccount",
+   "tx": "https://testnet.bscscan.com/tx/0xe8f5fc4e84f4f3b64be2d573c72486c6d933a74877223c5377edec83508e60f9"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "A",
+   "call": "mint",
+   "tx": "https://testnet.bscscan.com/tx/0x377e26eff4aabb94df4a35a0a229bb9d545343b28bf4a31e9e7dae60fb284b7b"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "A",
+   "call": "approve",
+   "tx": "https://testnet.bscscan.com/tx/0x26f0b349971f2c4a6cefdb259cd715c8a3a77c5f92509eea17bcf2b31ed37875"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "A",
+   "call": "wrap",
+   "tx": "https://testnet.bscscan.com/tx/0xddc218364d8ff4848471c0805dc8c87e95ee983bc88952e2029259ddfe6328cd"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "A",
+   "call": "setOperator",
+   "tx": "https://testnet.bscscan.com/tx/0xd2101d52365ea98f995f99b437531f4199ccd07e171d6bc7435f430b15f55db5"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "A",
+   "call": "deposit",
+   "tx": "https://testnet.bscscan.com/tx/0x332c714e726b2af5f2d5e579277f7d56538ee947fdd5f46d88b459025b0c85b1"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "A",
+   "call": "act",
+   "tx": "https://testnet.bscscan.com/tx/0x11f74f6e844d427b28606b18f83b9f465ba70fa44c8deaa11c1fcb065d1d81ac"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "B",
+   "call": "createAccount",
+   "tx": "https://testnet.bscscan.com/tx/0x3cbac530a47ec19e1ded14e3c2cf9ef882dfcaf27760fd4faac8bc5e192cc79d"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "B",
+   "call": "setOperator",
+   "tx": "https://testnet.bscscan.com/tx/0x38022a14d82ab9140e0ae3c1bc9f5a9e77cae586f0d62664a2a4593fa936e599"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "B",
+   "call": "deposit",
+   "tx": "https://testnet.bscscan.com/tx/0x801735e3c04911c23aaf4854816ea2b8c4cac6fc164e78b8e9e89118f0578209"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "B",
+   "call": "act",
+   "tx": "https://testnet.bscscan.com/tx/0x7b05e3068e02a4a8b36978e7057206f61587266ae4b37c7e98f57e87bed94edb"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "A",
+   "call": "deposit",
+   "tx": "https://testnet.bscscan.com/tx/0xacf4cd6b0626318da32bd0ba70d7fb697b5c4e83f0cac428a52d2c2650d47fe3"
+  },
+  {
+   "run": "send and receive",
+   "wallet": "A",
+   "call": "act",
+   "tx": "https://testnet.bscscan.com/tx/0x203fb3e046896671c0956ed90857ad94f33075478d1e96daada99ca0254af692"
+  },
+  {
+   "run": "savings and recovery",
+   "wallet": "B-new-phone",
+   "call": "recover",
+   "tx": "https://testnet.bscscan.com/tx/0x779bfd0370dee80a76eeaf39a7d749664eb51d74f5fa260d0f52795c7c3d86f3"
+  },
+  {
+   "run": "savings and recovery",
+   "wallet": "A",
+   "call": "act",
+   "tx": "https://testnet.bscscan.com/tx/0x8a92dbfda3098c361fd94bfe2cced719ca639267228a86ecbc1f151d477e2503"
+  },
+  {
+   "run": "savings and recovery",
+   "wallet": "A",
+   "call": "mint",
+   "tx": "https://testnet.bscscan.com/tx/0xea87bb1f9d7a93c2b2a4750b512767d657dcee68d44a663239c7f25689fab35b"
+  },
+  {
+   "run": "savings and recovery",
+   "wallet": "A",
+   "call": "approve",
+   "tx": "https://testnet.bscscan.com/tx/0x76890480e8b062e565801f2ba806c154172c9e4d455e5159d1dd4b3f208acfcb"
+  },
+  {
+   "run": "savings and recovery",
+   "wallet": "A",
+   "call": "wrap",
+   "tx": "https://testnet.bscscan.com/tx/0x15e2c00b08452c2338af3354d438ef99deba14c7f8b4a6e82801f76699f9164c"
+  },
+  {
+   "run": "savings and recovery",
+   "wallet": "A",
+   "call": "deposit",
+   "tx": "https://testnet.bscscan.com/tx/0x49454254132d21881eae6a73f27a8c291ab93530c005df5e580d44ffa478cec9"
+  },
+  {
+   "run": "savings and recovery",
+   "wallet": "A",
+   "call": "act",
+   "tx": "https://testnet.bscscan.com/tx/0x9b9599e5163a2585196ac30bd99a2ea8c85df1fc7acdc320bec6ddc246f840ce"
+  },
+  {
+   "run": "savings and recovery",
+   "wallet": "A",
+   "call": "act",
+   "tx": "https://testnet.bscscan.com/tx/0xcf0baf4863ff20d4076e7f0cdcc16785ee1dfc38baddb03f6c91d1296a4f874e"
+  }
+ ]
+}

@@ -27,6 +27,9 @@ export type StoredWallet = {
   accountId: string;
   salt: Hex; // public, also on chain
   wraps: Wrap[]; // v1: always two. v2: always three. The order is shuffled at creation
+  // Until the first action the wallet exists only on this device (accountId "0"). What the chain needs to open the
+  // account waits here: a public address and the tag, already encrypted. It looks the same with or without secret words.
+  pending?: { rec: `0x${string}`; tag: Hex; proof: Hex };
 };
 export type Opened = { keys: DailyKeys; tag: bigint | null }; // tag only when the secret words were typed
 

@@ -21,6 +21,8 @@ const LIMITS: [string, string, string][] = [
   ["The robber finds the 12 words on your recovery sheet", "He can set new codes, cut off your phone, spend the everyday balance at once and take the savings after 72 hours. During the wait you can cancel with your own copy, but he can start again", "Keep it in a bank box or with family, never at home. Do not use the 12 words in another wallet"],
   ["You forget the 5 secret words", "Reduced by the recovery sheet", "Keep the sheet safe"],
   ["The first deposit amount is public", "Reduced by private transfers after it", "Deposit in steps"],
+  ["You lose the phone right after someone paid you", "Money you received waits at the phone's address until your next action. The recovery sheet cannot bring that part back", "Press Refresh after you receive a larger amount"],
+  ["A new wallet that has done nothing yet", "It exists only on that device. The recovery sheet works after its first action", "Do one action before you rely on the sheet"],
   ["It depends on Zama's network and the stablecoin issuer", "Openly acknowledged", "Do not keep everything in one place"],
   ["Not audited", "Test network only", "Do not use real money"],
 ];

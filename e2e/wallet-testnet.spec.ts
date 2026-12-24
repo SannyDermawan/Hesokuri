@@ -48,15 +48,15 @@ test("create, add money, send, two passwords, move after 2 min, cancel, recover"
   const recoveryAddress = mnemonicToAccount(sheet).address;
   await page.getByRole("button", { name: "I saved it" }).click();
   await page.getByRole("button", { name: "Skip this" }).click();
-  const phone = (await page.locator("code.addr").innerText()).trim();
-  await fund(phone, "0.01");
-  await expect(page.getByText(/Balance: 0\.01/)).toBeVisible({ timeout: 60_000 });
-  await page.getByRole("button", { name: "Create wallet" }).click();
-  await expect(bal(page)).toHaveText("$0", { timeout: 240_000 });
+  await page.getByRole("button", { name: "Skip this" }).click(); // the three questions
+  await expect(bal(page)).toHaveText("$0", { timeout: 120_000 }); // inside without a fee and without a transaction
 
   await page.getByRole("button", { name: "Add money" }).click();
   await page.getByLabel("Amount of test money").fill("500");
   await page.getByRole("button", { name: "Add money" }).click();
+  await expect(page.getByText("Waiting for more to arrive")).toBeVisible();
+  await fund((await page.locator("code.addr").innerText()).trim(), "0.01");
+  await page.getByRole("button", { name: "Continue" }).click({ timeout: 60_000 });
   await done(page, "deposit 500");
   await expect(bal(page)).toHaveText("$500", { timeout: 120_000 });
 
@@ -123,7 +123,7 @@ test("create, add money, send, two passwords, move after 2 min, cancel, recover"
   await page.getByRole("button", { name: "I wrote them down" }).click();
   await page.getByRole("button", { name: "Skip this" }).click();
   await fund(recoveryAddress, "0.004");
-  await page.getByRole("button", { name: "Replace keys" }).click();
+  await page.getByRole("button", { name: "Lock out old phone" }).click();
   await expect(page.locator(".status.ok")).toContainText("old phone is cut off", { timeout: 240_000 });
   txs.push({ step: "recover", tx: (await page.locator(".status.ok a").getAttribute("href")) ?? "" });
   await expect(bal(page)).toHaveText("$750", { timeout: 120_000 });

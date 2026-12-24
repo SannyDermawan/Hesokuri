@@ -19,6 +19,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 | Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 2 minutes |
 | Can the chain tell a savings action from a normal one? | We compared **30 real transactions** of 6 kinds: same input size, same 44 logs in the same order |
 | The whole wallet, used on testnet from start to finish | 12 transactions: add money, send, open savings, move, cancel, recover. Run before the lock screen and the recovery sheet changed |
+| Two wallets paying each other with the current app | On testnet, 24 December 2026: A sends $40, B sees it with no test BNB at all, B sends $15 back. See [the transactions](#how-bnb-chain-is-used) |
 | Tests | 30 contract, key and recovery tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
@@ -144,13 +145,23 @@ One run of the wallet app on `HesokuriDemo`, on 23 December 2026:
 | Cancel all requests | [0x10049782…](https://testnet.bscscan.com/tx/0x10049782853eec8d1a2d6aaf24bee0f8ea1976f030044f7bd2d2fed187ba6842) |
 | Recovery sheet: new phone, requests cancelled | [0xa659843a…](https://testnet.bscscan.com/tx/0xa659843ad9556eadcc4ae05e12e8d1c1c7c97d12b67ad17f0993452ca795cc06) |
 
+Two separate wallets paying each other, on 24 December 2026 (all transactions are in [docs/evidence/two-wallets.json](docs/evidence/two-wallets.json)):
+
+| Step | Transaction |
+|---|---|
+| A sends $40 to B. B sees $40 with no test BNB and no transaction | [0x11f74f6e…](https://testnet.bscscan.com/tx/0x11f74f6e844d427b28606b18f83b9f465ba70fa44c8deaa11c1fcb065d1d81ac) |
+| B's next action puts the $40 into the account | [0x801735e3…](https://testnet.bscscan.com/tx/0x801735e3c04911c23aaf4854816ea2b8c4cac6fc164e78b8e9e89118f0578209) |
+| B sends $15 back to A | [0x7b05e306…](https://testnet.bscscan.com/tx/0x7b05e3068e02a4a8b36978e7057206f61587266ae4b37c7e98f57e87bed94edb) |
+
+**How receiving works.** A send pays the other wallet's address in private dollars. The other wallet reads them there with its own key and shows them in the balance at once, which costs nothing. Its next action, which has a fee anyway, first puts them into the account.
+
 ## Judging criteria: where to look
 
 | Zama track criterion | Where to look |
 |---|---|
 | Use case | [The problem](#the-problem), and **Rob both wallets** in the [live demo](https://hesokuri-liart.vercel.app) |
 | Confidentiality design | [What stays encrypted](#what-stays-encrypted-and-who-can-decrypt-it) and the [trace report](docs/TRACE-REPORT.md) |
-| Functionality | [The testnet run](#how-bnb-chain-is-used), or make your own wallet at [/app](https://hesokuri-liart.vercel.app/app) (it needs a little free test BNB) |
+| Functionality | [The testnet run](#how-bnb-chain-is-used), or make your own wallet at [/app](https://hesokuri-liart.vercel.app/app) (look around for free; sending and adding money need a little free test BNB) |
 | User experience | One PIN for daily use. The [demo](https://hesokuri-liart.vercel.app) needs no wallet |
 | Mainnet readiness | [Run it locally](#run-it-locally), [Limits](#limits) and [Path to mainnet](#path-to-mainnet) |
 
@@ -206,6 +217,9 @@ Hesokuri protects money, not people. It cannot stop violence.
 - If someone copies the phone's storage, they can try to guess the 6-digit PIN offline. That is why it guards only the everyday balance.
 - The first deposit amount is public, and so are the times of your transactions. Opening savings looks like a Refresh, but a long record of openings could show a pattern.
 - It depends on Zama's network, on the stablecoin issuer, and on using the official app: a modified one could leave a different trail.
+- Money you received waits at your phone's address until your next action. If the phone is lost before that, the recovery sheet cannot bring that part back. Press Refresh after you receive a larger amount.
+- The recovery sheet gives you a new address, so tell the people who pay you.
+- A new wallet is only on the device until its first action. The recovery sheet works from then on.
 - It has not been audited.
 
 ## Path to mainnet

@@ -138,6 +138,13 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
 .toast .status { margin: 0; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
 .wl .warn { display: flex; gap: 12px; margin-top: 18px; padding: 14px 16px; border-radius: 16px; font-size: 15px; line-height: 1.45; background: rgba(255,75,31,.1); border: 1px solid rgba(255,75,31,.4); }
 .warn .ic { color: #ff9d78; }
+.warn > .spin { flex: none; margin-top: 2px; }
+.wl .warn.calm { background: var(--p); border-color: var(--ln); color: rgba(255,255,255,.84); }
+
+.quiz { display: grid; gap: 10px; margin-top: 22px; }
+.wl .quiz .choice { margin: 0; }
+.wl .says { min-height: 48px; margin-top: 16px; font-size: 15px; line-height: 1.5; color: #ffb59a; }
+.wl .says.ok { color: #fff; }
 
 /* the open wallet */
 .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); max-width: 1320px; margin-inline: auto; min-height: 100vh; min-height: 100svh; }
