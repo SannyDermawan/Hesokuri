@@ -10,7 +10,9 @@ export type Box = { x: number; y: number; w: number; h: number };
 export type Window3D = { card: Box; who: Box }; // the whole card, and where the robber stands inside it
 const NOTES = 34, DIST = 5.6, SHOW = 1.6; // metres of robber that fit in his box
 
-function booth(locked: boolean) {
+export type Prop = "phone" | "paper"; // what he has stolen, held up in his free hand
+
+function booth(locked: boolean, prop?: Prop) {
   const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight("#ffd0b8", "#3a0d08", 1.1));
   const key = new THREE.DirectionalLight("#ffe8d8", 2.3); key.position.set(2, 3, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.normalBias = .02; Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2.5, bottom: -.5 }); scene.add(key);
   const rim = new THREE.DirectionalLight("#ff5a22", 5); rim.position.set(-2, 2, -4); scene.add(rim);
@@ -24,6 +26,11 @@ function booth(locked: boolean) {
   const white = mesh(new THREE.SphereGeometry(.112, 32, 20), M.eye, mag, 0, 0, 0), dot = mesh(new THREE.SphereGeometry(.052, 24, 16), M.pupil, mag, 0, 0, .03); white.scale.z = .3; dot.scale.z = .3;
   const shine = mesh(new THREE.CircleGeometry(.13, 40), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: .1, depthWrite: false }), mag, 0, 0, .06); shine.renderOrder = 2;
   scene.add(mag); mag.scale.setScalar(.001);
+
+  const loot = new THREE.Group();
+  if (prop === "phone") { mesh(new THREE.BoxGeometry(.2, .37, .026), M.phone, loot).castShadow = true; mesh(new THREE.PlaneGeometry(.17, .33), new THREE.MeshBasicMaterial({ color: "#5a1206" }), loot, 0, 0, .015); const l = new THREE.MeshBasicMaterial({ color: "#ff9d78" }); mesh(new THREE.BoxGeometry(.07, .055, .004), l, loot, 0, -.02, .017); mesh(new THREE.TorusGeometry(.024, .007, 8, 20, Math.PI), l, loot, 0, .008, .017); }
+  if (prop === "paper") { const pg = new THREE.MeshStandardMaterial({ color: "#fff1e6", roughness: .9 }), ink = new THREE.MeshBasicMaterial({ color: "#8a4a34" }); mesh(new THREE.BoxGeometry(.29, .38, .008), pg, loot).castShadow = true; for (let i = 0; i < 12; i++) mesh(new THREE.BoxGeometry(.09, .016, .002), ink, loot, i % 2 ? .065 : -.065, .13 - Math.floor(i / 2) * .05, .006); }
+  if (prop) scene.add(loot);
 
   const rd = rng(7), seed = Array.from({ length: NOTES }, () => [rd(), rd(), rd(), rd()]);
   const notes = new THREE.InstancedMesh(new THREE.PlaneGeometry(.2, .1), new THREE.MeshStandardMaterial({ color: "#ffe2cc", side: THREE.DoubleSide, roughness: .8 }), NOTES); notes.frustumCulled = false; if (!locked) scene.add(notes);
@@ -47,6 +54,8 @@ function booth(locked: boolean) {
     else { const no = Math.sin(age * 9) * Math.exp(-age * .9), l = smooth(age / .3); p = { hy: .74 + br + .025 * l, lean: -.04, nx: .42, ny: 1.12 + .08 * l, nz: .52, fx: .4, fy: 1.12 + .08 * l, fz: -.46, smile: -1, eye: 1.15 * blink, browY: 1.2, brow: -.8, yaw: .4 + no * .4, tilt: .12, open: age > .3 && age < 1.5 ? .45 * Math.abs(Math.sin(age * 11)) : 0, lookX: look.lookX * .5, lookY: 0 }; }
     rob.root.position.y = (up - 1) * 2.1; rob.update(p, dt, mood === "read" ? 9 : 12);
 
+    // the loot sits in the hand that is not busy, turned to the camera
+    if (prop) { rob.root.updateMatrixWorld(); const c = rob.cur, far = mood !== "shrug"; loot.position.copy(rob.root.localToWorld(P.set((far ? c.fx : c.nx) + .06, (far ? c.fy : c.ny) + .15, (far ? c.fz : c.nz) * rob.near))); loot.rotation.set(-.08, -.18, -.12 + Math.sin(t * 1.7) * .03); }
     lens = damp(lens, mood === "read" ? 1 : 0, 11, dt); mag.visible = lens > .02;
     if (mag.visible) { rob.root.updateMatrixWorld(); rob.head.localToWorld(P.set(.33, .03, .1)); P.y -= (1 - lens) * .35; mag.position.copy(P); mag.rotation.set(0, .16, -.1 + Math.sin(t * 1.6) * .04); mag.scale.setScalar(lens); dot.position.set(lx * .048, ly * .045, .03); white.scale.y = blink < 1 ? .1 : 1; dot.visible = blink === 1; }
 
@@ -58,9 +67,9 @@ function booth(locked: boolean) {
   return { scene, step, set(m: Mood) { if (m === "glad" && mood !== "glad") rain = 0; if (m !== mood || m === "shrug") age = 0; mood = m; }, look(x: number, y: number) { gx = x; gy = y; } };
 }
 
-export function createChain(canvas: HTMLCanvasElement, windows: () => Window3D[], onFirstFrame: () => void) {
+export function createChain(canvas: HTMLCanvasElement, windows: () => Window3D[], onFirstFrame: () => void, props?: [Prop, Prop]) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" }); r.setClearColor(0, 0); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.setScissorTest(true);
-  const B = [booth(false), booth(true)], cam = [0, 1].map(() => new THREE.PerspectiveCamera(20, 1, .1, 50)), half = [0, 1].map(() => ({ l: -1, r: 1, top: 2 }));
+  const B = props ? [booth(true, props[0]), booth(true, props[1])] : [booth(false), booth(true)], cam = [0, 1].map(() => new THREE.PerspectiveCamera(20, 1, .1, 50)), half = [0, 1].map(() => ({ l: -1, r: 1, top: 2 }));
   let win = windows(), H = 0, t = 0, raf = 0, last = performance.now(), vis = false, first = true;
   const size = () => {
     const b = canvas.getBoundingClientRect(); if (!b.width) return; H = b.height; win = windows(); r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(b.width, b.height, false);
