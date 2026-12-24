@@ -13,7 +13,8 @@ const ROWS: [string, boolean, string][] = [
   ["Requests to move savings, and cancels", false, "Nobody. The contract uses them without opening them"],
   ["Sender and receiver addresses", true, "Everyone"],
   ["Time of each transaction", true, "Everyone"],
-  ["Amount when plain USDC is wrapped into the private token", true, "Everyone"],
+  ["Amount you add", false, "Nobody. A one-time address puts it in, and its key is thrown away"],
+  ["That you added money, and when", true, "Everyone. Every wallet shows the same $1,000,000 of test dollars being made, whatever it adds"],
   ["That keys were replaced with the recovery sheet (not why)", true, "Everyone"],
 ];
 
@@ -42,7 +43,7 @@ export default function Privacy() {
           <li>Three sealed boxes of the same size, in random order. Your PIN opens one, your everyday password opens one, your 5 secret words open the third. If you skipped the secret words, the third box is random bytes, so the phone does not show whether you use savings.</li>
           <li>No code is ever stored. Every code you type, right or wrong, costs the phone the same work, and anything wrong gets the same answer: “Wrong code”.</li>
           <li>The 12 words of your recovery sheet are not kept on the phone. They exist only on the paper you write them on.</li>
-          <li>No history of your transactions. Everyone sees the same line: “History is not kept on this device”.</li>
+          <li>A list of your everyday Send, Receive and Add money, sealed so that only your codes can read it. Nothing about savings is ever written to it.</li>
         </ul>
         <h2>Who holds what</h2>
         <p>There is no admin, owner, pause or upgrade in the contract. We cannot see your balances, freeze your money or change the 72-hour rule. The contract code and the tests are on <a className="u" href={LINKS.repo}>GitHub</a>.</p>

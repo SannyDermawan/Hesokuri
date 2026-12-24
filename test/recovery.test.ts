@@ -37,3 +37,12 @@ test("the 0x key of an older sheet still works", () => {
   assert.equal(read(` ${k.slice(0, 30)}\n${k.slice(30)} `).key, k);
   assert.equal(read(k.toUpperCase().replace("0X", "0x")).key, k);
 });
+
+test("the activity list opens only with its own key, and its size does not tell how much is in it", async () => {
+  const { sealLog, openLog, EMPTY_LOG } = await import("../lib/keys/log.ts");
+  const a = `0x${"11".repeat(32)}` as const, b = `0x${"22".repeat(32)}` as const;
+  const one = { items: [{ k: "send" as const, v: "5000000", t: 1, to: "0xabc" }], counted: "7" };
+  const sealed = sealLog(one, a);
+  assert.deepEqual(openLog(sealed, a), one); assert.deepEqual(openLog(sealed, b), EMPTY_LOG); assert.deepEqual(openLog(null, a), EMPTY_LOG);
+  assert.equal(sealed.length, sealLog(EMPTY_LOG, a).length); assert(!sealed.includes("abc") || !sealed.includes("send"));
+});

@@ -146,6 +146,17 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
 .wl .says { min-height: 48px; margin-top: 16px; font-size: 15px; line-height: 1.5; color: #ffb59a; }
 .wl .says.ok { color: #fff; }
 
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--p2); }
+.wl .seg button { height: 34px; padding: 0 14px; border-radius: 99px; font-size: 14px; font-weight: 700; color: var(--dim); }
+.wl .seg button.on { background: #fff; color: #150504; }
+.day { margin-top: 22px; }
+.acty { margin-top: 6px; }
+.acty li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--ln); }
+.acty li > span { flex: 1; min-width: 0; font-size: 14px; color: var(--dim); }
+.acty b { display: block; font-size: 16px; color: #fff; }
+.acty strong { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wl .acty .ic { width: 20px; height: 20px; }
+
 /* the open wallet */
 .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); max-width: 1320px; margin-inline: auto; min-height: 100vh; min-height: 100svh; }
 .side { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; padding: 32px 24px 28px; border-right: 1px solid var(--ln); }

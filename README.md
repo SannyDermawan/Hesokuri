@@ -20,7 +20,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 | Can the chain tell a savings action from a normal one? | We compared **30 real transactions** of 6 kinds: same input size, same 44 logs in the same order |
 | The whole wallet, used on testnet from start to finish | 12 transactions: add money, send, open savings, move, cancel, recover. Run before the lock screen and the recovery sheet changed |
 | Two wallets paying each other with the current app | On testnet, 24 December 2026: A sends $40, B sees it with no test BNB at all, B sends $15 back. See [the transactions](#how-bnb-chain-is-used) |
-| Tests | 30 contract, key and recovery tests pass. Browser tests are in `e2e/` |
+| Tests | 31 contract, key and recovery tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
 ## 4 clicks for judges
@@ -105,7 +105,8 @@ Ledger can link a [second PIN to hidden accounts](https://www.ledger.com/academy
 | Requests to move savings, and cancels | No | Nobody. They look like any other action |
 | Sender and recipient addresses | **Yes** | Everyone |
 | Time of each transaction | **Yes** | Everyone |
-| Amount when plain USDC is wrapped into the private token | **Yes** | Everyone |
+| Amount you add | No | Nobody. A one-time address puts it in, and its key is thrown away |
+| That money was added, and when | **Yes** | Everyone. Every wallet shows the same $1,000,000 of test dollars being made |
 | That the recovery sheet was used (not why) | **Yes** | Everyone |
 
 ## How Zama FHE is used
@@ -215,7 +216,9 @@ Hesokuri protects money, not people. It cannot stop violence.
 - "Cancel all" cannot stop a request whose 72 hours have already passed. It settles first.
 - Each action settles at most two ready requests, so after many actions a move can take longer than 72 hours. Press Refresh again.
 - If someone copies the phone's storage, they can try to guess the 6-digit PIN offline. That is why it guards only the everyday balance.
-- The first deposit amount is public, and so are the times of your transactions. Opening savings looks like a Refresh, but a long record of openings could show a pattern.
+- The amount you add is hidden on testnet, because every wallet makes the same $1,000,000 of free test dollars in public and puts in an encrypted part. Real dollars cannot be made this way. On mainnet, the amount that someone turns private would show, so it needs steps of equal size or money that is already private.
+- The Activity list on the phone holds only everyday payments. Money that came from savings is not in it, so a careful reader could see that the numbers do not add up.
+- The times of your transactions are public. Opening savings looks like a Refresh, but a long record of openings could show a pattern.
 - It depends on Zama's network, on the stablecoin issuer, and on using the official app: a modified one could leave a different trail.
 - Money you received waits at your phone's address until your next action. If the phone is lost before that, the recovery sheet cannot bring that part back. Press Refresh after you receive a larger amount.
 - The recovery sheet gives you a new address, so tell the people who pay you.
