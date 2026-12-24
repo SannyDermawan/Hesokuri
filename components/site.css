@@ -134,12 +134,14 @@ main > section > .lead { color: rgba(255,255,255,.78); font-size: clamp(17px, 1.
 #why .got b { white-space: nowrap; font-size: min(9cqh, 8.2cqw - 3.5px, 48px); } #why .say { white-space: nowrap; } #why .who { clip-path: inset(-60cqh -60cqw 0 0 round 0 0 0 26px); }
 
 /* LOST: the same cards; two secrets add up on the left, a week runs on the right */
-.sum { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; }
+.sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
 .sum li { position: relative; height: clamp(54px, 17cqh, 88px); padding: 0 8px; display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; column-gap: 9px; border-radius: 12px; background: rgba(255,255,255,.1); line-height: 1.2; opacity: .45; transition: opacity .35s, background .35s, color .35s; }
 .sum li.on { opacity: 1; } .sum li:last-child.on { background: var(--hot); color: #150504; }
 .sum li + li::before { content: "+"; position: absolute; right: 100%; top: 0; width: 26px; height: 100%; display: grid; place-items: center; font-size: 20px; font-weight: 700; color: #ff9d78; } .sum li:last-child::before { content: "="; }
 .sum svg { grid-row: span 2; align-self: center; width: clamp(20px, 6cqh, 28px); aspect-ratio: 1; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sum b { font-size: clamp(13px, min(3.4cqh, 2.7cqw), 17px); white-space: nowrap; } .sum span { font-size: clamp(12px, min(2.9cqh, 2.4cqw), 15px); opacity: .85; white-space: nowrap; }
+@container (max-width: 520px) { .sum { gap: 18px; } .sum li { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; height: auto; padding: 1.8cqh 2px; row-gap: 2px; } .sum svg { grid-row: auto; } .sum b { white-space: normal; font-size: 13px; } .sum span { font-size: 12.5px; } .sum li + li::before { width: 18px; } .dev p { font-size: 13px; } }
+@container (max-width: 400px) { #lost .say, .show .say { padding-inline: 13px; font-size: 14.5px; } #lost .got span { font-size: 14.5px; } #lost .dt { font-size: 15.5px; gap: 8px; white-space: nowrap; } }
 .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
 .days span { height: clamp(38px, 13cqh, 66px); display: grid; place-items: center; border-radius: 12px; background: rgba(255,255,255,.12); font-weight: 800; font-size: min(6.4cqh, 6cqw, 30px); line-height: 1; transition: background .3s, color .3s, transform .35s var(--e); }
 .days .on { background: #7a2412; } .days .last { background: var(--hot); color: #150504; transform: scale(1.08); } .lostit .days .on, .lostit .days .last { background: #fff6f0; color: #a51c06; transform: none; }
@@ -169,6 +171,8 @@ main > section > .lead { color: rgba(255,255,255,.78); font-size: clamp(17px, 1.
 .r-words > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .r-words span { height: 8.4cqh; display: grid; place-items: center start; padding-left: 12px; border-radius: 10px; border: 1.5px dashed rgba(255,157,120,.55); color: rgba(255,255,255,.62); font-size: 14px; }
 .r-auto { position: relative; } .r-auto svg:first-child { height: 26cqh; margin: 0 auto; display: block; transform: rotate(-90deg); } .r-auto circle { fill: none; stroke: rgba(255,255,255,.14); stroke-width: 7; } .r-auto .run { stroke: var(--hot); stroke-linecap: round; stroke-dasharray: 100; animation: ring 2.6s ease-in-out both; } .r-auto .pad { position: absolute; left: 50%; top: 13cqh; width: 9cqh; height: 9cqh; transform: translate(-50%, -50%); }
 @keyframes ring { from { stroke-dashoffset: 100; } }
+#lost .gs button { white-space: nowrap; font-size: 16px; } #lost .turn p span { min-height: 2.7em; }
+.pane { height: 50cqh; } .show > img { height: 42cqh; } .show .say { bottom: 19cqh; font-size: clamp(16px, 4cqw, 22px); }
 
 /* LIMITS: two lists that read at a glance */
 .lims { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); }
@@ -297,7 +301,7 @@ footer.site { position: relative; isolation: isolate; overflow: hidden; margin-t
   .lm ul { gap: 22px; margin-top: 20px; }
   .cc { height: min(150vw, 560px); } .pg { inset-inline: 16px; } .pg .body { padding: 0 18px; } .cc h3 { left: 20px; }
   .dev { inset-inline: 16px; padding-inline: 16px; } .cells { gap: 6px; } .ws .cells { grid-template-columns: repeat(6, 1fr); } .ws .cells span { grid-column: span 2; height: clamp(30px, 7cqh, 40px); font-size: 15px; } .ws .cells span:nth-child(n+4) { grid-column: span 3; }
-  .sum { gap: 18px; } .sum li { grid-template-columns: 1fr; justify-items: center; text-align: center; height: auto; padding: 9px 2px; row-gap: 3px; } .sum svg { grid-row: auto; } .sum li + li::before { width: 18px; } .days { gap: 5px; } .days span { height: 42px; border-radius: 9px; }
+  .days { gap: 5px; } .days span { height: 42px; border-radius: 9px; }
   #lost .turn p { flex-basis: 100%; } #lost .gs { flex-direction: column; } #lost .gs button { flex: none; } #lost .cc { height: min(158vw, 600px); }
   .whys { grid-template-columns: 1fr; } .whys button { padding-block: 12px; } .show { height: min(128vw, 540px); min-height: 0; order: -1; } .pane { inset-inline: 16px; }
   .turn { flex-wrap: wrap; padding: 20px; } #why .turn p { flex-basis: 100%; } #why .turn small { flex: 1 1 100%; max-width: none; } #why .say { padding-inline: 14px; } .turn p { flex: 1 1 60%; } .turn .again { order: 1; } .gs { order: 2; width: 100%; } .gs button { flex: 1; padding: 0 8px; } .turn .tag { order: 3; max-width: none; padding-left: 4px; }
@@ -313,3 +317,6 @@ footer.site { position: relative; isolation: isolate; overflow: hidden; margin-t
 @media (max-width: 350px) { .bar .end, .bar .logo { gap: 6px; } .bar.float nav { padding-inline: 10px 8px; } .bar .go { padding: 0 11px; font-size: 13px; } }
 @media (min-width: 901px) and (max-height: 800px) { .faq summary { padding: 6px 0; } .faq details p { padding-bottom: 14px; } }
 @media (min-width: 901px) and (max-height: 700px) { .faq summary { padding: 3px 0; } .faq details p { padding-bottom: 8px; } }
+@media (min-width: 901px) and (max-width: 1240px) { #lost .gs button { padding: 0 13px; font-size: 14px; } }
+@media (max-height: 780px) and (min-width: 901px) { .whys ol { gap: 2px; } .whys button { padding-block: 4px; } .whys button b { font-size: 17px; line-height: 1.25; } .whys button span span { font-size: 15px; line-height: 1.3; } }
+@media (max-height: 700px) and (min-width: 901px) { .whys { min-height: 400px; } .whys button { padding-block: 2px; } .whys button b { font-size: 16px; } .whys button span span { font-size: 14.5px; } }

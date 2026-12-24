@@ -114,7 +114,7 @@ test("on a desktop every section fits one screen, below the navbar", async ({ pa
     const bad = await page.locator("main > header, main > section, main > footer").evaluateAll((all, vh) => all.flatMap((s) => {
       const r = s.getBoundingClientRect(), out: string[] = [], name = s.id || s.tagName;
       if (Math.abs(r.height - vh) > 1) out.push(`${name} is ${Math.round(r.height)} high`);
-      for (const e of s.querySelectorAll("h1, h2, h3, p, button, input, summary, .cc, .pn, .lm, .turn, .base, .cs li, .vault")) {
+      for (const e of s.querySelectorAll("h1, h2, h3, p, button, input, summary, .cc, .pn, .lm, .turn, .show, .pane, .base, .cs li, .vault")) {
         const c = e.getBoundingClientRect(); if (!c.height || e.closest(".sr, .lens")) continue;
         const rim = e.matches(".vault") ? c.height * .045 : 0; // around the door the picture is only a glow
         if (c.top + rim < r.top + 76 || c.bottom - rim > r.top + vh) out.push(`${name}: ${e.className || e.tagName} at ${Math.round(c.top - r.top)} to ${Math.round(c.bottom - r.top)}`);
@@ -131,4 +131,29 @@ test("blockchain section: the story ends readable, and no guess is confirmed", a
   await expect(s.getByText("I can't read any of this.")).toBeVisible({ timeout: 15000 });
   await expect(s.locator(".lockd .pg > .body code")).toHaveCount(2);
   for (const g of ["$0", "$250,000"]) { await s.getByRole("button", { name: g, exact: true }).click(); await expect(s.getByText(`${g}? I can't tell.`)).toBeVisible(); await expect(s.locator("[aria-live]")).toContainText("Maybe"); }
+});
+
+test("stolen phone or paper: both secrets work at once, the paper alone waits, and the bad ending is shown", async ({ page }) => {
+  await page.goto("/#lost");
+  const s = page.locator("#lost"), slow = { timeout: 30_000 };
+  await expect(s.getByText("Old phone cut off")).toBeVisible(slow);
+  await expect(s.getByText("Stopped by Leo")).toBeVisible(slow);
+  await expect(s.locator(".days .on, .days .last")).toHaveCount(3);
+  await s.getByRole("button", { name: "Nobody looks" }).click();
+  await expect(s.getByText("He takes over")).toBeVisible(slow);
+  await expect(s.locator(".cc").nth(1)).toHaveClass(/open/, slow);
+  await s.getByRole("button", { name: "Words forgotten" }).click();
+  await expect(s.getByText("Finished by Leo")).toBeVisible(slow);
+  await expect(s.locator(".cc").nth(1)).not.toHaveClass(/open/);
+});
+
+test("every part has a reason: all six are readable at once, and a press stops the slideshow", async ({ page }) => {
+  await page.goto("/#reasons");
+  const s = page.locator("#reasons"), rows = s.locator("ol button");
+  await expect(rows).toHaveCount(6);
+  for (let i = 0; i < 6; i++) await expect(rows.nth(i)).toBeVisible();
+  await rows.nth(4).click();
+  await expect(s.getByText("Nothing to find on the phone.")).toBeVisible();
+  await page.waitForTimeout(6000);
+  await expect(rows.nth(4)).toHaveAttribute("aria-pressed", "true");
 });

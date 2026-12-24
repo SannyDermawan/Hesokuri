@@ -64,7 +64,7 @@ function booth(locked: boolean, prop?: Prop) {
     q = damp(q, mood === "lost" || mood === "shrug" ? 1 : 0, 6, dt);
     marks.forEach((s, i) => { const u = (t * .3 + i / 3) % 1; s.position.set(-.52 + i * .09 + Math.sin(t * 1.4 + i * 2) * .035, 1.42 + u * .42, -.3); s.scale.setScalar(.15 + .07 * ((i * 2) % 3)); s.material.opacity = q * Math.sin(u * Math.PI); s.visible = s.material.opacity > .01; });
   }
-  return { scene, step, set(m: Mood) { if (m === "glad" && mood !== "glad") rain = 0; if (m !== mood || m === "shrug") age = 0; mood = m; }, look(x: number, y: number) { gx = x; gy = y; } };
+  return { scene, step, set(m: Mood) { if (m === "glad" && mood !== "glad") rain = 0; if (m !== mood || m === "shrug") age = 0; mood = m; }, look(x: number, y: number) { gx = x; gy = y; }, loot(show: boolean) { loot.visible = show; } };
 }
 
 export function createChain(canvas: HTMLCanvasElement, windows: () => Window3D[], onFirstFrame: () => void, props?: [Prop, Prop]) {
@@ -84,7 +84,7 @@ export function createChain(canvas: HTMLCanvasElement, windows: () => Window3D[]
   const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) { last = performance.now(); loop(); } }, { threshold: .08 }); io.observe(canvas);
   const onVis = () => { if (!document.hidden) { last = performance.now(); loop(); } }; document.addEventListener("visibilitychange", onVis);
   return {
-    mood(i: number, m: Mood) { B[i].set(m); }, look(i: number, x: number, y: number) { B[i].look(x, y); },
+    mood(i: number, m: Mood) { B[i].set(m); }, look(i: number, x: number, y: number) { B[i].look(x, y); }, loot(i: number, show: boolean) { B[i].loot(show); },
     run(sec: number) { const n = Math.max(1, Math.round(sec * 60)); for (let i = 0; i < n; i++) step(sec / n); draw(); }, info: () => r.info,
     dispose() { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); B.forEach((b) => b.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); const a = m.material as any; (Array.isArray(a) ? a : a ? [a] : []).forEach((x: any) => { x.map?.dispose(); x.dispose(); }); })); r.dispose(); },
   };
