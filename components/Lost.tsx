@@ -33,7 +33,7 @@ const Phone = () => <svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" he
 export default function Lost() {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), jobs = useRef<ReturnType<typeof setTimeout>[][]>([[], []]);
   const [c, setC] = useState<Case>("stop"), [day, setDay] = useState(FACTS.stop), [end, setEnd] = useState(true), [keys, setKeys] = useState(LAST), [on, setOn] = useState(false);
-  const moods = useRef<[Mood, Mood]>(["lost", "lost"]), paper = useRef(true); // does he hold the paper?
+  const moods = useRef<[Mood, Mood]>(["lost", "lost"]), paper = useRef(true), picked = useRef(false); // does he hold the paper? did the visitor pick a week already?
   const mood = useCallback((i: 0 | 1, m: Mood) => { moods.current[i] = m; stage.current?.mood(i, m); }, []);
   const stop = useCallback((i: 0 | 1) => { jobs.current[i].forEach(clearTimeout); jobs.current[i] = []; }, []);
   const at = useCallback((i: 0 | 1, ms: number, f: () => void) => { jobs.current[i].push(setTimeout(f, ms)); }, []);
@@ -52,7 +52,7 @@ export default function Lost() {
     at(1, wait + w.to * DAY + 450, () => { setEnd(true); mood(1, w.mood); });
   }, [at, mood, stop]);
   /** a press may change a card that has scrolled away on a phone: show it first */
-  const again = (i: 0 | 1, k: Case = c) => { const wait = bring(box.current?.querySelectorAll(".cc")[i]) ? 700 : 0; if (i) week(k, wait); else phone(wait); };
+  const again = (i: 0 | 1, k: Case = c) => { const wait = bring(box.current?.querySelectorAll(".cc")[i]) ? 700 : 0; if (i) { picked.current = true; week(k, wait); } else phone(wait); };
 
   useEffect(() => {
     const b = box.current, el = canvas.current; if (!b || !el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -66,7 +66,7 @@ export default function Lost() {
     }, { rootMargin: "500px" });
     // side by side, the week follows the phone; stacked, each card waits until it is on screen
     const cards = [...b.querySelectorAll(".cc")], one = stacked(b);
-    const unsee = onSeen(one ? cards : cards.slice(0, 1), (i) => { if (i) week("stop", 400); else { phone(); if (!one) week("stop", STEP * 3 + 1600); } });
+    const unsee = onSeen(one ? cards : cards.slice(0, 1), (i) => { if (!i) phone(); if (!picked.current && (i || !one)) week("stop", i ? 400 : STEP * 3 + 1600); });
     near.observe(b);
     return () => { dead = true; near.disconnect(); unsee(); stop(0); stop(1); stage.current?.dispose(); stage.current = null; };
   }, [phone, week, stop]);

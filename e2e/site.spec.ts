@@ -147,6 +147,15 @@ test("stolen phone or paper: both secrets work at once, the paper alone waits, a
   await expect(s.locator(".cc").nth(1)).not.toHaveClass(/open/);
 });
 
+test("a press before a story has started is not overruled by that story", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#lost").getByRole("button", { name: "Nobody looks" }).dispatchEvent("click"); // no scrolling first
+  await expect(page.locator("#lost .cc").nth(1)).toHaveClass(/open/, { timeout: 30_000 });
+  await page.locator("#chain").getByRole("button", { name: "$0", exact: true }).dispatchEvent("click");
+  await page.waitForTimeout(6000);
+  await expect(page.locator("#chain").getByText("$0? I can't tell.")).toBeVisible();
+});
+
 test("every part has a reason: all six are readable at once, and a press stops the slideshow", async ({ page }) => {
   await page.goto("/#reasons");
   const s = page.locator("#reasons"), rows = s.locator("ol button");

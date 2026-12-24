@@ -89,11 +89,11 @@ export default function Chain() {
     // side by side, the second page follows the first; stacked on a phone, it waits until it is on screen
     const cards = [...b.querySelectorAll(".cc")], one = stacked(b); let told = 0, early = false;
     const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); if (e.target === cards[0]) { told = performance.now(); if (one && !early) first(); else play(); } else if (!told) early = true; else second(Math.max(300, 3000 - (performance.now() - told))); } }, { threshold: .45 });
-    near.observe(b); seen.observe(cards[0]); if (one) seen.observe(cards[1]);
+    near.observe(b); seen.observe(cards[0]); if (one) seen.observe(cards[1]); late.current = () => seen.disconnect(); // a press goes first
     // his eyes follow the pointer anywhere in the section
     const eyes = (e: PointerEvent) => { if (busy.current) return; b.querySelectorAll(".who").forEach((w, i) => { const r = w.getBoundingClientRect(); stage.current?.look(i, (e.clientX - r.left - r.width * .55) / 260, (r.top + r.height * .3 - e.clientY) / 220); }); };
     s.addEventListener("pointermove", eyes);
-    return () => { dead = true; near.disconnect(); seen.disconnect(); late.current(); s.removeEventListener("pointermove", eyes); stop(); stage.current?.dispose(); stage.current = null; };
+    return () => { dead = true; near.disconnect(); late.current(); s.removeEventListener("pointermove", eyes); stop(); stage.current?.dispose(); stage.current = null; };
   }, [first, second, play, stop]);
 
   // while the story plays, only a press skips it; a mouse that happens to rest here does not
