@@ -881,7 +881,10 @@ function NewSheet({ s, C, id, rec, turn, done, back }: { s: Session; C: Hex; id:
         const { walletFor, pc, gasPrice } = await lib(); const nk = recoveryKeyOf(phrase), addr = privateKeyToAccount(nk).address;
         const nonce = (await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "recoveryOf", args: [id] }))[1];
         const h = await walletFor(s.keys.phoneKey).writeContract({ address: C, abi: hesokuriAbi, functionName: "replacePaper", gasPrice: await gasPrice(), args: [id, addr, await proveRecovery(nk, C, me), await signPaper(key!, C, id, nonce, addr)] });
-        const r = await pc.waitForTransactionReceipt({ hash: h }); if (r.status !== "success") throw new Error("x"); return h;
+        const r = await pc.waitForTransactionReceipt({ hash: h }); if (r.status !== "success") throw new Error("x");
+        // Its own fee, so that the new sheet works even if this phone is gone the next day.
+        try { if (await pc.getBalance({ address: me }) >= RESERVE + LOW) await pc.waitForTransactionReceipt({ hash: await walletFor(s.keys.phoneKey).sendTransaction({ to: addr, value: RESERVE, gasPrice: await gasPrice() }) }); } catch { /* tried again later */ }
+        return h;
       });
       setSt({ kind: "ok", text: "Done.", tx: hash }); setTimeout(done, 1200);
     } catch { setSt({ kind: "bad", text: "That did not go through. Check your test BNB and try again." }); }
@@ -922,6 +925,7 @@ function Recover({ own, onDone, back }: { own: Own | null; onDone: (w: StoredWal
     const { pc } = await lib(); const C = CONTRACTS[which], read = (functionName: any, args: any[] = []) => pc.readContract({ address: C, abi: hesokuriAbi, functionName, args } as any) as Promise<any>;
     const id: bigint = await read("accountOfRecoveryKey", [addr]); if (id === 0n) return null;
     const [a, r, wait] = await Promise.all([read("getAccount", [id]), read("recoveryOf", [id]), read("claimDelay")]);
+    if (![a[1], r[4]].some((x: string) => x.toLowerCase() === addr.toLowerCase())) return null; // an old sheet whose successor counts now
     return a[1].toLowerCase() === addr.toLowerCase() ? { which, id, salt: a[3], words: r[0], nonce: r[1], claimBy: r[2], claimAt: Number(r[3]), nextAt: Number(r[5]), wait: Number(wait) } : { which, id: 0n, salt: "0x", words: "0x", nonce: 0n, claimBy: "", claimAt: 0, nextAt: 1, wait: Number(wait) };
   };
   const search = async () => {
