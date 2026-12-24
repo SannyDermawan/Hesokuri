@@ -20,13 +20,11 @@ function checksumOk(words: string[]): boolean {
   return sha256(entropy)[0] >> 4 === parseInt(bits.slice(128), 2);
 }
 
-export type SheetError = { why: "count"; n: number } | { why: "word"; at: number; word: string } | { why: "checksum" } | { why: "key" };
+export type SheetError = { why: "count"; n: number } | { why: "word"; at: number; word: string } | { why: "checksum" };
 
 /** Reads what a person typed or pasted: 12 words with any capitals, spaces, commas, line breaks or numbers in
- *  front, or the single 0x key that sheets carried before 23 Dec 2026. */
+ *  front. */
 export function readSheet(input: string): { key: Hex } | { error: SheetError } {
-  const flat = input.replace(/\s+/g, "");
-  if (/^0x/i.test(flat)) return /^0x[0-9a-f]{64}$/i.test(flat) ? { key: flat.toLowerCase() as Hex } : { error: { why: "key" } };
   const words = input.toLowerCase().match(/[a-z]+/g) ?? [];
   if (words.length !== 12) return { error: { why: "count", n: words.length } };
   const at = words.findIndex((w) => !INDEX.has(w));

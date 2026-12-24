@@ -65,7 +65,7 @@ export function SheetBox({ id, label, box, count, onCount, onEnter }: { id: stri
     <div className="field">
       <div className="lrow"><label htmlFor={id}>{label}</label><button type="button" className="eye2" aria-label="Show what I type" aria-pressed={show} onClick={() => setShow(!show)}><Icon n={show ? "eyeOff" : "eye"} /></button></div>
       <textarea id={id} ref={box} className={`inp${show ? "" : " mask"}`} rows={3} autoFocus autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-1p-ignore="" data-lpignore="true" placeholder="12 words, in order"
-        onInput={(e) => onCount(/^\s*0x/i.test(e.currentTarget.value) ? 12 : (e.currentTarget.value.match(/[a-z]+/gi) ?? []).length)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEnter(); } }} />
+        onInput={(e) => onCount((e.currentTarget.value.match(/[a-z]+/gi) ?? []).length)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEnter(); } }} />
       <div className="count twelve" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} className={count > i ? "on" : ""} />)}<span>{Math.min(count, 12)} of 12</span></div>
     </div>
   );

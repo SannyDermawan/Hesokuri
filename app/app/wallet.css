@@ -202,7 +202,7 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
 .mine .qr { width: 100%; height: auto; margin: 14px 0; }
 .wl .mine code { font-size: 13px; }
 .panel.move { margin-top: 16px; }
-.panel.move .field { margin-top: 0; }
+.panel.move .field { margin-top: 18px; }
 .wl .wide { width: 100%; margin-top: 16px; }
 .dimtxt { color: var(--dim); font-size: 15px; }
 .wl h2 + .dimtxt { margin-top: 10px; }

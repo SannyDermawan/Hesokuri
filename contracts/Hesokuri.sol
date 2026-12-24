@@ -13,4 +13,8 @@ contract Hesokuri is ZamaBscConfig, HesokuriCore {
     function _delay() internal pure override returns (uint64) {
         return 72 hours;
     }
+
+    function _claimDelay() internal pure override returns (uint64) {
+        return 7 days;
+    }
 }

@@ -19,22 +19,34 @@ export const hesokuriAbi = [
   { type: "function", name: "getAccount", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [
     { name: "phoneKey", type: "address" }, { name: "recoveryKey", type: "address" }, { name: "dailyViewer", type: "address" },
     { name: "salt", type: "bytes32" }, { name: "head", type: "uint64" }, { name: "tail", type: "uint64" } ] },
+  { type: "function", name: "claimDelay", stateMutability: "pure", inputs: [], outputs: [{ type: "uint64" }] },
+  { type: "function", name: "accountOfRecoveryKey", stateMutability: "view", inputs: [{ name: "", type: "address" }], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "receivedOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [{ type: "bytes32" }] },
+  { type: "function", name: "recoveryOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [
+    { name: "wordsKey", type: "address" }, { name: "nonce", type: "uint64" }, { name: "claimPhoneKey", type: "address" },
+    { name: "claimReadyAt", type: "uint64" }, { name: "nextRecoveryKey", type: "address" }, { name: "nextRecoveryAt", type: "uint64" } ] },
   { type: "function", name: "createAccount", stateMutability: "nonpayable", inputs: [
-    { name: "recoveryKey", type: "address" }, { name: "dailyViewer", type: "address" },
-    { name: "salt", type: "bytes32" }, { name: "encTag", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [{ type: "uint256" }] },
+    { name: "recoveryKey", type: "address" }, { name: "wordsKey", type: "address" }, { name: "dailyViewer", type: "address" },
+    { name: "salt", type: "bytes32" }, { name: "recoveryProof", type: "bytes" }, { name: "encTag", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [{ type: "uint256" }] },
   { type: "function", name: "deposit", stateMutability: "nonpayable", inputs: [
     { name: "accountId", type: "uint256" }, { name: "encAmount", type: "bytes32" }, { name: "encToSavings", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [] },
   { type: "function", name: "act", stateMutability: "nonpayable", inputs: [
-    { name: "accountId", type: "uint256" }, { name: "to", type: "address" }, { name: "peekViewer", type: "address" }, { name: "encAmount", type: "bytes32" }, { name: "encMove", type: "bytes32" },
+    { name: "accountId", type: "uint256" }, { name: "to", type: "address" }, { name: "peekViewer", type: "address" }, { name: "encAmount", type: "bytes32" }, { name: "encMove", type: "bytes32" }, { name: "encSave", type: "bytes32" },
     { name: "encTag", type: "bytes32" }, { name: "encCancel", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [] },
   { type: "function", name: "recover", stateMutability: "nonpayable", inputs: [
-    { name: "accountId", type: "uint256" }, { name: "newPhoneKey", type: "address" }, { name: "newDailyViewer", type: "address" },
-    { name: "newSalt", type: "bytes32" }, { name: "encNewTag", type: "bytes32" }, { name: "inputProof", type: "bytes" } ], outputs: [] },
+    { name: "accountId", type: "uint256" }, { name: "k", type: "tuple", components: [
+      { name: "phoneKey", type: "address" }, { name: "dailyViewer", type: "address" }, { name: "salt", type: "bytes32" },
+      { name: "recoveryKey", type: "address" }, { name: "wordsKey", type: "address" }, { name: "recoveryProof", type: "bytes" } ] },
+    { name: "encNewTag", type: "bytes32" }, { name: "inputProof", type: "bytes" }, { name: "wordsSignature", type: "bytes" } ], outputs: [] },
+  { type: "function", name: "finishRecovery", stateMutability: "nonpayable", inputs: [{ name: "accountId", type: "uint256" }], outputs: [] },
+  { type: "function", name: "replacePaper", stateMutability: "nonpayable", inputs: [
+    { name: "accountId", type: "uint256" }, { name: "newRecoveryKey", type: "address" }, { name: "recoveryProof", type: "bytes" }, { name: "wordsSignature", type: "bytes" } ], outputs: [] },
 ] as const;
 
 export const tokenAbi = [
   { type: "function", name: "mint", stateMutability: "nonpayable", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [] },
   { type: "function", name: "approve", stateMutability: "nonpayable", inputs: [{ type: "address" }, { type: "uint256" }], outputs: [{ type: "bool" }] },
+  { type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "uint256" }] },
   { type: "function", name: "wrap", stateMutability: "nonpayable", inputs: [{ name: "to", type: "address" }, { name: "amount", type: "uint256" }], outputs: [] },
   { type: "function", name: "setOperator", stateMutability: "nonpayable", inputs: [{ name: "operator", type: "address" }, { name: "until", type: "uint48" }], outputs: [] },
   { type: "function", name: "isOperator", stateMutability: "view", inputs: [{ type: "address" }, { type: "address" }], outputs: [{ type: "bool" }] },

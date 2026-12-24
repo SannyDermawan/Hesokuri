@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     const id = BigInt(demo.accountId);
     const open = await openWallet(code === "pin" ? demo.pin : code === "password" ? demo.password : demo.words, demo as unknown as StoredWallet);
     // Only the secret words also give the savings tag.
-    if (!open || (code === "words") !== (open.tag !== null)) return NextResponse.json({ error: WRONG_CODE }, { status: 401 });
+    if (!open || (code === "words") !== (open.secret !== null)) return NextResponse.json({ error: WRONG_CODE }, { status: 401 });
     let key = open.keys.dailyViewerKey;
     let handle: `0x${string}`;
     if (code === "words") {
