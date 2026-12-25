@@ -4,9 +4,9 @@
 
 Your PIN and your everyday password both open the same small balance. Five secret words, typed in the same password box, open your savings, which can only move 72 hours after you ask. ([Why not two PINs?](#why-not-two-pins)) Both balances are encrypted on BNB Chain with Zama's FHE, so a robber who looks up your address sees no balance either. *Hesokuri* is the Japanese word for money you save in secret.
 
-**What that looks like:** Leo, our example user, has $250,300 in test money. A robber makes Leo open the wallet, first with the PIN, then with a password. Both show **$300**. The other **$250,000** never appears.
+**What that looks like:** Leo, an example user, has $250,300 in test money. A robber makes Leo open the wallet, first with the PIN, then with a password. Both show **$300**. The other **$250,000** never appears.
 
-**Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b)
+**Demo video (2:55):** https://youtu.be/aY2FYINFHvY · **Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b)
 
 ![The live demo after tapping PIN: the robber says "Only $300?" and the phone shows a balance of $300](docs/readme/hero.jpg)
 
@@ -17,7 +17,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 | | |
 |---|---|
 | Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 2 minutes |
-| Can the chain tell a savings action from a normal one? | We compared **30 real transactions** of 6 kinds: same input size, same 40 logs in the same order, gas within 60 units |
+| Can the chain tell a savings action from a normal one? | I compared **30 real transactions** of 6 kinds: same input size, same 40 logs in the same order, gas within 60 units |
 | Paying, saving and recovery on testnet | Run on 24 December 2026: a thief with the 12 words is stopped, and a savings move finishes after the demo's 2-minute wait. See [the proof](#proof-a-thief-with-the-recovery-paper-is-stopped) |
 | Tests | 43 contract, trace, key and recovery tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
@@ -27,7 +27,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 1. [Be the robber](https://hesokuri-liart.vercel.app). Tap **PIN**, then **Everyday password**. Both show $300, read from BNB testnet. Now tap **5 secret words**.
 2. Scroll down and press **Rob both wallets** to see the same robbery on a normal wallet and on Hesokuri.
 3. Open [a Refresh](https://testnet.bscscan.com/tx/0x7ad593b903ee384d7c67e858696bb7674e22b172440fa5c148113e8d8ad3c17f) and [a request to move savings](https://testnet.bscscan.com/tx/0xc6a76bfb0b17d939bb39f561acf2228d8db946ce68bc4c99142534edad232d2f) side by side. Same function, same 40 logs, same gas, and no amount in either.
-4. [The trace report](docs/TRACE-REPORT.md) has all 40 transactions, and the leak we found in our own first version.
+4. [The trace report](docs/TRACE-REPORT.md) has all 40 transactions, and the leak I found in my own first version.
 
 The demo runs on a public account with test money, and its codes are in this repo on purpose. If the testnet is down, the page shows a saved result and labels it "Recorded result".
 
@@ -57,13 +57,13 @@ Every step is a transaction on BNB testnet that you can open. A and B are two te
 | A asks to move $5 out of savings | [0xdb83aff3…](https://testnet.bscscan.com/tx/0xdb83aff348c948257fe31807b87dab3050ac69a95423e6a714fc5313ac9c4ca4) |
 | A Refresh after the wait finishes the move | [0xb1d916af…](https://testnet.bscscan.com/tx/0xb1d916af36238c0bf3152f857c1a9889e41a5c28324e85b7fc6ac8721c0b423a) |
 
-We ran the app's code in Node, not in a browser. The last two rows are from a second run that day. The full 72-hour wait has only run in local tests. A Refresh that finishes requests has more logs. That happens to everyone, because every action leaves a request, usually for zero.
+I ran the app's code in Node, not in a browser. The last two rows are from a second run that day. The full 72-hour wait has only run in local tests. A Refresh that finishes requests has more logs. That happens to everyone, because every action leaves a request, usually for zero.
 
 All 29 transactions of the first run are in [docs/evidence/recovery-v3.json](docs/evidence/recovery-v3.json).
 
 ## The problem
 
-In July 2026, a man in Bali reported being held for about 30 hours and beaten until he gave up the password to his crypto account ([BaliNews](https://balinewsid.com/russian-national-alleges-kidnapping-assault-and-forced-crypto-account-access-in-bali/), [Hey Bali](https://heybali.info/news/russian-national-says-he-was-kidnapped-in-bali-and-forced-to-hand-over-crypto-credentials/)). We found four cases like this in Bali since December 2024.
+In July 2026, a man in Bali reported being held for about 30 hours and beaten until he gave up the password to his crypto account ([BaliNews](https://balinewsid.com/russian-national-alleges-kidnapping-assault-and-forced-crypto-account-access-in-bali/), [Hey Bali](https://heybali.info/news/russian-national-says-he-was-kidnapped-in-bali-and-forced-to-hand-over-crypto-credentials/)). I found four cases like this in Bali since December 2024.
 
 Worldwide, [CertiK](https://www.certik.com/blog/intel3d-wrench-h1-2026) verified **52 physical attacks on crypto holders in the first half of 2026**, with about **$124.1 million at stake**, up from $10.5 million a year earlier.
 
@@ -121,7 +121,7 @@ Without encryption, a robber needs only your address to see every dollar.
 | Choose everyday or savings in secret when you add money | An encrypted yes or no (`ebool`) | `deposit` |
 | Read savings without leaving a trail | A new one-time key for every action | `act`, step 6 |
 
-**The leak we found.** Zama's gateway publishes every decryption request with the address that asked. Our first version had one fixed address for reading savings, so anyone could see when savings were opened. Now every action creates a new one-time key and reads one value with it: the savings if the secret words were right, zero if not. Opening savings leaves the same kind of record as anything else. See the [trace report](docs/TRACE-REPORT.md#opening-savings-the-gateway-check).
+**The leak I found.** Zama's gateway publishes every decryption request with the address that asked. My first version had one fixed address for reading savings, so anyone could see when savings were opened. Now every action creates a new one-time key and reads one value with it: the savings if the secret words were right, zero if not. Opening savings leaves the same kind of record as anything else. See the [trace report](docs/TRACE-REPORT.md#opening-savings-the-gateway-check).
 
 ## What stays encrypted, and who can decrypt it
 
@@ -157,7 +157,7 @@ One PIN for the small balance and one for the vault would be easier to remember.
 | | Two PINs | PIN and words |
 |---|---|---|
 | Codes to try for the vault | 1,000,000 | About 28 billion billion (7,776^5) |
-| Time to try them all, our estimate* | About 9 hours | Billions of years |
+| Time to try them all, my estimate* | About 9 hours | Billions of years |
 | What he learns | Whether a vault exists, and its code | The PIN and the small balance |
 
 Ledger can link a [second PIN to hidden accounts](https://www.ledger.com/academy/passphrase-an-advanced-security-feature), but its device [resets after three wrong tries](https://www.ledger.com/academy/topics/security/ledger-pin-code-what-you-need-to-know). A browser cannot do that.
@@ -166,7 +166,7 @@ Ledger can link a [second PIN to hidden accounts](https://www.ledger.com/academy
 
 **The cost:** you have more words to remember, and a robber who knows the app can still ask for the other code. Two PINs would not stop that either.
 
-<sub>* We measured about 0.26 seconds per guess on one core (Argon2id, 64 MiB, 3 passes) and assumed 8 cores. Faster hardware needs less time.</sub>
+<sub>* I measured about 0.26 seconds per guess on one core (Argon2id, 64 MiB, 3 passes) and assumed 8 cores. Faster hardware needs less time.</sub>
 
 ## What if the phone or the paper is stolen?
 
@@ -197,7 +197,7 @@ Every part answers one attack or one mistake.
 | He searches the phone's storage | **Three sealed boxes of equal size**, whether you use savings or not |
 | He watches the blockchain | **One kind of action.** Sending, moving savings, cancelling and Refresh all call `act`, with every amount encrypted |
 | He reads your history | **The activity list shows only everyday payments.** It says that it is not complete, and never mentions savings |
-| He makes you move the savings | **A 72-hour wait**, fixed in the code. Nobody can shorten it, us included |
+| He makes you move the savings | **A 72-hour wait**, fixed in the code. Nobody can shorten it, not even me |
 | He sees how much you added | **The amount is hidden, on testnet only.** Every wallet makes the same $1,000,000 of test dollars in public and puts in an encrypted part |
 | You put the phone down unlocked | **It locks itself** after 5 minutes |
 | He keeps your phone | **The phone has its own random key.** It is not made from your 12 recovery words, so those words can cut the phone off |
@@ -207,7 +207,7 @@ Every part answers one attack or one mistake.
 
 ## Limits
 
-Hesokuri protects money, not people. It cannot stop violence. These are the limits that matter most. [Every limit we know about](https://hesokuri-liart.vercel.app/limits) is on the site.
+Hesokuri protects money, not people. It cannot stop violence. These are the limits that matter most. [Every limit I know about](https://hesokuri-liart.vercel.app/limits) is on the site.
 
 **What no app can solve**
 - **He can keep asking.** A robber who knows you are rich, or knows this app, can ask for a second password. You cannot prove that there is none.
@@ -215,7 +215,7 @@ Hesokuri protects money, not people. It cannot stop violence. These are the limi
 - **Seven days without looking.** If a thief has your paper and you do not open the wallet for 7 days, the thief gets it. There is no notification while the app is closed.
 - **Paper and words together.** Whoever has both can take the wallet at once.
 
-**What we chose**
+**What I chose**
 - **The everyday balance can be lost.** Keep only what you can afford to lose there, for example about $2,000.
 - **You wait 72 hours too.** A fast way out for you is a fast way out for a robber.
 - **Mixing up the two sets shows the savings.** The app cannot warn you, because a warning would be a sign. The savings still wait 72 hours, and you can cancel.
@@ -241,10 +241,10 @@ Hesokuri protects money, not people. It cannot stop violence. These are the limi
 
 ## Business model: a savings slot for every wallet
 
-Competing with wallets that people already use is hard, so we want to sell to them instead. Our app is the working proof. Next, a wallet adds our contract and lock screen, and its users get a hidden savings slot without changing apps. The more ordinary wallets have one, the less it says about its owner.
+Competing with wallets that people already use is hard, so I want to sell to them instead. My app is the working proof. Next, a wallet adds my contract and lock screen, and its users get a hidden savings slot without changing apps. The more ordinary wallets have one, the less it says about its owner.
 
 - **Users** pay only network fees. A premium tier, or a fee based on savings, would reveal who has money.
-- **Wallet teams** pay for integration, updates and support. The code stays open (MIT). Prices will follow our talks with them.
+- **Wallet teams** pay for integration, updates and support. The code stays open (MIT). Prices will follow my talks with them.
 
 This is a plan. The kit is not built yet, and no wallet has agreed.
 
