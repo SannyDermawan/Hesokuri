@@ -132,6 +132,8 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
 .status.ok > .ic { color: #5fd38d; }
 .status.bad { background: #2c0f09; border-color: rgba(255,75,31,.5); }
 .status.bad > .ic { color: #ff9d78; }
+.status em { display: block; font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; }
+.status .do { align-self: center; height: 44px; padding: 0 18px; border-radius: 22px; background: rgba(255,255,255,.12); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; }
 .status .x { color: var(--dim); height: 22px; display: grid; place-items: center; }
 .wl .status .x .ic { width: 16px; height: 16px; }
 .toast { position: fixed; right: 28px; bottom: 28px; width: 400px; z-index: 5; }
@@ -174,16 +176,14 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
 .pane { padding: 32px 0 110px 32px; min-width: 0; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
 .wl .bcard { position: relative; border-radius: 26px; overflow: hidden; min-height: 290px; padding: 28px 30px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(90deg, rgba(20,4,3,.55), rgba(20,4,3,.12) 60%, rgba(20,4,3,0)), url(/wallet/horizon.webp) 72% 50% / cover #2a0a05; }
-.wl .bcard.vault { background: linear-gradient(90deg, rgba(14,3,3,.72), rgba(14,3,3,.3) 55%, rgba(14,3,3,0)), url(/scene/bawah.webp) 0 46% / 134% auto no-repeat #1c0504; }
 .blabel { display: flex; align-items: center; gap: 8px; }
 .wl .blabel h1 { font-size: 18px; font-weight: 700; letter-spacing: 0; }
 .eye2 { width: 36px; height: 36px; display: grid; place-items: center; color: rgba(255,255,255,.8); }
 .bal { font-size: 84px; font-weight: 200; letter-spacing: -.05em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.bal.long { font-size: 66px; }
 .bal.load { animation: blink 1.4s infinite; }
 .wl [hidden] { display: none; }
 .wl .bnote { font-size: 15px; color: rgba(255,255,255,.84); margin-top: 6px; }
-.bbtn { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-.wl .bbtn .pill { height: 44px; background: rgba(14,3,3,.5); }
 .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 34px; }
 .acts button { height: 88px; border-radius: 20px; border: 1px solid var(--ln); background: var(--p); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 0 2px; white-space: nowrap; font-weight: 700; font-size: 15px; transition: background .3s, transform .3s var(--e); }
 .acts button:hover { background: var(--p2); transform: translateY(-2px); }
@@ -201,24 +201,16 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
 .wl .panel { border: 1px solid var(--ln); border-radius: 26px; background: var(--p); padding: 22px; }
 .mine .qr { width: 100%; height: auto; margin: 14px 0; }
 .wl .mine code { font-size: 13px; }
-.panel.move { margin-top: 16px; }
-.panel.move .field { margin-top: 18px; }
 .wl .wide { width: 100%; margin-top: 16px; }
 .dimtxt { color: var(--dim); font-size: 15px; }
 .wl h2 + .dimtxt { margin-top: 10px; }
-.wait { margin-top: 8px; }
-.wait li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--ln); font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
-.wait b { font-size: 17px; color: #fff; }
-.wait span { text-align: right; }
-.how { margin: 12px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.45; color: var(--dim); }
-.how li + li { margin-top: 8px; }
 
 /* one task at a time: send, receive, add money, settings */
 .flow { max-width: 520px; margin-inline: auto; padding-top: 24px; }
 .flow > h2 { margin-top: 34px; }
-.wl .total { margin-top: 26px; padding: 28px; border-radius: 26px; text-align: center; background: linear-gradient(rgba(20,4,3,.5), rgba(20,4,3,.5)), url(/wallet/horizon.webp) 80% 40% / cover #2a0a05; }
-.total span { display: block; font-weight: 700; }
-.total strong { display: block; font-size: 64px; font-weight: 200; letter-spacing: -.05em; line-height: 1.15; }
+.wl .sum { margin: 30px 0 26px; }
+.sum span { display: block; color: var(--dim); font-size: 16px; }
+.sum strong { display: block; font-size: 72px; font-weight: 200; letter-spacing: -.05em; line-height: 1.1; overflow-wrap: anywhere; }
 .wl .facts { margin-top: 12px; }
 .facts > div { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 14px 0; border-bottom: 1px solid var(--ln); font-size: 15px; line-height: 1.45; }
 .facts dt { color: var(--dim); flex: none; }
@@ -306,8 +298,7 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
   .toast { left: 16px; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); width: auto; }
   .wl .bcard { min-height: 220px; padding: 22px; }
   .bal { font-size: 68px; }
-  .wl .bbtn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .wl .bbtn .pill { flex-direction: column; justify-content: center; gap: 5px; height: 66px; padding: 0 4px; border-radius: 18px; font-size: 13px; line-height: 1.15; text-align: center; white-space: normal; }
+  .bal.long { font-size: clamp(40px, 13.5vw, 68px); }
   .acts { gap: 8px; margin-bottom: 28px; }
   .acts button { height: 80px; font-size: 13px; border-radius: 18px; }
   .flow { padding-top: 8px; }
@@ -327,7 +318,6 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
   .pane { padding-inline: 32px; }
   .toast { left: 50%; right: auto; width: 440px; margin-left: -220px; }
 }
-@media (max-width: 600px) { .wl .bcard.vault { background-size: auto, auto 116%; background-position: 0 0, 34% 50%; } }
 @media (max-width: 599px) and (max-height: 700px) { /* small phones, or the keyboard is open */
   .gate-m { padding-top: 20px; }
   .gate.tall .gate-r { height: 25vh; height: 25svh; min-height: 120px; }
@@ -394,6 +384,7 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
   .wlogo { font-size: 18px; gap: 8px; }
   .acts button { font-size: 12px; }
   .bal { font-size: 58px; }
+  .bal.long { font-size: 42px; }
   .money > i, .money input { font-size: 36px; }
 }
 @media print {

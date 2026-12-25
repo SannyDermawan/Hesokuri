@@ -1,0 +1,168 @@
+{
+ "at": "2026-12-25T23:32:14.830Z",
+ "contract": "HesokuriDemo (waits of 2 minutes)",
+ "how": "The real app components and the real client in Node with jsdom, not a browser. The set-aside recovery fee was lowered to 0.0002 test BNB for this run.",
+ "steps": [
+  {
+   "step": "300 added to the everyday balance",
+   "at": "2026-12-25T23:27:30.143Z",
+   "txs": [
+    {
+     "who": "A",
+     "call": "createAccount",
+     "hash": "0x841d16e356e22f8e8f2bf5eb6561832d3fd9d54408ff760ad825a2de8f01614a"
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0xcc74c295d160d4061ea2a6b447aa334d86860244ed77e5efad13c61e1d08108a"
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x239f958e9f624d925301c30db3b034832d724072f794d45f0519b1a6a18c903d"
+    },
+    {
+     "who": "A",
+     "call": "mint",
+     "hash": "0x013dc1d5bdcd3f79bddc7e5a767f61f27b46351665ca138513b8f88a0dd2e302"
+    },
+    {
+     "who": "A",
+     "call": "approve",
+     "hash": "0x4ac195c4e0a38688c1355e32498cfb5c67e35bfdf826f59be733367331aa4426"
+    },
+    {
+     "who": "A",
+     "call": "wrap",
+     "hash": "0x0fb5fc48114b4103d62c48d27dff2c3a1ec0dd456860aee0a7184357bc02fd76"
+    },
+    {
+     "who": "A",
+     "call": "setOperator",
+     "hash": "0x0897bbf379b3a1e74bac6d7685d5790b78fdd9abd88128cc76cdc7d7aa5647e9"
+    },
+    {
+     "who": "A",
+     "call": "deposit",
+     "hash": "0x952e92765111b9473bdc8b82b7515ac3247e5b6aa3a56c1532e8ba46303ef71e"
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x9bc2ba59e3abf1be47817e8238f82f8ee6065600290a507ca09f275f1d0c705a"
+    }
+   ]
+  },
+  {
+   "step": "Opened with the 5 secret words: the same page, $0, and no transaction",
+   "at": "2026-12-25T23:27:40.259Z",
+   "txs": []
+  },
+  {
+   "step": "900 added to the balance behind the 5 secret words",
+   "at": "2026-12-25T23:28:21.770Z",
+   "txs": [
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0xe6d84a1f07bb976c3f1272479a201bde5cdef453302d68505e0761ad8b2039e9"
+    },
+    {
+     "who": "A",
+     "call": "mint",
+     "hash": "0x205111de339a42a9bacbdb330f0500bb3c8f5a9b04d56469c38c853a044db589"
+    },
+    {
+     "who": "A",
+     "call": "approve",
+     "hash": "0xfb94fc1ac1ca14a7071d945e7450366f877c931f01ed813df427b902e7a26992"
+    },
+    {
+     "who": "A",
+     "call": "wrap",
+     "hash": "0xa190adc5c9a3169682054d6804387aad6193e92c2a03d36c95413b0f8131cfbf"
+    },
+    {
+     "who": "A",
+     "call": "setOperator",
+     "hash": "0xa62ee14bddbe2db1886e3ea37181a087a62e270c79cc1aef13ad9899f3a8b970"
+    },
+    {
+     "who": "A",
+     "call": "deposit",
+     "hash": "0x51bd9471075ee5fb4e7d7b6a64474e95233cbc5e45e1378dfbd720c70fb145b3"
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x11e567bc1c7a4dd01c754aa0d567075c935845f932520995f31bcfdf7d6683da"
+    }
+   ]
+  },
+  {
+   "step": "Another address is refused before anything is sent",
+   "at": "2026-12-25T23:28:22.015Z",
+   "txs": []
+  },
+  {
+   "step": "50 sent to the own address, then canceled",
+   "at": "2026-12-25T23:29:07.882Z",
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x58b06a060fa1ca57d5a32a4cc32f4a426ad73233e7b41ec0f1e2e9eb1b2f7a60"
+    },
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x44b5f76cc8cbef43a6ee275fa2411ccd76b3ecf922e0d9a8b2b872f49c711ae2"
+    }
+   ]
+  },
+  {
+   "step": "100 sent to the own address",
+   "at": "2026-12-25T23:29:35.614Z",
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x8c444e220a4734c9913dc0abe37c0aaa946730d34d43c0cb57419d9460caa212"
+    }
+   ]
+  },
+  {
+   "step": "20 moved in from the own address",
+   "at": "2026-12-25T23:30:16.117Z",
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x5be42824ef280259bcecfa51b2018703294f452e0daffefd9578d75073c8ea11"
+    }
+   ]
+  },
+  {
+   "step": "With the PIN: 280, and Activity shows only the everyday entry",
+   "at": "2026-12-25T23:30:20.318Z",
+   "txs": []
+  },
+  {
+   "step": "After the wait and 1 Refresh: 820, so the canceled 50 never left",
+   "at": "2026-12-25T23:32:07.048Z",
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x413fd8b383b4abe4843f6c9f00dc1b618c24fb3845e1208d6a10163a2a1a2e94"
+    }
+   ]
+  },
+  {
+   "step": "With the PIN: 380, so the 100 arrived",
+   "at": "2026-12-25T23:32:14.829Z",
+   "txs": []
+  }
+ ]
+}

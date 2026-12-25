@@ -4,7 +4,7 @@ import { useState, type ReactNode, type RefObject } from "react";
 import { txUrl } from "../../lib/zama/chain";
 import { qrPath, QR_SIZE } from "./qr";
 
-export type Status = { kind: "wait" | "ok" | "bad"; text: string; tx?: string } | null;
+export type Status = { kind: "wait" | "ok" | "bad"; text: string; tx?: string; sub?: string; at?: number } | null;
 
 const ICONS = {
   home: "M4 11 12 4l8 7M6 9.5V20h12V9.5",
@@ -36,12 +36,13 @@ export function Logo({ link }: { link?: boolean }) {
   return link ? <a className="wlogo" href="/"><Mark /></a> : <span className="wlogo"><Mark /></span>;
 }
 
-export function StatusLine({ st, close }: { st: Status; close?: () => void }) {
+export function StatusLine({ st, act, close }: { st: Status; act?: { label: string; go: () => void }; close?: () => void }) {
   if (!st) return null;
   return (
     <div className={`status ${st.kind}`} role="status">
       {st.kind === "wait" ? <i className="spin" /> : <Icon n={st.kind === "ok" ? "check" : "alert"} />}
-      <span>{st.text}{st.tx ? <> <a href={txUrl(st.tx)} target="_blank" rel="noreferrer">View on BscScan</a></> : null}</span>
+      <span>{st.kind === "ok" && !st.tx ? <b>{st.text}</b> : st.text}{st.tx ? <> <a href={txUrl(st.tx)} target="_blank" rel="noreferrer">View on BscScan</a></> : null}{st.sub ? <em>{st.sub}</em> : null}</span>
+      {act ? <button className="do" onClick={act.go}>{act.label}</button> : null}
       {close && st.kind !== "wait" ? <button className="x" aria-label="Dismiss" onClick={close}><Icon n="close" /></button> : null}
     </div>
   );

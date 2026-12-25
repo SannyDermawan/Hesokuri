@@ -6,6 +6,8 @@ Your PIN and your everyday password both open the same small balance. Five secre
 
 **What that looks like:** Leo, an example user, has $250,300 in test money. A robber makes Leo open the wallet, first with the PIN, then with a password. Both show **$300**. The other **$250,000** never appears.
 
+**Every wallet looks the same.** The everyday wallet and the savings wallet have the same screens, buttons and Settings ([picture](#how-it-works)). Only the balance differs. You can even skip the five secret words, and that does not show on the phone or the chain. So Leo can say "I skipped them, this is all I have", and nobody can check.
+
 **Demo video (2:55):** https://youtu.be/aY2FYINFHvY · **Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b)
 
 ![The live demo after tapping PIN: the robber says "Only $300?" and the phone shows a balance of $300](docs/readme/hero.jpg)
@@ -19,7 +21,8 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 | Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 2 minutes |
 | Can the chain tell a savings action from a normal one? | I compared **30 real transactions** of 6 kinds: same input size, same 40 logs in the same order, gas within 60 units |
 | Paying, saving and recovery on testnet | Run on 24 December 2026: a thief with the 12 words is stopped, and a savings move finishes after the demo's 2-minute wait. See [the proof](#proof-a-thief-with-the-recovery-paper-is-stopped) |
-| Tests | 43 contract, trace, key and recovery tests pass. Browser tests are in `e2e/` |
+| Do both wallets look the same? | I compared the page code of 8 screens: home, Send, Review, Receive, Add money, Activity, Settings and the lock screen. Only the amounts and the address I typed differ. A [testnet run](docs/evidence/same-wallet.json) on 25 December 2026 sends, cancels and moves money in both. [What can still differ](#limits) |
+| Tests | 47 contract, trace, key and recovery tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
 ## 4 clicks for judges
@@ -36,7 +39,7 @@ The demo runs on a public account with test money, and its codes are in this rep
 | Zama track criterion | Where to look |
 |---|---|
 | Use case | [The problem](#the-problem), and **Rob both wallets** in the [live demo](https://hesokuri-liart.vercel.app) |
-| Confidentiality design | [How Zama FHE is used](#how-zama-fhe-is-used), [what stays encrypted](#what-stays-encrypted-and-who-can-decrypt-it) and the [trace report](docs/TRACE-REPORT.md) |
+| Confidentiality design | [How Zama FHE is used](#how-zama-fhe-is-used), [what is private and what is public](#what-is-private-and-what-is-public) and the [trace report](docs/TRACE-REPORT.md) |
 | Functionality | [The proof on testnet](#proof-a-thief-with-the-recovery-paper-is-stopped), or make your own wallet at [/app](https://hesokuri-liart.vercel.app/app) (look around for free; sending and adding money need a little free test BNB) |
 | User experience | One PIN for daily use ([screens](#how-it-works)). The [demo](https://hesokuri-liart.vercel.app) needs no wallet |
 | Mainnet readiness | [Run it locally](#run-it-locally), [Limits](#limits) and [Path to mainnet](#path-to-mainnet) |
@@ -88,15 +91,15 @@ These are reports by victims and police, not court findings ([sources](#sources-
 | Everyday password (5 words) | The same balance | When someone says "now the password" |
 | 5 secret words | Savings | Rarely, and alone |
 
-The app picks both sets of words. Anything else gets "Wrong code". Everyday money can go into savings at once. Coming back takes 72 hours.
+The app picks both sets of words. Anything else gets "Wrong code". Everyday money can go into savings at once. Savings can be sent only to your own address, where they arrive as everyday money after 72 hours.
 
 The same robbery, on a normal wallet and on Hesokuri:
 
 ![After the robbery, the normal wallet lost $250,300 and Hesokuri lost $300](docs/readme/same-robbery.jpg)
 
-The wallet app on a phone, with example amounts. The PIN opens the second screen, and nothing on it mentions savings:
+The wallet app on a phone, with example amounts. The PIN opens the second screen and the five secret words open the third:
 
-![Four screens of the wallet app: the PIN lock screen, a home screen with a balance and no word about savings, the savings opened with the five secret words, and the warning that someone used the 12 words](docs/readme/wallet.jpg)
+![Four screens of the wallet app: the PIN lock screen, the home screen with $300, the same home screen with $250,000, and the warning that someone used the 12 words](docs/readme/wallet.jpg)
 
 ```mermaid
 flowchart LR
@@ -121,22 +124,24 @@ Without encryption, a robber needs only your address to see every dollar.
 | Choose everyday or savings in secret when you add money | An encrypted yes or no (`ebool`) | `deposit` |
 | Read savings without leaving a trail | A new one-time key for every action | `act`, step 6 |
 
-**The leak I found.** Zama's gateway publishes every decryption request with the address that asked. My first version had one fixed address for reading savings, so anyone could see when savings were opened. Now every action creates a new one-time key and reads one value with it: the savings if the secret words were right, zero if not. Opening savings leaves the same kind of record as anything else. See the [trace report](docs/TRACE-REPORT.md#opening-savings-the-gateway-check).
+**The leak I found.** Zama's gateway publishes every decryption request with the address that asked. My first version had one fixed address for reading savings, so anyone could see when savings were opened. Now every action creates a new one-time key and reads one value with it: the savings if the secret words were right, zero if not. Reading savings leaves the same kind of record as anything else. See the [trace report](docs/TRACE-REPORT.md#opening-savings-the-gateway-check).
 
-## What stays encrypted, and who can decrypt it
+## What is private, and what is public
 
-| Data | Public? | Who can open it |
-|---|---|---|
-| Everyday balance | No | The everyday key, opened by the PIN or either password |
-| Savings balance | No | Whoever types the five secret words on your phone |
-| Amount sent | No | The sender and the recipient |
-| Moves into and out of savings, and cancels | No | Nobody. They look like any other action |
-| Sender and recipient addresses | **Yes** | Everyone |
-| Time of each transaction | **Yes** | Everyone |
-| Amount you add | No | Nobody. A one-time address puts it in, and its key is thrown away |
-| That money was added, and when | **Yes** | Everyone. Every wallet shows the same $1,000,000 of test dollars being made |
-| That a recovery was asked for, stopped or finished | **Yes** | Everyone. It says nothing about savings |
-| Amount sent to you from an ordinary wallet | **Yes** | Everyone. From another Hesokuri wallet it is hidden |
+| Private | Who can read it |
+|---|---|
+| Everyday balance | The everyday key, opened by the PIN or either password |
+| Savings balance | Whoever types the five secret words on your phone |
+| Amount sent | The sender and the recipient |
+| Moves into and out of savings, and cancels | Nobody. They look like any other action |
+| Amount you add | Nobody. A one-time address puts it in, and its key is thrown away |
+
+| Public | What everyone sees |
+|---|---|
+| Addresses and times | Who sent to whom, and when |
+| Money from an ordinary wallet | The amount too. From another Hesokuri wallet it is hidden |
+| Adding money | That you did it, and when. Every wallet shows the same $1,000,000 of test dollars being made |
+| Recovery | That it was asked for, stopped or finished. It says nothing about savings |
 
 ## How BNB Chain is used
 
@@ -148,7 +153,7 @@ Everything runs on BNB Smart Chain testnet (chain 97).
 | [`HesokuriDemo`](https://testnet.bscscan.com/address/0xDCab49b87138AdFba404890632F18715C99db5B5) | The same code with a 2-minute wait, so you can watch a move finish |
 | [`cUSDCMock`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's confidential test dollar (ERC-7984) |
 
-**How receiving works.** Money from another Hesokuri account lands in your balance at once, and the amount stays hidden. Test dollars from an ordinary wallet, such as MetaMask, show in your balance too, but everyone can see that amount. Your next action puts them to use.
+**How receiving works.** Money from another Hesokuri account lands in your balance at once, and the amount stays hidden. Test dollars from an ordinary wallet, such as MetaMask, show in your balance too. Your next action puts them to use.
 
 ## Why not two PINs?
 
@@ -164,7 +169,7 @@ Ledger can link a [second PIN to hidden accounts](https://www.ledger.com/academy
 
 **Why an everyday password too?** Every wallet shows **Use password**, so a robber will ask for it. You need a harmless answer.
 
-**The cost:** you have more words to remember, and a robber who knows the app can still ask for the other code. Two PINs would not stop that either.
+**The cost:** you have more words to remember.
 
 <sub>* I measured about 0.26 seconds per guess on one core (Argon2id, 64 MiB, 3 passes) and assumed 8 cores. Faster hardware needs less time.</sub>
 
@@ -194,14 +199,15 @@ Every part answers one attack or one mistake.
 | What could go wrong | What Hesokuri does about it |
 |---|---|
 | A robber looks for a second wallet | **One address for both balances.** A vault with its own address would show that there is a vault |
-| He searches the phone's storage | **Three sealed boxes of equal size**, whether you use savings or not |
+| He searches the phone's storage | **Three sealed boxes and a sealed note, always the same size**, whether you use savings or not. Every opening rewrites the whole note |
 | He watches the blockchain | **One kind of action.** Sending, moving savings, cancelling and Refresh all call `act`, with every amount encrypted |
 | He reads your history | **The activity list shows only everyday payments.** It says that it is not complete, and never mentions savings |
 | He makes you move the savings | **A 72-hour wait**, fixed in the code. Nobody can shorten it, not even me |
-| He sees how much you added | **The amount is hidden, on testnet only.** Every wallet makes the same $1,000,000 of test dollars in public and puts in an encrypted part |
+| He sees how much you added | **The amount is hidden**, for now [only with test money](#limits) |
 | You put the phone down unlocked | **It locks itself** after 5 minutes |
 | He keeps your phone | **The phone has its own random key.** It is not made from your 12 recovery words, so those words can cut the phone off |
 | Your money for fees is on the lost phone | **The recovery fee is set aside** at your first action, at an address that only the 12 words control |
+| Someone puts the 12 words into MetaMask | **Your balance does not appear there.** If it did, whoever finds the paper could see and take everything at once, and the 72 hours and the five secret words would protect nothing |
 | He looks for the 12 words on the phone | **They are shown once and never stored.** They exist only on your paper |
 | You learn the rules too late | **Three short questions** before a new wallet opens: a stolen phone, lost words, a robber at the door |
 
@@ -210,7 +216,7 @@ Every part answers one attack or one mistake.
 Hesokuri protects money, not people. It cannot stop violence. These are the limits that matter most. [Every limit I know about](https://hesokuri-liart.vercel.app/limits) is on the site.
 
 **What no app can solve**
-- **He can keep asking.** A robber who knows you are rich, or knows this app, can ask for a second password. You cannot prove that there is none.
+- **He can keep asking.** A robber who knows you are rich, or knows this app, can ask for a second password. He cannot check your answer, but you cannot prove it either. Two PINs would not stop that.
 - **More than 72 hours.** If someone gets your five secret words and holds you for longer, you can lose the savings.
 - **Seven days without looking.** If a thief has your paper and you do not open the wallet for 7 days, the thief gets it. There is no notification while the app is closed.
 - **Paper and words together.** Whoever has both can take the wallet at once.
@@ -219,13 +225,14 @@ Hesokuri protects money, not people. It cannot stop violence. These are the limi
 - **The everyday balance can be lost.** Keep only what you can afford to lose there, for example about $2,000.
 - **You wait 72 hours too.** A fast way out for you is a fast way out for a robber.
 - **Mixing up the two sets shows the savings.** The app cannot warn you, because a warning would be a sign. The savings still wait 72 hours, and you can cancel.
-- **Without the five words, you cannot stop a thief** who has your paper. The app lets you skip them.
+- **Without the five words, you cannot stop a thief** who has your paper. That is the price of skipping them.
 - **New paper counts after 7 days.** Until then the old paper still works together with the five words, so that a robber with your phone cannot shut you out.
 
 **What this version does not do yet**
 - **It has not been audited**, and it runs only on testnet.
 - **The PIN can be guessed** by someone who copies the phone's storage. That is why it opens only the everyday balance.
-- **Hidden deposits work only with test money.** Every wallet makes the same $1,000,000 of free test dollars in public. On mainnet, the amount that someone turns private would show.
+- **Hidden deposits work only with test money.** Those are free to make. On mainnet, the amount would show when dollars are locked in and when they come out ([the plan](#path-to-mainnet)).
+- **The two wallets look the same but do not act the same.** Savings can be sent only to your own address, and after such a send the app shows the time left. A robber who makes you send money can notice that.
 - **Patterns can show.** Transaction times are public, and money that came from savings is missing from the Activity list.
 - **A move can take longer than 72 hours** after many actions, because each action finishes at most four requests. Press Refresh again.
 - **Money from an ordinary wallet waits at your phone's address** until your next action. If the phone is lost before that, the paper cannot bring it back.
@@ -236,7 +243,7 @@ Hesokuri protects money, not people. It cannot stop violence. These are the limi
 1. Try this version in more browsers and on real phones, and run a savings move with the full 72-hour wait on testnet.
 2. Get an independent audit of `HesokuriCore` and of how the app handles keys.
 3. Run a private pilot on testnet with about 10 people whose wealth is public: founders, speakers, traders.
-4. Move to BNB Chain mainnet. Zama's [core contracts are already there](https://docs.zama.org/protocol/addresses/mainnet/core). A confidential stablecoin is not: Zama's [token list](https://docs.zama.org/protocol/addresses/mainnet/apps) had none there on 23 December 2026.
+4. Move to BNB Chain mainnet. Zama's [core contracts are already there](https://docs.zama.org/protocol/addresses/mainnet/core), but no private dollar: Zama's [list](https://docs.zama.org/protocol/addresses/mainnet/apps) has private USDT and USDC only on Ethereum (checked 26 December 2026). I plan to add one the way Zama does it there, with a wrapper that follows the ERC-7984 standard. You lock 100 USDT in a contract and get 100 private dollars, and you can swap them back at any time. It needs no money from me, because the locked USDT backs every private dollar.
 5. Build the integration kit and offer it to existing wallets.
 
 ## Business model: a savings slot for every wallet
@@ -304,4 +311,4 @@ Leo is an example character, not one of these victims.
 
 ## License and credits
 
-Code: MIT ([LICENSE](LICENSE)). Built with [Zama FHEVM](https://docs.zama.org/protocol) (BSD-3-Clause-Clear), hash-wasm, @noble/hashes and @noble/ciphers. Font: [Mulish](https://fonts.google.com/specimen/Mulish), SIL Open Font License 1.1. Word list: [EFF Large Wordlist](https://www.eff.org/dice), CC BY 3.0 US. Scenes modelled and rendered in Blender.
+Code: MIT ([LICENSE](LICENSE)). Built with [Zama FHEVM](https://docs.zama.org/protocol) (BSD-3-Clause-Clear), hash-wasm, @noble/hashes, @noble/ciphers and @noble/curves. Font: [Mulish](https://fonts.google.com/specimen/Mulish), SIL Open Font License 1.1. Word list: [EFF Large Wordlist](https://www.eff.org/dice), CC BY 3.0 US. Scenes modelled and rendered in Blender.
