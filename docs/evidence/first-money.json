@@ -1,0 +1,273 @@
+{
+ "at": "2026-12-26T02:06:12.104Z",
+ "contract": "HesokuriDemo (waits of 2 minutes)",
+ "how": "The real app components, the real client and the real /api/gift route in Node with jsdom, not a browser. In this run a new wallet got 0.003 test BNB. The site gives 0.006.",
+ "steps": [
+  {
+   "step": "A new wallet is filled by itself after 77 seconds",
+   "gas": 3755257,
+   "left": 0.002149,
+   "txs": [
+    {
+     "who": "A",
+     "call": "createAccount",
+     "hash": "0x55651c4b2b45d6dda357344cb758a6986830c3b67473e78bfe0a20d797db6f76",
+     "gas": 696645,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x3a0dabee1ae5cf9b069227f3afccc3a6969ee47663eb2ececb37815149b2fd0b",
+     "gas": 21000,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0xc1fd1468b351bef0e736b5e4be29aa25b1d17f8039a833908573e25f26253c7f",
+     "gas": 21000,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "mint",
+     "hash": "0x53f0c18b99b407eaf2b90d0f65fff777d428c4d435684136f57ccf64c1e83657",
+     "gas": 52587,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "approve",
+     "hash": "0xe498bb7d3b9076d6702a5ed2ed8497415330c5547102a85ba0087b24f9a370a0",
+     "gas": 46904,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "wrap",
+     "hash": "0x2e4188a4655c141c9c7f3e1a6c5562a5202668860615d223e257fc9ef6d12597",
+     "gas": 374973,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "setOperator",
+     "hash": "0x73053c5b63bbc29a2fad34bd5563744a35f9abfa92a44583244e7352ce3add5b",
+     "gas": 51174,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "deposit",
+     "hash": "0x545e40646b94a6328131c50a37d5b09b8772bf23e8715baccde15302202684cc",
+     "gas": 1233989,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "deposit",
+     "hash": "0xca5c09488289f5f68ef9b48af19928f9e86e18e97d84a1311650bd0d37010e1c",
+     "gas": 1235985,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x5d36b180e0034d650a696fe266b23a7b4a84f600198d6603209a7c5878aeb107",
+     "gas": 21000,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "step": "A wallet without the 5 secret words is filled the same way after 77 seconds",
+   "gas": 3755273,
+   "left": 0.002149,
+   "txs": [
+    {
+     "who": "B",
+     "call": "createAccount",
+     "hash": "0x91c9b8accd72011996347e66655c411f8b31ce5d31961e888e5f559f5a0897fb",
+     "gas": 696669,
+     "ok": true
+    },
+    {
+     "who": "B",
+     "call": "send tBNB",
+     "hash": "0xf49572ace311000cba96389ca13094237662dc95c75e6749743a801a35ef1774",
+     "gas": 21000,
+     "ok": true
+    },
+    {
+     "who": "B",
+     "call": "send tBNB",
+     "hash": "0x22bb72d983f33e402662604021bb399183557cf88269c8d59ff0ae540e1ff19b",
+     "gas": 21000,
+     "ok": true
+    },
+    {
+     "who": "B",
+     "call": "mint",
+     "hash": "0x183ee05621817618e24ef664f0bdb0ead69869e10782906876b9b9c0571b79a6",
+     "gas": 52587,
+     "ok": true
+    },
+    {
+     "who": "B",
+     "call": "approve",
+     "hash": "0xdbdcf3ce60f76f70bdd7452988ad17b4c4d60aa29f802fe7c7cf088f933f1067",
+     "gas": 46904,
+     "ok": true
+    },
+    {
+     "who": "B",
+     "call": "wrap",
+     "hash": "0x922f786bb6f8fc9627f3bf94d0cb248f2a320ea5c1974d390783ef47dc9c8270",
+     "gas": 374973,
+     "ok": true
+    },
+    {
+     "who": "B",
+     "call": "setOperator",
+     "hash": "0xf75621f0e7b76b7ba9072417ff18393b5b28d8e4e92cd8b9cb0f30c34f09cc19",
+     "gas": 51174,
+     "ok": true
+    },
+    {
+     "who": "B",
+     "call": "deposit",
+     "hash": "0x743319f2aded33b4fa5d36c20954d99ebc76bba80ef46a067d1267ea4734d7b1",
+     "gas": 1233977,
+     "ok": true
+    },
+    {
+     "who": "B",
+     "call": "deposit",
+     "hash": "0x326883a7d5c89e1790c011f16952d5f6166cb41e134cbe02a7adb6db60abd62b",
+     "gas": 1235989,
+     "ok": true
+    },
+    {
+     "who": "B",
+     "call": "send tBNB",
+     "hash": "0x815073e9dacdcbebd529bcc4dd326a716c91e58eda2204ee1f89f2e01e0fb763",
+     "gas": 21000,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "step": "With the 5 secret words: 100 to the own address, starts to wait",
+   "gas": 1193898,
+   "left": 0.002006,
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0xda91162b59b2b627638d2821614749cf24cab51f6df0ac19a7fd17ecaebc7de7",
+     "gas": 1193898,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "step": "20 to another Hesokuri wallet",
+   "gas": 1175114,
+   "left": 0.001865,
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0xc1ecab6a11e3dda14d685d7ab8ff1a02817705b0e9b7c93c228844ad58fa373a",
+     "gas": 1175114,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "step": "Refresh",
+   "gas": 1162002,
+   "left": 0.001726,
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x0def07a2b3d30ac157b2ffd7fdc6ece2f94e784e7905564d1321ff044352d1c0",
+     "gas": 1162002,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "step": "Heaviest case: 10 to an ordinary wallet, after 50 came in from outside and with every waiting move due",
+   "gas": 4642434,
+   "left": 0.001169,
+   "txs": [
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0xc50f9ddbaea54fec4e043f1ed2fb4e942983287da96fc2468ffe651b89931df2",
+     "gas": 21000,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "approve",
+     "hash": "0xe6503d6ed1012f0a91351e468a9b68a3de07944abba46eabc14af467ea37c7a9",
+     "gas": 46904,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "wrap",
+     "hash": "0xc90d7be2f33cea9fabf7f2f5db219b67d0a4211e8c291ab2ed10aaf0ed10b231",
+     "gas": 374973,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "setOperator",
+     "hash": "0x677668be2f18295740d568cf3db32bf4b3dcec21aaaba4455624b199aa8e40c9",
+     "gas": 51174,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "deposit",
+     "hash": "0x1823084589f0487c4a1bd22ca85387224b16bcfb298ecdb76ac6beb4694b217d",
+     "gas": 1235941,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0xb75243bb64a78706c3cd346845e10c852c39ac34a11367332fb3e970a56cc3af",
+     "gas": 2046804,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "unwrap",
+     "hash": "0x9c98a4ee79beef5c0e1b2cab985aed7bd1bdac8175fbb717a6c787cbaa06c273",
+     "gas": 418973,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "finalizeUnwrap",
+     "hash": "0x82ffc66e87c70dd8cf78dcfdab010543b56ff14627ca597810c050d2de5767c2",
+     "gas": 425665,
+     "ok": true
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0xce5f6eb5cbdf1e31605e56d00e75de5a834ba8c66781c400100dc99013b9d470",
+     "gas": 21000,
+     "ok": true
+    }
+   ]
+  }
+ ]
+}
