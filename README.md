@@ -153,7 +153,7 @@ One PIN for the small balance and one for the vault would be easier to remember.
 | Time to try them all, my estimate* | About 9 hours | Billions of years |
 | What he learns | Whether a vault exists, and its code | The PIN and the small balance |
 
-Ledger can link a [second PIN to hidden accounts](https://www.ledger.com/academy/passphrase-an-advanced-security-feature), but its device [resets after three wrong tries](https://www.ledger.com/academy/topics/security/ledger-pin-code-what-you-need-to-know). A browser cannot do that.
+A hardware wallet can safely put hidden accounts behind a second PIN, because the device itself wipes after a few wrong tries. A browser cannot do that.
 
 **Why 5 everyday words too?** Every wallet shows **Use 5 words**, so a robber will ask for them. You need a harmless answer.
 
