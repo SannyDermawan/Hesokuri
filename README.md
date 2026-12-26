@@ -6,7 +6,7 @@ Your PIN and your everyday password both open the same small balance. Five secre
 
 **What that looks like:** Leo, an example user, has $250,300 in test money. A robber makes Leo open the wallet, first with the PIN, then with a password. Both show **$300**. The other **$250,000** never appears.
 
-**Every wallet looks the same.** The everyday wallet and the savings wallet have the same screens, buttons and Settings ([picture](#how-it-works)). Only the balance differs. You can even skip the five secret words, and that does not show on the phone or the chain. So Leo can say "I skipped them, this is all I have", and nobody can check.
+**Every wallet looks the same.** The everyday wallet and the savings wallet have the same screens, buttons and Settings ([picture](#how-it-works)). Only the balance differs. You can even skip the five secret words, and that does not show on the phone or the chain.
 
 **Demo video (2:55):** https://youtu.be/aY2FYINFHvY · **Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b)
 
@@ -66,22 +66,18 @@ All 29 transactions of the first run are in [docs/evidence/recovery-v3.json](doc
 
 ## The problem
 
-In July 2026, a man in Bali reported being held for about 30 hours and beaten until he gave up the password to his crypto account ([BaliNews](https://balinewsid.com/russian-national-alleges-kidnapping-assault-and-forced-crypto-account-access-in-bali/), [Hey Bali](https://heybali.info/news/russian-national-says-he-was-kidnapped-in-bali-and-forced-to-hand-over-crypto-credentials/)). I found four cases like this in Bali since December 2024.
+In July 2026, a man in Bali reported being held for about 30 hours and beaten until he gave up the password to his crypto account ([BaliNews](https://balinewsid.com/russian-national-alleges-kidnapping-assault-and-forced-crypto-account-access-in-bali/), [Hey Bali](https://heybali.info/news/russian-national-says-he-was-kidnapped-in-bali-and-forced-to-hand-over-crypto-credentials/)). I found four cases like this in Bali since December 2024. These are reports by victims and police, not court findings ([sources](#sources-opened-23-december-2026)).
 
 Worldwide, [CertiK](https://www.certik.com/blog/intel3d-wrench-h1-2026) verified **52 physical attacks on crypto holders in the first half of 2026**, with about **$124.1 million at stake**, up from $10.5 million a year earlier.
 
 **Who it is for:** people whose crypto wealth is known or easy to guess, such as founders, speakers and traders.
 
-An ordinary wallet has one door. Once it is open, everything is visible, in the app and on the blockchain.
+**Leo has 10 wallets in MetaMask. One of them holds almost all his money.**
 
-| What happens | What Hesokuri does | What can still go wrong |
-|---|---|---|
-| You are forced to unlock your phone | The PIN and the everyday password open the same $300, and the screen never mentions savings | A robber who knows the app can ask for a second password |
-| You are forced to send money now | Only the everyday balance can be sent at once | You can lose the everyday balance |
-| You are held for hours | Savings move only 72 hours after a request | Held for longer than that, you can lose the savings |
-| Your phone is taken | 12 words on paper and your five secret words cut it off ([the whole story](#what-if-the-phone-or-the-paper-is-stolen)) | You can lose the everyday money before you do that |
-
-These are reports by victims and police, not court findings ([sources](#sources-opened-23-december-2026)).
+1. **The robber checks every wallet.** In MetaMask, he opens all 10 and finds the big one. In Hesokuri, Leo has one wallet. It opens with a small balance, and nothing on the screen says there is more.
+2. **Leo hides the big wallet.** He keeps its 12 words on paper or in his head, and shows only the other 9. This can work, but if someone gets those 12 words, the money is gone at once. In Hesokuri, a thief with Leo's phone and 5 secret words still has to wait 72 hours, and Leo can cancel.
+3. **The robber knows Leo is rich.** He forces Leo until he gives up the 12 words, and Leo loses everything. In Hesokuri, Leo can say he skipped the secret words, and the robber cannot check. If Leo has to give them, his savings still cannot move for 72 hours.
+4. **The robber saw Leo's money on the blockchain.** With an ordinary wallet, anyone can look up the balance. The robber says "I know this wallet is yours", and Leo cannot deny it. In Hesokuri, the balance is hidden, so looking up Leo's address does not show how much he has. One limit: if the robber was already watching Leo's old wallet, he can see the money go into Hesokuri. Even then, the savings cannot move for 72 hours.
 
 ## How it works
 
@@ -111,8 +107,6 @@ flowchart LR
 ```
 
 ## How Zama FHE is used
-
-Without encryption, a robber needs only your address to see every dollar.
 
 | Need | FHE feature | Code |
 |---|---|---|
