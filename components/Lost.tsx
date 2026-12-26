@@ -87,7 +87,7 @@ export default function Lost() {
           <div className={`dev${back ? " found" : ""}`}>
             <div className="dt"><Pad /><b>{p.head}</b></div>
             <ul className="sum">{key(1, <Paper />, "12 words", "on paper")}{key(2, <Head />, "5 secret words", "kept apart")}{key(3, <Phone />, "New keys", "for all of it")}</ul>
-            <p>The network fee for this was set aside at the first action.</p>
+            <p>The network fee for this was set aside when the account was opened.</p>
           </div>
           <div className="who"><img src={`/scene/robber-phone${back || on ? "" : "-try"}.webp`} alt={back ? "The robber holds Leo’s locked phone and scratches his head." : "The robber taps on Leo’s phone."} loading="lazy" /></div>
           <p className="say" key={p.say}>{p.say}</p>

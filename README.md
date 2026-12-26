@@ -72,12 +72,12 @@ Worldwide, [CertiK](https://www.certik.com/blog/intel3d-wrench-h1-2026) verified
 
 **Who it is for:** people whose crypto wealth is known or easy to guess, such as founders, speakers and traders.
 
-**Leo has 10 wallets in MetaMask. One of them holds almost all his money.**
+**Leo has 10 ordinary crypto wallets. One holds almost all his money.**
 
-1. **The robber checks every wallet.** In MetaMask, he opens all 10 and finds the big one. In Hesokuri, Leo has one wallet. It opens with a small balance, and nothing on the screen says there is more.
-2. **Leo hides the big wallet.** He keeps its 12 words on paper or in his head, and shows only the other 9. This can work, but if someone gets those 12 words, the money is gone at once. In Hesokuri, a thief with Leo's phone and 5 secret words still has to wait 72 hours, and Leo can cancel.
-3. **The robber knows Leo is rich.** He forces Leo until he gives up the 12 words, and Leo loses everything. In Hesokuri, Leo can say he skipped the secret words, and the robber cannot check. If Leo has to give them, his savings still cannot move for 72 hours.
-4. **The robber saw Leo's money on the blockchain.** With an ordinary wallet, anyone can look up the balance. The robber says "I know this wallet is yours", and Leo cannot deny it. In Hesokuri, the balance is hidden, so looking up Leo's address does not show how much he has. One limit: if the robber was already watching Leo's old wallet, he can see the money go into Hesokuri. Even then, the savings cannot move for 72 hours.
+1. **The robber checks them all.** He opens all 10 and finds the big one. Hesokuri opens with a small balance and shows no sign of more.
+2. **Leo hides the big wallet.** He writes its 12 words on paper and removes it from his phone. But if the robber finds that paper, he can take all the money right away. In Hesokuri, even with Leo's phone and his 5 secret words, the robber has to wait 72 hours. Leo can cancel before then.
+3. **The robber knows Leo is rich.** He sees only small balances, so he says: "You have more. Give me the words." With an ordinary wallet, Leo gives them and loses everything. With Hesokuri, Leo can answer: "This is all I have. I never set up secret words." Some users really do skip them, so the robber cannot tell if Leo is lying.
+4. **The robber looked Leo up on the blockchain.** With an ordinary wallet, anyone can see how much Leo has. With Hesokuri, the balance is hidden. The robber can only see money that Leo moves in from his old wallet, not how much he has now. If that money is in savings, the 72 hours protect it too.
 
 ## How it works
 
@@ -147,7 +147,7 @@ Everything runs on BNB Smart Chain testnet (chain 97).
 | [`HesokuriDemo`](https://testnet.bscscan.com/address/0xDCab49b87138AdFba404890632F18715C99db5B5) | The same code with a 2-minute wait, so you can watch a move finish |
 | [`cUSDCMock`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's confidential test dollar (ERC-7984) |
 
-**How money moves in and out.** Between Hesokuri accounts, money lands in the other balance at once. Test dollars from an ordinary wallet show in your balance too, and your next action puts them to use. To an ordinary wallet, you press Send as usual. The app sees what kind of address it is, turns the private dollars back into ordinary ones, and they arrive ready to use. On testnet that took 41 seconds and about 2.3 million gas, against 1.4 million for a private send ([all transactions](docs/evidence/send-ordinary.json)).
+**How money moves in and out.** A new wallet opens its account on the chain by itself, as soon as it holds a little test BNB. Until then it counts as an ordinary wallet. Between Hesokuri accounts, money lands in the other balance at once. Test dollars from an ordinary wallet show in your balance too, and your next action puts them to use. To an ordinary wallet, you press Send as usual. The app sees what kind of address it is, turns the private dollars back into ordinary ones, and they arrive ready to use. On testnet that took 41 seconds and about 2.3 million gas, against 1.4 million for a private send ([all transactions](docs/evidence/send-ordinary.json)).
 
 ## Why not two PINs?
 
@@ -200,7 +200,7 @@ Every part answers one attack or one mistake.
 | He sees how much you added | **The amount is hidden**, for now [only with test money](#limits) |
 | You put the phone down unlocked | **It locks itself** after 5 minutes |
 | He keeps your phone | **The phone has its own random key.** It is not made from your 12 recovery words, so those words can cut the phone off |
-| Your money for fees is on the lost phone | **The recovery fee is set aside** at your first action, at an address that only the 12 words control |
+| Your money for fees is on the lost phone | **The recovery fee is set aside** when your account opens, at an address that only the 12 words control |
 | Someone puts the 12 words into MetaMask | **Your balance does not appear there.** If it did, whoever finds the paper could see and take everything at once, and the 72 hours and the five secret words would protect nothing |
 | He looks for the 12 words on the phone | **They are shown once and never stored.** They exist only on your paper |
 | You learn the rules too late | **Three short questions** before a new wallet opens: a stolen phone, lost words, a robber at the door |

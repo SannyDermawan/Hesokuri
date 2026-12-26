@@ -30,7 +30,7 @@ const LIMITS: [string, string, string][] = [
   ["You lose the phone right after someone paid you from outside Hesokuri", "Money from an ordinary wallet waits at the phone's address until your next action. The recovery sheet cannot bring that part back. Money from another Hesokuri wallet is safe at once", "Press Refresh after you receive a larger amount"],
   ["Test dollars to or from an ordinary wallet, such as MetaMask", "They work, but everyone can see that amount and both addresses", "Use Hesokuri wallets on both sides"],
   ["You lose the phone in the middle of a send to an ordinary wallet", "It takes several steps. If only the app closes, it goes on by itself the next time. If the phone is gone in the few seconds after the money left your balance, that amount is lost", "Keep the app open until it says that the money was sent"],
-  ["A new wallet that has done nothing yet", "It exists only on that device. The recovery sheet works after its first action", "Do one action before you rely on the sheet"],
+  ["A new wallet without any test BNB", "It exists only on that device. The recovery sheet does not work yet, and everyone can see the amounts sent to it, also from Hesokuri wallets", "Send it a little test BNB and open it once. The account then opens by itself"],
   ["It depends on Zama's network and the stablecoin issuer", "Openly acknowledged", "Do not keep everything in one place"],
   ["Not audited", "Test network only", "Do not use real money"],
 ];

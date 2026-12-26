@@ -244,7 +244,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
   useEffect(() => { setSets((x) => x ?? generateTwoSets()); }, []);
 
   const toWords = () => { if (!isValidPin(pin)) return setErr("Use exactly 6 digits for the PIN."); setErr(""); setStep(1); };
-  // Making a wallet costs nothing and sends no transaction. The account is opened on the chain by the first action.
+  // Making a wallet costs nothing and sends no transaction. The account is opened on the chain when the first test BNB is there.
   // The secret words are gone by then, so their tag is encrypted now and waits on the device in that form.
   const prepare = async () => {
     const { encrypt } = await lib();
@@ -441,7 +441,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
       const r = await pc.waitForTransactionReceipt({ hash }); if (r.status === "success") { spared.current = true; setRescue(has + RESERVE); }
     } catch { /* never stops the action itself */ }
   }, [C, me, s.keys.phoneKey]);
-  /** The account number. The first action opens the account on the chain. */
+  /** The account number. Opens the account on the chain if there is none yet. */
   const open = useCallback(async (say?: (t: string) => void): Promise<bigint> => {
     const w = wref.current;
     const { walletFor, pc, gasPrice } = await lib();
@@ -460,6 +460,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
     const { pending: _, ...rest } = w; wref.current = { ...rest, accountId: String(id) }; kref.current(wref.current); await spare(id);
     return id;
   }, [C, me, s.keys, spare]);
+  const enrollRef = useRef<(b: bigint | null) => Promise<void>>(async () => {});
   const fold = useRef<(id: bigint) => Promise<void>>(async () => {});
   const raw = useAct(s, onDaily, turn, open, fold);
   /** One action. With the 5 secret words its peek also shows the balance behind them. */
@@ -596,9 +597,18 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   useEffect(() => {
     if (!ready && !wref.current.asked) return;
     let stop = false, t: ReturnType<typeof setTimeout>;
-    const tick = async () => { await readFee(); if (wref.current.asked) await readDaily().catch(() => {}); else { await readRec().catch(() => {}); if (await moved().catch(() => false)) await readDaily().catch(() => {}); await look().catch(() => {}); resume(); } if (!stop) t = setTimeout(tick, 12_000); };
+    const tick = async () => { const b = await readFee(); if (wref.current.asked) await readDaily().catch(() => {}); else { await readRec().catch(() => {}); if (await moved().catch(() => false)) await readDaily().catch(() => {}); await look().catch(() => {}); resume(); enrollRef.current(b); } if (!stop) t = setTimeout(tick, 12_000); };
     tick(); return () => { stop = true; clearTimeout(t); };
   }, [ready, look, readFee, readRec, readDaily, moved, resume]);
+
+  // A new wallet opens its account by itself, once, as soon as there is enough test BNB. Until then the wallets of others cannot
+  // tell it from an ordinary one, and what they send shows its amount. Nothing here depends on the code that was typed.
+  const tried = useRef(0);
+  const enroll = useCallback(async (b: bigint | null) => {
+    if (!wref.current.pending || b === null || b < LOW + RESERVE + RESCUE || Date.now() - tried.current < 60_000) return;
+    tried.current = Date.now(); try { await turn(async () => { if (wref.current.pending) await fold.current(await open()); }); } catch { /* tried again later, or with the first action */ }
+  }, [open, turn]);
+  enrollRef.current = enroll;
 
   // reread: deposits read the balance themselves; actions (act) already decrypt daily in useAct.
   const run: Run = async (label, f, after, reread = true) => {
@@ -616,7 +626,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   const began = useRef(false), firstRef = useRef(() => {}); firstRef.current = () => { began.current = true; act({}).catch(() => setLost(true)); };
   const first = s.secret !== null && sav === null && ready && !poor && !rec?.claimAt && !s.wallet.asked; // while the 12 words were used, nothing is sent
   useEffect(() => { if (!first || began.current) return; const t = setTimeout(() => firstRef.current(), 2000 + Math.random() * 6000); return () => clearTimeout(t); }, [first]);
-  const note = !inc && fresh ? <p className="warn calm"><Icon n="eye" /><span>Look around, nothing here costs anything. Your first action opens your account on BNB testnet, and from then on your recovery sheet works too, with its fee already set aside.</span></p>
+  const note = !inc && fresh ? <p className="warn calm"><Icon n="eye" /><span>Look around, nothing here costs anything. When a little test BNB arrives, your account opens by itself. From then on your recovery sheet works, with its fee already set aside, and other Hesokuri wallets can pay you in private.</span></p>
     : poor ? <p className="warn"><Icon n="alert" /><span>Your test BNB is almost gone, and every action needs a little. <button className="link" onClick={() => setNeed({ go: () => {} })}>Get more, free</button></span></p> : null;
   const finishAsk = () => run("Finish", () => turn(async () => {
     const { walletFor, pc, gasPrice } = await lib();
@@ -633,7 +643,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
       if (s.secret) { const { hash } = await act({ move: amt }); return { hash, text: `${usd(amt)} is on its way.`, at: Date.now() + await delayOf(C) * 1000 }; }
       if (plain) return { hash: "", text: await sendOut(to, amt, say) };
       const { hash } = await act({ to, amount: amt }); write({ k: "send", v: String(amt), to }); return { hash, text: `Sent ${usd(amt)}.` }; }, home, false))} />
-    : view === "receive" ? <Receive me={me} back={() => go("home")} deposit={() => go("deposit")} got={inc} />
+    : view === "receive" ? <Receive me={me} fresh={fresh} back={() => go("home")} deposit={() => go("deposit")} got={inc} />
     : view === "deposit" ? <Deposit s={s} busy={busy} back={() => go("home")} done={home} run={run} mine={s.secret ? daily === null ? null : daily + inc : inc} pull={(v) => paid(() => run("Add money", async () => (await act(s.secret ? { save: v } : {})).hash, home, false))} added={(v) => { if (s.secret && noteRef.current) jot({ ...noteRef.current, bal: String(BigInt(noteRef.current.bal) + v) }); else { jot(); if (s.secret) firstRef.current(); } }} paid={paid} turn={turn} open={open} fee={fee} write={write} />
     : view === "activity" ? <Activity log={log} waits={waits} older={older} busy={busy} stop={stopAll} />
     : view === "settings" ? <Settings me={me} C={C} demo={demo} recover={() => recover(fresh ? null : { keys: s.keys, wallet: wref.current })} mins={mins} pick={(n) => { localStorage.setItem(IDLE, String(n)); setMins(n); }} rescue={fresh ? 0n : rescue} paper={() => paid(() => { if (rec) setStopping(true); })} fresh={fresh} rec={rec} />
@@ -800,13 +810,14 @@ function Send({ me, own, busy, poor, daily, back, go }: { me: string; own: boole
   );
 }
 
-function Receive({ me, got, back, deposit }: { me: string; got: bigint; back: () => void; deposit: () => void }) {
+function Receive({ me, fresh, got, back, deposit }: { fresh: boolean; me: string; got: bigint; back: () => void; deposit: () => void }) {
   return (
     <div className="flow">
       <Head title="Receive" back={back}>Give this address to anyone who pays you in test dollars.</Head>
       <div className="panel qrbig"><Qr address={me} /><code>{me}</code><Copy text={me} /></div>
       <ul className="plain">
         <li>Receiving is free. You need no test BNB, and what they send arrives by itself.{got ? ` ${usd(got)} has arrived.` : ""}</li>
+        {fresh ? <li>To receive in private, send a little test BNB here first. Your account then opens by itself.</li> : null}
         <li>From another Hesokuri wallet the amount is private. From an ordinary wallet, such as MetaMask, everyone can see it.</li>
         <li>BNB testnet only. This address takes test USDC, and test BNB for fees.</li>
         <li>After you use your recovery sheet on a new phone, your address changes. Tell people.</li>
@@ -983,7 +994,7 @@ function Recover({ own, onDone, back }: { own: Own | null; onDone: (w: StoredWal
     setErr(""); setBusy(true);
     try {
       const addr = privateKeyToAccount(got.key).address, f = (await Promise.all([find("HesokuriDemo", addr), find("Hesokuri", addr)])).filter((x) => x !== null);
-      if (!f.length) return setErr("The words are fine, but no wallet on BNB testnet uses them. A new wallet can be found after its first action, and a sheet stops working once a newer one has replaced it.");
+      if (!f.length) return setErr("The words are fine, but no wallet on BNB testnet uses them. A new wallet can be found once it has opened its account, and a sheet stops working once a newer one has replaced it.");
       const ok = f.filter((x) => x.id > 0n); if (!ok.length) return setErr("This sheet is new and does not count yet. Use the one before it, or wait until this one takes over.");
       if (box.current) box.current.value = ""; setN(0); setKey(got.key); setAt(ok[0]);
       if (ok.length > 1) setBoth(ok); else go(1);
