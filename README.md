@@ -22,7 +22,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 | Can the chain tell a savings action from a normal one? | I compared **30 real transactions** of 6 kinds: same input size, same 40 logs in the same order, gas within 60 units |
 | Paying, saving and recovery on testnet | Run on 24 December 2026: a thief with the 12 backup words is stopped, and a savings move finishes after the demo's 2-minute wait. See [the proof](#proof-a-thief-with-the-recovery-paper-is-stopped) |
 | Do both wallets look the same? | I compared the page code of 8 screens: home, Send, Review, Receive, Add money, Activity, Settings and the lock screen. Only the amounts and the address I typed differ. A [testnet run](docs/evidence/same-wallet.json) on 25 December 2026 sends, cancels and moves money in both. [What can still differ](#limits) |
-| Tests | 62 contract, trace, key, recovery and gift tests pass. Browser tests are in `e2e/` |
+| Tests | 63 contract, trace, key, recovery and gift tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
 ## 4 clicks for judges
@@ -147,7 +147,7 @@ Everything runs on BNB Smart Chain testnet (chain 97).
 | [`HesokuriDemo`](https://testnet.bscscan.com/address/0xDCab49b87138AdFba404890632F18715C99db5B5) | The same code with a 2-minute wait, so you can watch a move finish |
 | [`cUSDCMock`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's confidential test dollar (ERC-7984) |
 
-**How money moves in and out.** On testnet, a new wallet gets its first test BNB from us ([`/api/gift`](app/api/gift/route.ts), 15 wallets a day), opens its account by itself, and puts in $300 to spend and $5,000 in savings. Every wallet does the same, also one that skipped the 5 secret words, so it tells nobody who has savings ([all transactions](docs/evidence/first-money.json)). Until the account is open it counts as an ordinary wallet. Between Hesokuri accounts, money lands in the other balance at once. Test dollars from an ordinary wallet show in your balance too, and your next action puts them to use. To an ordinary wallet, you press Send as usual. The app sees what kind of address it is, turns the private dollars back into ordinary ones, and they arrive ready to use. On testnet that took 41 seconds and about 2.3 million gas, against 1.4 million for a private send ([all transactions](docs/evidence/send-ordinary.json)).
+**How money moves in and out.** On testnet, a new wallet gets its first test BNB from us ([`/api/gift`](app/api/gift/route.ts), 15 wallets a day), opens its account by itself, and gets $300 to spend and $5,000 in savings, while you write down your backup words. Every wallet gets the same, also one that skipped the 5 secret words, so it tells nobody who has savings ([all transactions](docs/evidence/first-money.json)). Until the account is open it counts as an ordinary wallet. Between Hesokuri accounts, money lands in the other balance at once. Test dollars from an ordinary wallet show in your balance too, and your next action puts them to use. To an ordinary wallet, you press Send as usual. The app sees what kind of address it is, turns the private dollars back into ordinary ones, and they arrive ready to use. On testnet that took 41 seconds and about 2.3 million gas, against 1.4 million for a private send ([all transactions](docs/evidence/send-ordinary.json)).
 
 ## Why not two PINs?
 

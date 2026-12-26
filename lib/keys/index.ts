@@ -30,7 +30,7 @@ export type StoredWallet = {
   // waits here: public addresses, a proof by the recovery key, and the tag, already encrypted. It looks the same with or
   // without secret words.
   pending?: { rec: Hex; recProof: Hex; words: Hex; tag: Hex; proof: Hex };
-  gift?: true; // the first test dollars are still to come. The same for every new wallet
+  gift?: true; // the first test money is still to come. The same for every new wallet
   // Asked for with the 12 words alone. These codes start to count when that request is finished on the chain.
   asked?: { readyAt: number };
 };
@@ -115,8 +115,6 @@ export function randomSavingsSlot(): Savings {
 }
 
 /** A fresh one-time key that may read the peek of a single action. */
-/** The one-time address of the first test dollars. Made from the phone key, so that a closed app can go on where it stopped. */
-export const giftKeyOf = (phoneKey: Hex): Hex => toPrivateKey(hexToBytes(phoneKey), "hesokuri/v3/gift");
 export function newPeekKey(): Hex {
   return toPrivateKey(randomBytes(32), "hesokuri/v1/peek");
 }
