@@ -7,7 +7,7 @@ import { localSigner } from "./localSigner";
 import { bscTestnet, sepolia } from "viem/chains";
 import { BSC_RPC, SEPOLIA_RPC } from "./chain";
 
-export const pc = createPublicClient({ chain: bscTestnet, transport: http(BSC_RPC) });
+export const pc = createPublicClient({ chain: bscTestnet, transport: http(BSC_RPC), pollingInterval: 1000 });
 export const walletFor = (pk: Hex) => createWalletClient({ account: privateKeyToAccount(pk), chain: bscTestnet, transport: http(BSC_RPC) });
 
 let clientP: Promise<any> | null = null;

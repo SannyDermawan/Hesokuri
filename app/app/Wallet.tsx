@@ -14,14 +14,15 @@ import deploy from "../../deployments/bscTestnet.json";
 import { CUSDC, USDC, hesokuriAbi, tokenAbi, addrUrl } from "../../lib/zama/chain";
 import {
   generateTwoSets, normalizeWords, deriveSavings, randomSavingsSlot, newDailyKeys, makeBoxes, openWallet,
-  isValidPin, randomSalt, randomTag, newPeekKey, WRONG_CODE, type StoredWallet, type DailyKeys, type Savings,
+  isValidPin, randomSalt, randomTag, newPeekKey, giftKeyOf, WRONG_CODE, type StoredWallet, type DailyKeys, type Savings,
 } from "../../lib/keys";
 import { openOuts, sealOuts, type Out } from "../../lib/keys/out";
 import { openLog, sealLog, type Entry, type Log } from "../../lib/keys/log";
-import { mixNote, noteInside, openOutside, readNote, sealNote, settle, type Note } from "../../lib/keys/note";
+import { mixNote, noteInside, openOutside, readNote, refillNote, sealNote, settle, type Note } from "../../lib/keys/note";
 import { newRecoveryPhrase, readSheet, recoveryKeyOf, type SheetError } from "../../lib/keys/recovery";
 import { proveRecovery, signKeys, signPaper } from "../../lib/keys/sign";
 import { captionOf, practiceSays } from "../../lib/create";
+import { DAILY, SAVINGS } from "../../lib/gift";
 import { LOW, RESCUE, RESERVE, enough } from "../../lib/fees";
 import { USD, parseUsd } from "../../lib/usd";
 import { Choice, Copy, Gate, Head, Icon, Logo, PinBox, Qr, SheetBox, StatusLine, WordList, WordsBox, short, type Art, type IconName, type Status } from "./ui";
@@ -31,7 +32,7 @@ const CONTRACTS: Record<Which, `0x${string}`> = { Hesokuri: (deploy as any).Heso
 const STORE = "hesokuri.wallet.v1", NEXT = "hesokuri.next.v1"; // NEXT: new codes on the same phone that wait for a request of the 12 words to finish
 const POOL = 1_000_000n * USD; // made in public by every Add money, whatever the amount
 const LOGS = "hesokuri.activity.v1", NOTE = "hesokuri.note.v1", OUTS = "hesokuri.out.v1", IDLE = "hesokuri.autolock";
-const FAUCET = "https://www.bnbchain.org/en/testnet-faucet";
+const FAUCET = "https://t.me/bnbchain_official_bot"; // the website asks for real BNB first, this bot does not
 
 type Session = { keys: DailyKeys; wallet: StoredWallet; secret: Savings | null }; // secret: opened with the secret words
 type Own = { keys: DailyKeys; wallet: StoredWallet }; // the open wallet that a recovery on the same phone starts from
@@ -208,7 +209,7 @@ const EverydayWords = ({ words }: { words: string[] }) => <>
 const SecretWords = ({ words }: { words: string[] }) => <>
   <Head title="Your 5 secret words">The wallet made these too. They look like the everyday ones and go in the same box, but they open your savings. Type them only when you are alone.</Head>
   <WordList words={words} />
-  <ul className="plain"><li>Write them on their own paper. Never keep it with your recovery sheet: together they open everything.</li><li>Do not write what they are for. We never store them.</li><li>The wallet looks the same with every code. You know your savings by the amount, and what you send from them goes to your own address first, after the wait.</li><li>They also stop anyone who finds your recovery sheet.</li></ul>
+  <ul className="plain"><li>Write them on their own paper. Never keep it with your recovery sheet: together they open everything.</li><li>Do not write what they are for. We never store them.</li><li>The wallet looks the same with every code. You know your savings by the amount, and what you send from them goes to your own address first, after the wait.</li><li>They also stop anyone who finds your recovery sheet.</li><li>So that you can try them, $5,000 of test money goes behind them.</li></ul>
 </>;
 
 const CREATE_ART: Art[] = ["robber", "robber", "savings", "sea", "vault", "vault", "sea"];
@@ -243,7 +244,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
     const slot = secret === null ? randomSavingsSlot() : await deriveSavings(secret, keys.salt);
     const { encryptedValues, inputProof } = await encrypt(C, phoneAddr, [{ type: "euint128", value: slot.tag }]);
     const wraps = await makeBoxes({ pin, everyday, secret, savings: slot, salt: keys.salt, keys: keys.daily });
-    const w: StoredWallet = { v: 3, chainId: 97, contract: C, accountId: "0", salt: keys.salt, wraps, pending: { rec: rec.current.addr, recProof: await rec.current.proof(C), words: privateKeyToAccount(slot.wordsKey).address, tag: encryptedValues[0], proof: inputProof } };
+    const w: StoredWallet = { v: 3, chainId: 97, contract: C, accountId: "0", salt: keys.salt, wraps, gift: true, pending: { rec: rec.current.addr, recProof: await rec.current.proof(C), words: privateKeyToAccount(slot.wordsKey).address, tag: encryptedValues[0], proof: inputProof } };
     return { w };
   };
   const start = () => { prep.current = prepare(); prep.current.catch(() => {}); };
@@ -414,7 +415,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   /** Every opening and every action writes the whole note in a new form, whichever code opened the wallet. */
   const jot = useCallback((n?: Note) => {
     if (n && s.secret) { noteRef.current = n; setNote2(n); inside.current = noteInside(n, s.secret.wordsKey); }
-    else inside.current = mixNote(inside.current!);
+    else inside.current = n ? refillNote(inside.current!, n) : mixNote(inside.current!);
     try { localStorage.setItem(NOTE, sealNote(inside.current!, s.keys.dailyViewerKey)); } catch { /* full or blocked: the next opening reads the chain */ }
   }, [s.keys.dailyViewerKey, s.secret]);
   useEffect(() => { jot(); }, [jot]);
@@ -434,11 +435,26 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
       const r = await pc.waitForTransactionReceipt({ hash }); if (r.status === "success") { spared.current = true; setRescue(has + RESERVE); }
     } catch { /* never stops the action itself */ }
   }, [C, me, s.keys.phoneKey]);
+  const acts = useRef(0), spent = useCallback((v: bigint) => setDaily((d) => (d === null ? d : d > v ? d - v : 0n)), []);
+  /** The first test dollars: $300 to spend and $5,000 behind the 5 secret words. Every wallet gets both, also one that skipped the
+   *  words, so nothing here or on the chain tells them apart. It comes before any other action, so the note still says zero. */
+  const fill = useCallback(async (id: bigint, say?: (t: string) => void) => {
+    if (!wref.current.gift) return;
+    const { pc } = await lib(), key = giftKeyOf(s.keys.phoneKey), one = privateKeyToAccount(key).address;
+    const [begun, mine, theirs] = await Promise.all([pc.getTransactionCount({ address: one }), pc.getBalance({ address: me }), pc.getBalance({ address: one })]);
+    if (begun || theirs || mine >= 2n * LOW) { // with less, what there is stays for the owner's own actions, and there is Add money
+      say?.("adding your first test money, only this once.");
+      const p = pouring.get(key) ?? pour(C, id, s.keys.phoneKey, key, [[DAILY, false], [SAVINGS, true]]); pouring.set(key, p); // it goes on after a lock
+      try { await p; } finally { pouring.delete(key); }
+      write({ k: "add", v: String(DAILY) }); acts.current++; spent(-DAILY); jot({ bal: String(SAVINGS), waits: [], old: "0" });
+    }
+    const { gift: _, ...rest } = wref.current; wref.current = rest; kref.current(rest);
+  }, [C, jot, me, s.keys.phoneKey, spent, write]);
   /** The account number. Opens the account on the chain if there is none yet. */
   const open = useCallback(async (say?: (t: string) => void): Promise<bigint> => {
     const w = wref.current;
     const { walletFor, pc, gasPrice } = await lib();
-    if (!w.pending) { const id = BigInt(w.accountId); await spare(id); return id; }
+    if (!w.pending) { const id = BigInt(w.accountId); await spare(id); await fill(id, say); return id; }
     const find = () => pc.readContract({ address: C, abi: hesokuriAbi, functionName: "accountOfPhoneKey", args: [me] }) as Promise<bigint>;
     let id = await find();
     if (id === 0n) {
@@ -450,12 +466,11 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
       for (let i = 0; i < 6 && id === 0n; i++) { if (i) await new Promise((ok) => setTimeout(ok, 1500)); id = await find(); }
       if (id === 0n) throw new Error("no account");
     }
-    const { pending: _, ...rest } = w; wref.current = { ...rest, accountId: String(id) }; kref.current(wref.current); await spare(id);
+    const { pending: _, ...rest } = w; wref.current = { ...rest, accountId: String(id) }; kref.current(wref.current); await spare(id); await fill(id, say);
     return id;
-  }, [C, me, s.keys, spare]);
+  }, [C, me, s.keys, spare, fill]);
   const enrollRef = useRef<(b: bigint | null) => Promise<void>>(async () => {});
   const fold = useRef<(id: bigint) => Promise<void>>(async () => {});
-  const acts = useRef(0), spent = useCallback((v: bigint) => setDaily((d) => (d === null ? d : d > v ? d - v : 0n)), []);
   const raw = useAct(s, onDaily, turn, open, fold, acts, spent);
   /** One action. With the 5 secret words its peek also shows the balance behind them. */
   const act = useCallback(async (o: Omit<Parameters<typeof raw>[0], "tag">) => {
@@ -599,10 +614,16 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   // tell it from an ordinary one, and what they send shows its amount. Nothing here depends on the code that was typed.
   const tried = useRef(0);
   const enroll = useCallback(async (b: bigint | null) => {
-    if (!wref.current.pending || b === null || !enough(b, true) || Date.now() - tried.current < 60_000) return;
-    tried.current = Date.now(); try { await turn(async () => { if (wref.current.pending) await fold.current(await open()); }); } catch { /* tried again later, or with the first action */ }
-  }, [open, turn]);
+    const w = wref.current; if (!(w.pending ? b !== null && enough(b, true) : w.gift) || Date.now() - tried.current < 60_000) return;
+    tried.current = Date.now(); try { await turn(async () => { if (wref.current.pending || wref.current.gift) await fold.current(await open()); }); readDaily().catch(() => {}); } catch { /* tried again later, or with the first action */ }
+  }, [open, turn, readDaily]);
   enrollRef.current = enroll;
+  // An address that never had test BNB gets the first bit from us. The server decides, and it may have none left.
+  const [none, setNone] = useState(false), begged = useRef(false);
+  useEffect(() => {
+    if (fee !== 0n || begged.current) return; begged.current = true;
+    fetch("/api/gift", { method: "POST", body: JSON.stringify({ to: me }) }).then(async (r) => { if (!r.ok) return setNone(true); enrollRef.current(await readFee()); }).catch(() => setNone(true));
+  }, [fee, me, readFee]);
 
   // reread: deposits read the balance themselves; actions (act) already decrypt daily in useAct.
   const run: Run = async (label, f, after, reread = true) => {
@@ -620,7 +641,8 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   const began = useRef(false), firstRef = useRef(() => {}); firstRef.current = () => { began.current = true; act({}).catch(() => setLost(true)); };
   const first = s.secret !== null && sav === null && ready && !poor && !rec?.claimAt && !s.wallet.asked; // while the 12 words were used, nothing is sent
   useEffect(() => { if (!first || began.current) return; const t = setTimeout(() => firstRef.current(), 2000 + Math.random() * 6000); return () => clearTimeout(t); }, [first]);
-  const note = !inc && fresh ? <p className="warn calm"><Icon n="eye" /><span>Look around, nothing here costs anything. When a little test BNB arrives, your account opens by itself. From then on your recovery sheet works, with its fee already set aside, and other Hesokuri wallets can pay you in private.</span></p>
+  const note = (fresh || s.wallet.gift) && !(none && poor) ? <p className="warn calm"><i className="spin" /><span>Your first test money is on its way: a little test BNB for fees, and test dollars to try everything with. It takes about a minute. Look around meanwhile.</span></p>
+    : !inc && fresh ? <p className="warn calm"><Icon n="eye" /><span>We have no free test BNB to give right now. You can look around, or <button className="link" onClick={() => setNeed({ go: () => {} })}>get some yourself</button>. When a little test BNB arrives, your account opens by itself. From then on your recovery sheet works, with its fee already set aside, and other Hesokuri wallets can pay you in private.</span></p>
     : poor ? <p className="warn"><Icon n="alert" /><span>Your test BNB is almost gone, and every action needs a little. <button className="link" onClick={() => setNeed({ go: () => {} })}>Get more, free</button></span></p> : null;
   const finishAsk = () => run("Finish", () => turn(async () => {
     const { walletFor, pc, gasPrice } = await lib();
@@ -734,6 +756,34 @@ const delays: Record<string, number> = {};
 /** How long the contract holds a move, in seconds. */
 async function delayOf(C: Hex) { const { pc } = await lib(); return (delays[C] ??= Number(await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "delay" }))); }
 
+const pouring = new Map<Hex, Promise<Hex>>();
+/** Makes test dollars and puts them in. Doing that shows an amount to everyone, so the public part is the same for every wallet and
+ *  every time: a one-time address makes POOL dollars. How many of them it then puts in, and into which balance, is encrypted.
+ *  With the same `key` it goes on where it stopped: every step is one transaction, so their number says what is done. */
+async function pour(C: Hex, id: bigint, phoneKey: Hex, key: Hex, puts: [v: bigint, toSavings: boolean][], say?: (t: string) => void): Promise<Hex> {
+  const { encrypt, walletFor, pc, gasPrice } = await lib(), wc = walletFor(key), one = privateKeyToAccount(key).address, me = privateKeyToAccount(phoneKey).address;
+  const wait = async (hash: Hex) => { const r = await pc.waitForTransactionReceipt({ hash }); if (r.status !== "success") throw Object.assign(new Error("reverted"), { hash }); return hash; };
+  const GAS = { mint: 90_000n, approve: 70_000n, wrap: 600_000n, operator: 80_000n, deposit: 1_700_000n, back: 21_000n };
+  const [from, gp, has] = await Promise.all([pc.getTransactionCount({ address: one }), gasPrice(), pc.getBalance({ address: one })]);
+  const sealed = puts.map(([v, toSavings], i) => { if (from > 4 + i) return null; const e = encrypt(C, one, [{ type: "euint64", value: v }, { type: "ebool", value: toSavings }]); e.catch(() => {}); return e; }); // the slow part, meanwhile
+  if (!from && !has) {
+    const value = (Object.values(GAS).reduce((x, y) => x + y, 0n) + GAS.deposit * BigInt(puts.length - 1)) * gp;
+    say?.("step 1 of 3, paying the network fee."); await wait(await walletFor(phoneKey).sendTransaction({ to: one, value, gasPrice: gp }));
+  }
+  const steps: ((nonce: number) => Promise<Hex>)[] = [
+    (nonce) => { say?.("step 2 of 3, making test dollars and turning them into private dollars."); return wc.writeContract({ address: USDC, abi: tokenAbi, functionName: "mint", args: [one, POOL], gas: GAS.mint, gasPrice: gp, nonce }); },
+    (nonce) => wc.writeContract({ address: USDC, abi: tokenAbi, functionName: "approve", args: [CUSDC, POOL], gas: GAS.approve, gasPrice: gp, nonce }),
+    (nonce) => wc.writeContract({ address: CUSDC, abi: tokenAbi, functionName: "wrap", args: [one, POOL], gas: GAS.wrap, gasPrice: gp, nonce }),
+    (nonce) => wc.writeContract({ address: CUSDC, abi: tokenAbi, functionName: "setOperator", args: [C, 2 ** 40], gas: GAS.operator, gasPrice: gp, nonce }),
+    ...sealed.map((x) => async (nonce: number) => { say?.("step 3 of 3, adding your amount, encrypted."); const { encryptedValues: e, inputProof } = (await x)!; return wc.writeContract({ address: C, abi: hesokuriAbi, functionName: "deposit", args: [id, e[0], e[1], inputProof], gas: GAS.deposit, gasPrice: gp, nonce }); }),
+  ];
+  let last: Hex = "0x";
+  for (let i = from; i < steps.length; i++) last = await wait(await steps[i](i));
+  // What is left of the fee goes back. Nothing depends on it.
+  try { const left = await pc.getBalance({ address: one }) - GAS.back * gp; if (left > 0n) await wc.sendTransaction({ to: me, value: left, gas: GAS.back, gasPrice: gp }); } catch { /* only small change */ }
+  return last;
+}
+
 /** Lets the Hesokuri contract take private dollars from this address. Needed once per address. */
 async function allow(pk: Hex, C: `0x${string}`) {
   const { walletFor, pc, gasPrice } = await lib(); const me = privateKeyToAccount(pk).address;
@@ -748,7 +798,7 @@ function Fund({ me, fee, fresh, read, back, next }: { me: string; fee: bigint | 
   const ok = fee !== null && enough(fee, fresh);
   return (
     <div className="flow">
-      <Head title="Get test BNB" back={back}>Sending and adding money have a small network fee, paid in test BNB. Receiving does not. Test BNB is free and has no value. Get about 0.01 tBNB from the <a className="link" href={FAUCET} target="_blank" rel="noreferrer">official faucet</a>, sent to this address.</Head>
+      <Head title="Get test BNB" back={back}>Sending and adding money have a small network fee, paid in test BNB. Receiving does not. A new wallet gets some by itself. If nothing arrives, ask BNB Chain&apos;s free <a className="link" href={FAUCET} target="_blank" rel="noreferrer">Telegram bot</a> for some, sent to this address. It has no value.</Head>
       <div className="fund"><Qr address={me} /><div><code className="addr">{me}</code><Copy text={me} /></div></div>
       <p className={`arrive${ok ? " in" : ""}`}><i className={ok ? "dotok" : "spin"} />{ok ? `It arrived. You have ${bnb(fee)}.` : `You have ${bnb(fee)}. Waiting for more to arrive.`}</p>
       <div className="row2"><button className="pill out" onClick={back}>Later</button><button className="pill hot" disabled={!ok} onClick={next}>Continue</button></div>
@@ -874,28 +924,8 @@ function Deposit({ s, busy, back, done, run, paid, turn, open, fee, write, mine,
     if (from === "own") { if (mine === null || v > mine) return setErr("There is not that much at your address."); setErr(""); return pull(v); }
     if (v > POOL) return setErr(`The most you can add at once is ${usd(POOL)}.`); setErr("");
     paid(() => run("Add money", (say) => turn(async () => {
-      // Making test dollars and turning them into private ones shows an amount to everyone. So the public part is the same
-      // for every wallet and every time: a one-time address makes POOL dollars. How many of them it then puts in, and into
-      // which balance, is encrypted, and its key is thrown away, so nobody can look it up later, not even with this phone.
-      const { encrypt, walletFor, pc, gasPrice } = await lib(); const C = s.wallet.contract;
-      const id = await open(say); const gp = await gasPrice(), key = newPeekKey(), one = privateKeyToAccount(key).address, wc = walletFor(key);
-      const wait = async (h: Hex) => { const r = await pc.waitForTransactionReceipt({ hash: h }); if (r.status !== "success") throw Object.assign(new Error("reverted"), { hash: h }); };
-      const GAS = { mint: 90_000n, approve: 70_000n, wrap: 600_000n, operator: 80_000n, deposit: 1_700_000n, back: 21_000n };
-      const sealed = encrypt(C, one, [{ type: "euint64", value: v }, { type: "ebool", value: toSav }]); sealed.catch(() => {}); // the slow part, meanwhile
-      say("step 1 of 3, paying the network fee.");
-      await wait(await walletFor(s.keys.phoneKey).sendTransaction({ to: one, value: Object.values(GAS).reduce((x, y) => x + y, 0n) * gp, gasPrice: gp }));
-      say("step 2 of 3, making test dollars and turning them into private dollars.");
-      await wait(await wc.writeContract({ address: USDC, abi: tokenAbi, functionName: "mint", args: [one, POOL], gas: GAS.mint, gasPrice: gp }));
-      await wait(await wc.writeContract({ address: USDC, abi: tokenAbi, functionName: "approve", args: [CUSDC, POOL], gas: GAS.approve, gasPrice: gp }));
-      await wait(await wc.writeContract({ address: CUSDC, abi: tokenAbi, functionName: "wrap", args: [one, POOL], gas: GAS.wrap, gasPrice: gp }));
-      await wait(await wc.writeContract({ address: CUSDC, abi: tokenAbi, functionName: "setOperator", args: [C, 2 ** 40], gas: GAS.operator, gasPrice: gp }));
-      say("step 3 of 3, adding your amount, encrypted.");
-      const { encryptedValues: e, inputProof } = await sealed;
-      const h = await wc.writeContract({ address: C, abi: hesokuriAbi, functionName: "deposit", args: [id, e[0], e[1], inputProof], gas: GAS.deposit, gasPrice: gp });
-      await wait(h); if (!toSav) write({ k: "add", v: String(v) }); added(v);
-      // What is left of the fee goes back. Nothing depends on it.
-      try { const left = await pc.getBalance({ address: one }) - GAS.back * gp; if (left > 0n) await wc.sendTransaction({ to: me, value: left, gas: GAS.back, gasPrice: gp }); } catch { /* only small change */ }
-      return h;
+      const hash = await pour(s.wallet.contract, await open(say), s.keys.phoneKey, newPeekKey(), [[v, toSav]], say); // nobody keeps this key, so nobody can look the amount up
+      if (!toSav) write({ k: "add", v: String(v) }); added(v); return hash;
     }), done));
   };
   return (

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { openOuts, sealOuts } from "../lib/keys/out.js";
-import { mixNote, noteInside, openOutside, readNote, sealNote, settle, type Note } from "../lib/keys/note.js";
+import { mixNote, noteInside, openOutside, readNote, refillNote, sealNote, settle, type Note } from "../lib/keys/note.js";
 
 const W = `0x${"11".repeat(32)}` as const, X = `0x${"22".repeat(32)}` as const, D = `0x${"33".repeat(32)}` as const;
 const n: Note = { bal: "250000000000", old: "4", waits: Array.from({ length: 19 }, (_, i) => ({ v: String(i * 1_000_000), slot: String(i + 5), at: 1_800_000_000 + i })) };
@@ -18,6 +18,10 @@ test("a note that was used, one that was not and one without words look alike", 
   const parts = (x: Uint8Array) => Array.from({ length: x.length / 33 }, (_, i) => Buffer.from(x.slice(i * 33, i * 33 + 33)).toString("hex"));
   assert.equal(new Set([a, b, none, c].flatMap(parts)).size, parts(a).length * 4); // no part stays the same
   assert.equal(sealNote(a, D).length, sealNote(c, D).length); assert.deepEqual(openOutside(sealNote(a, D), D), a); assert.equal(openOutside(sealNote(a, D), X), null);
+});
+test("a note can be filled without the words, only its own words read it, and one without words looks the same", () => {
+  const a = refillNote(mixNote(noteInside({ bal: "0", waits: [], old: "0" }, W)), n), none = refillNote(noteInside(null, null), n);
+  assert.deepEqual(readNote(a, W), n); assert.deepEqual(readNote(mixNote(a), W), n); assert.equal(readNote(a, X), null); assert.equal(readNote(none, W), null); assert.equal(a.length, none.length);
 });
 test("sends leave the note in order, and one that is not covered moves nothing", () => {
   const w = (v: string, slot: string) => ({ v, slot, at: 0 });

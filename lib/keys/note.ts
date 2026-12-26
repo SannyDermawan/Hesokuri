@@ -52,6 +52,12 @@ export function noteInside(note: Note | null, wordsKey: Hex | null): Uint8Array 
   for (let i = 0; i < BLOCKS; i++) { const r = rnd(); out.push(pointOf(b.slice(i * DATA, (i + 1) * DATA)).add(Y.multiply(r)), G.multiply(r)); }
   return put(out);
 }
+/** Other content for the same words, without the words: the first pair is their key. Over random points it stays unreadable. */
+export function refillNote(inside: Uint8Array, note: Note): Uint8Array {
+  const [y, g] = take(inside), b = pack(note), s = rnd(), out = [y.multiply(s), g.multiply(s)];
+  for (let i = 0; i < BLOCKS; i++) { const r = rnd(); out.push(pointOf(b.slice(i * DATA, (i + 1) * DATA)).add(y.multiply(r)), g.multiply(r)); }
+  return put(out);
+}
 /** The same content in a new form. Needs no key. */
 export function mixNote(inside: Uint8Array): Uint8Array {
   const p = take(inside), [y, g] = p, s = rnd(), out = [y.multiply(s), g.multiply(s)];

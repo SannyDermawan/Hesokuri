@@ -58,7 +58,8 @@ test("create, add money, send, two sets of words, move after 2 min, cancel, reco
   await fund((await page.locator("code.addr").innerText()).trim(), "0.01");
   await page.getByRole("button", { name: "Continue" }).click({ timeout: 60_000 });
   await done(page, "deposit 500");
-  await expect(bal(page)).toHaveText("$500", { timeout: 120_000 });
+  // every new wallet first puts in $300 to spend and $5,000 in savings
+  await expect(bal(page)).toHaveText("$800", { timeout: 120_000 });
 
   // Send 50 to the recovery address (any address works)
   await page.getByRole("button", { name: "Send" }).click();
@@ -67,17 +68,17 @@ test("create, add money, send, two sets of words, move after 2 min, cancel, reco
   await page.getByRole("button", { name: "Review" }).click();
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.locator(".toast")).toContainText("Sent $50.", { timeout: 240_000 });
-  await expect(bal(page)).toHaveText("$450", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$750", { timeout: 120_000 });
 
   // The robber: a wrong PIN, the PIN, then "use 5 words". The everyday words show the same balance.
   await page.getByRole("button", { name: "Lock" }).click();
   await pin(page, "000000");
   await expect(page.locator(".err[role=alert]")).toHaveText("Wrong code");
   await pin(page, "135790");
-  await expect(bal(page)).toHaveText("$450", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$750", { timeout: 120_000 });
   await page.getByRole("button", { name: "Lock" }).click();
   await password(page, everyday);
-  await expect(bal(page)).toHaveText("$450", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$750", { timeout: 120_000 });
   expect(await page.locator(".wl").innerText()).not.toMatch(/saving|secret|everyday|hour/i);
   const same = async () => (await page.locator(".wl").innerHTML()).replace(/\$[\d,.]+/g, "$X");
   const home = await same();
@@ -96,18 +97,18 @@ test("create, add money, send, two sets of words, move after 2 min, cancel, reco
     await expect(page.locator(".toast")).toContainText(`$${amount} is on its way.`, { timeout: 240_000 });
   };
   await password(page, secret);
-  await expect(bal(page)).toHaveText("$0", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$5,000", { timeout: 120_000 });
   expect(await same()).toBe(home);
   await page.getByRole("button", { name: "Add money" }).click();
   await page.getByLabel("Amount of test money").fill("2000");
   await page.getByRole("button", { name: "Add money" }).click();
   await done(page, "add 2000");
-  await expect(bal(page)).toHaveText("$2,000", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$7,000", { timeout: 120_000 });
   await sendOwn("300");
   await page.waitForTimeout(130_000);
   // Every action writes a slot and at most four ready ones settle per action, oldest first.
   for (let i = 1; i <= 3; i++) await refresh(page, `refresh ${i} after 2 min`);
-  await expect(bal(page)).toHaveText("$1,700", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$6,700", { timeout: 120_000 });
 
   // Send 500, then cancel; after 2 minutes nothing moves
   await sendOwn("500");
@@ -115,7 +116,7 @@ test("create, add money, send, two sets of words, move after 2 min, cancel, reco
   await expect(page.locator(".toast")).toContainText("Canceled.", { timeout: 240_000 });
   await page.waitForTimeout(130_000);
   for (let i = 1; i <= 3; i++) await refresh(page, `refresh ${i} after cancel`);
-  await expect(bal(page)).toHaveText("$1,700", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$6,700", { timeout: 120_000 });
 
   // Everyday money goes in at once, from the own address
   await page.getByRole("button", { name: "Add money" }).click();
@@ -123,12 +124,12 @@ test("create, add money, send, two sets of words, move after 2 min, cancel, reco
   await page.getByLabel("Amount of test money").fill("100");
   await page.getByRole("button", { name: "Add money" }).click();
   await done(page, "put 100 in");
-  await expect(bal(page)).toHaveText("$1,800", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$6,800", { timeout: 120_000 });
   await page.getByRole("button", { name: "Lock" }).click();
   await pin(page, "135790");
-  await expect(bal(page)).toHaveText("$650", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$950", { timeout: 120_000 });
   await page.getByRole("button", { name: "Activity" }).click();
-  expect(await page.locator(".pane").innerText()).not.toMatch(/On the way|2,000|300|1,800/);
+  expect(await page.locator(".pane").innerText()).not.toMatch(/On the way|2,000|6,800/);
 
   // Recovery sheet: new phone keys, new PIN, two new sets of words
   await page.getByRole("button", { name: "Lock" }).click();
@@ -148,7 +149,7 @@ test("create, add money, send, two sets of words, move after 2 min, cancel, reco
   await page.getByRole("button", { name: "Lock out old phone" }).click();
   await expect(page.locator(".status.ok")).toContainText("old phone is cut off", { timeout: 240_000 });
   txs.push({ step: "recover", tx: (await page.locator(".status.ok a").getAttribute("href")) ?? "" });
-  await expect(bal(page)).toHaveText("$650", { timeout: 120_000 });
+  await expect(bal(page)).toHaveText("$950", { timeout: 120_000 });
 
   // The old codes stop working
   await page.getByRole("button", { name: "Lock" }).click();
