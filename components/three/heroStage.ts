@@ -1,7 +1,7 @@
 // The hero story, in four beats:
 //  all : the robber runs in along the pier and points at Leo. Leo jumps and puts his hands up.
 //  pin : Leo types his PIN and turns the phone round: $300. The robber leans in to look.
-//  pw  : "Now the password!" Leo types his everyday 5 words. Same $300. The robber stamps, grabs the $300 and it lands in his sack.
+//  pw  : "Now the 5 words!" Leo types his everyday 5 words. Same $300. The robber stamps, grabs the $300 and it lands in his sack.
 //  w   : he leaves. Leo types the 5 secret words, the sea opens in front of the pier, and the safe under it lights up.
 import * as THREE from "three";
 import { person, clothes, gait, clamp, damp, smooth, span, type Pose } from "./people";
@@ -46,7 +46,7 @@ export function createHero(canvas: HTMLCanvasElement, onFirstFrame: () => void) 
     // what the phone shows right now
     const typed = beat === "pin" ? Math.floor(clamp((tb - .35) / .16, 0, 6)) : beat === "pw" ? Math.floor(clamp((tb - 1.5) / .17, 0, 5)) : beat === "w" ? Math.floor(clamp((tb - 1.9) / .34, 0, 5)) : 0;
     const of = beat === "pin" ? 6 : 5, done = beat === "pin" ? tb > 1.55 : beat === "pw" ? tb > 2.45 : beat === "w" ? tb > 3.85 : false;
-    const label = beat === "pin" ? "PIN" : beat === "pw" ? "Everyday password" : "5 secret words", val = beat === "all" ? "" : money[beat], hot = beat === "w";
+    const label = beat === "pin" ? "PIN" : beat === "pw" ? "5 everyday words" : "5 secret words", val = beat === "all" ? "" : money[beat], hot = beat === "w";
     const spent = beat === "pw" && paid;
     card.on = beat !== "all" && (beat === "pin" ? tb > .15 : beat === "pw" ? tb > 1.4 && !(paid && tb > 5) : tb > 1.6 && tb < 5.1);
     card.draw([beat, typed, done, val, spent].join(), (x, W) => {
@@ -58,7 +58,7 @@ export function createHero(canvas: HTMLCanvasElement, onFirstFrame: () => void) 
     });
     const x = ps.getContext("2d")!, key = [beat, typed, done, val, tb > 1.4].join(); if ((ps as any).k !== key) { (ps as any).k = key; x.fillStyle = "#fff1e8"; x.fillRect(0, 0, 128, 256); x.fillStyle = "#1a0604"; x.textAlign = "center"; font(x, 700, 17); x.fillText(done ? "Balance" : beat === "all" ? "Hesokuri" : label, 64, 74); if (done) { font(x, 800, val.length > 6 ? 27 : 46); x.fillText(val, 64, 138); } else if (beat !== "all") dots(x, typed, of, 64, 128, of > 6 ? 11 : 18, of > 6 ? 4 : 6, "#1a0604", "rgba(26,6,4,.2)"); pt.needsUpdate = true; }
     // the robber's words
-    const line = beat === "all" ? (tb > 1.75 ? "Open your wallet!" : "") : beat === "pin" ? (tb > 2.5 ? `Only ${money.pin}?` : "") : beat === "pw" ? (tb < 1.3 ? "Now the password!" : tb > 2.9 && tb < 4.2 ? `Same ${money.pw}?!` : "") : "";
+    const line = beat === "all" ? (tb > 1.75 ? "Open your wallet!" : "") : beat === "pin" ? (tb > 2.5 ? `Only ${money.pin}?` : "") : beat === "pw" ? (tb < 1.3 ? "Now the 5 words!" : tb > 2.9 && tb < 4.2 ? `Same ${money.pw}?!` : "") : "";
     say.on = !!line && rx > -2; if (line) say.draw(line, (x2, W) => { font(x2, 800, 56); const w = Math.min(W - 10, x2.measureText(line).width + 84); x2.save(); x2.fillStyle = "#fff"; x2.beginPath(); (x2 as any).roundRect((W - w) / 2, 4, w, 108, 36); x2.fill(); x2.beginPath(); x2.moveTo(W / 2 - 22, 110); x2.lineTo(W / 2 + 22, 110); x2.lineTo(W / 2, 144); x2.closePath(); x2.fill(); x2.fillStyle = "#150504"; x2.textAlign = "center"; x2.textBaseline = "middle"; x2.fillText(line, W / 2, 60); x2.restore(); });
     return { typing: typed > 0 && !done || (beat === "pin" && tb > .2 && !done), done };
   }

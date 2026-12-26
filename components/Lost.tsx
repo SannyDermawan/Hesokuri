@@ -13,7 +13,7 @@ const DAY = 620, STEP = 1500; // ms of story for one day, and for one step on th
 // The stolen phone: what Leo does on his new phone, and what the robber does with the old one meanwhile.
 const PHONE: { head: string; say: string; mood: Mood; ms: number }[] = [
   { head: "Leo gets a new phone", say: "I got his phone!", mood: "win", ms: STEP },
-  { head: "Leo types the 12 words", say: "Now, open up…", mood: "tap", ms: STEP },
+  { head: "Leo types the 12 backup words", say: "Now, open up…", mood: "tap", ms: STEP },
   { head: "Leo adds the 5 words", say: "Come on, come on!", mood: "shake", ms: STEP },
   { head: "Old phone cut off", say: "Hey!", mood: "jolt", ms: 1000 },
   { head: "Old phone cut off", say: "It locked me out.", mood: "lost", ms: 0 },
@@ -22,9 +22,9 @@ const LAST = PHONE.length - 1;
 const SEAL = 450, SLOW = (STEP * 3 - SEAL) / FACTS.stop; // ms from the last day to the ending; a day when both cards play together, so that both thieves lose at the same moment
 type Case = "stop" | "away" | "forgot";
 const WEEK: Record<Case, { pick: string; name: string; to: number; run: string; end: string; has: string; miss: string; bar: string; say: string; mood: Mood; pic: string; top: string; big: string; text: string }> = {
-  stop: { pick: `Leo looks on day ${FACTS.stop}`, name: "The paper is stolen", to: FACTS.stop, run: "Request running", end: "Stopped by Leo", has: "12 words", miss: "5 secret words", bar: `Leo has the phone and the 5 words, but no paper. So the new 12 words start to work ${FACTS.days} days later.`, say: "Leo stopped me?!", mood: "lost", pic: "paper", top: "The paper alone must wait", big: `${FACTS.days} days`, text: "Leo sees the request and stops it, with the phone and the 5 words. The stolen paper cannot ask again." },
-  away: { pick: "Nobody looks", name: "The paper is stolen", to: FACTS.days, run: "Request running", end: "Finished", has: "12 words", miss: "nobody said no", bar: "A thief has the paper, and nobody opens the wallet to say no.", say: "It's mine now!", mood: "glad", pic: "paper-glad", top: "This risk remains", big: "He takes over", text: `Nobody opened the wallet for ${FACTS.days} days, so nobody stopped him. Open yours once a week.` },
-  forgot: { pick: "Words forgotten", name: "The 5 words are forgotten", to: FACTS.days, run: "Request running", end: "Finished by Leo", has: "12 words", miss: "5 secret words", bar: "Leo has the paper, but not the 5 words.", say: "I don't have the paper.", mood: "lost", pic: "lost", top: "Leo gets back in after", big: `${FACTS.days} days`, text: "The slow way in exists for this. Without it, a lost phone and forgotten words would lose everything." },
+  stop: { pick: `Leo looks on day ${FACTS.stop}`, name: "The paper is stolen", to: FACTS.stop, run: "Request running", end: "Stopped by Leo", has: "12 backup words", miss: "5 secret words", bar: `Leo has the phone and the 5 words, but no paper. So the new 12 backup words start to work ${FACTS.days} days later.`, say: "Leo stopped me?!", mood: "lost", pic: "paper", top: "The paper alone must wait", big: `${FACTS.days} days`, text: "Leo sees the request and stops it, with the phone and the 5 words. The stolen paper cannot ask again." },
+  away: { pick: "Nobody looks", name: "The paper is stolen", to: FACTS.days, run: "Request running", end: "Finished", has: "12 backup words", miss: "nobody said no", bar: "A thief has the paper, and nobody opens the wallet to say no.", say: "It's mine now!", mood: "glad", pic: "paper-glad", top: "This risk remains", big: "He takes over", text: `Nobody opened the wallet for ${FACTS.days} days, so nobody stopped him. Open yours once a week.` },
+  forgot: { pick: "Words forgotten", name: "The 5 words are forgotten", to: FACTS.days, run: "Request running", end: "Finished by Leo", has: "12 backup words", miss: "5 secret words", bar: "Leo has the paper, but not the 5 words.", say: "I don't have the paper.", mood: "lost", pic: "lost", top: "Leo gets back in after", big: `${FACTS.days} days`, text: "The slow way in exists for this. Without it, a lost phone and forgotten words would lose everything." },
 };
 const Pad = () => <svg className="pad" viewBox="0 0 24 24"><path d="M7.5 11V7.6a4.5 4.5 0 0 1 9 0V11" /><rect x="4.5" y="10.5" width="15" height="10.5" rx="3" /></svg>;
 const Paper = () => <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z" /><path d="M9 11h7M9 14.5h7M9 18h4" /></svg>;
@@ -79,19 +79,19 @@ export default function Lost() {
   return (
     <section id="lost" className="w">
       <h2>What if the phone or the paper is stolen?</h2>
-      <p className="lead">Leo’s 12 recovery words are on paper, far from home. The 5 secret words are kept somewhere else.</p>
+      <p className="lead">Leo’s 12 backup words are on paper, far from home. The 5 secret words are kept somewhere else.</p>
       <div className={`two look${on ? " live" : ""}`} ref={box}>
         <canvas ref={canvas} aria-hidden="true" />
         <article className={`cc lockd ${back ? "is-end" : "is-run"}`}>
           <h3>The phone is stolen</h3>{replay("Play the stolen phone again", () => again(0))}
           <div className={`dev${back ? " found" : ""}`}>
             <div className="dt"><Pad /><b>{p.head}</b></div>
-            <ul className="sum">{key(1, <Paper />, "12 words", "on paper")}{key(2, <Head />, "5 secret words", "kept apart")}{key(3, <Phone />, "New keys", "for all of it")}</ul>
+            <ul className="sum">{key(1, <Paper />, "12 backup words", "on paper")}{key(2, <Head />, "5 secret words", "kept apart")}{key(3, <Phone />, "New keys", "for all of it")}</ul>
             <p>The network fee for this was set aside when the account was opened.</p>
           </div>
           <div className="who"><img src={`/scene/robber-phone${back || on ? "" : "-try"}.webp`} alt={back ? "The robber holds Leo’s locked phone and scratches his head." : "The robber taps on Leo’s phone."} loading="lazy" /></div>
           <p className="say" key={p.say}>{p.say}</p>
-          {got("Paper and 5 words together", "At once", "The phone has its own key, not made from the 12 words, so it can be cut off. Money already sent is gone.")}
+          {got("Paper and 5 words together", "At once", "The phone has its own key, not made from the 12 backup words, so it can be cut off. Money already sent is gone.")}
         </article>
         <article className={`cc ${bad ? "open" : "lockd"} ${end ? "is-end" : "is-run"}`}>
           <h3>{w.name}</h3>{replay("Play the week again", () => again(1))}

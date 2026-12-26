@@ -11,7 +11,7 @@ const CODE_OF: Record<Exclude<Beat, "all">, Code> = { pin: "pin", pw: "password"
 // What the three buttons say. "or" shows until the testnet answers.
 const KEYS: { beat: Exclude<Beat, "all">; label: string; or: string }[] = [
   { beat: "pin", label: "PIN", or: "$300" },
-  { beat: "pw", label: "Everyday password", or: "$300" },
+  { beat: "pw", label: "5 everyday words", or: "$300" },
   { beat: "w", label: "5 secret words", or: "$250,000" },
 ];
 const DUR: Record<Beat, number> = { all: 4200, pin: 4400, pw: 5800, w: 8600 };
@@ -38,7 +38,7 @@ export default function Hero() {
   const cur = s === "all" ? undefined : readings[CODE_OF[s]];
   const pin = usd(readings.pin ?? readings.password, "$300"), pw = usd(readings.password, "$300"), w = usd(readings.words, "$250,000");
   const money = useMemo(() => ({ pin, pw, w }), [pin, pw, w]);
-  const story = s === "w" ? `Alone, Leo types his 5 secret words. ${w} was hidden under the water.` : s === "all" ? "A robber tells Leo to open his wallet." : `The ${s === "pin" ? "PIN" : "everyday password"} shows the robber ${s === "pin" ? pin : pw}.`;
+  const story = s === "w" ? `Alone, Leo types his 5 secret words. ${w} was hidden under the water.` : s === "all" ? "A robber tells Leo to open his wallet." : `The ${s === "pin" ? "PIN" : "5 everyday words"} show${s === "pin" ? "s" : ""} the robber ${s === "pin" ? pin : pw}.`;
 
   return (
     <header className={`hero s-${s}${gl && !touched ? " auto" : ""}`} id="demo">

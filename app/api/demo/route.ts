@@ -1,5 +1,5 @@
 // Demo unlock for the hero. Runs the real key path on the public demo account "Leo"
-// (the same openWallet the lock screen uses, with the PIN, the everyday password or the 5 secret words) and reads the balance
+// (the same openWallet the lock screen uses, with the PIN, the 5 everyday words or the 5 secret words) and reads the balance
 // from BNB testnet through Zama's relayer. Test money only; the demo codes are public.
 import { NextResponse } from "next/server";
 import demo from "../../../deployments/demo.json";

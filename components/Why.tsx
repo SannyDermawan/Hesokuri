@@ -83,7 +83,7 @@ export default function Why() {
         {card(1, "Savings behind 5 words", Array.from({ length: 5 }, (_, j) => SOME[(tick * (j + 3) + j * 5) % SOME.length]), WORDS, done[1] ? "Still nothing." : "Next… next…", "Billions of years", "He finds only the small balance, and no sign of more.", "lost")}
       </div>
       <div className="turn now">
-        <p><b>Why an everyday password too?</b><span>Every wallet shows “Use password”, so he will ask for it. Your everyday words give him a harmless answer: the same $300.</span></p>
+        <p><b>Why 5 everyday words too?</b><span>Every wallet shows “Use 5 words”, so he will ask for them. Your everyday words give him a harmless answer: the same $300.</span></p>
         <small>Sped up. Our estimate for a laptop with 8 cores. Faster computers need less time.</small>
         <button className="pill hot" onClick={again}>Guess again</button>
       </div>

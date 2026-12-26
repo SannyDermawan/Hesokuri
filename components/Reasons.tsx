@@ -17,7 +17,7 @@ const ROWS: { ask: string; why: string; say: string; pic: React.ReactNode }[] = 
     pic: <div className="r-list"><b>Activity</b>{[["Send", "$12"], ["Receive", "$40"], ["Add money", "$100"]].map(([a, v]) => <span key={a}>{a}<em>{v}</em></span>)}<p>This list is not complete.</p></div> },
   { ask: "He follows the payments", why: "Between Hesokuri wallets, everyone sees who and when. Nobody else sees how much.", say: "How much was it?",
     pic: <div className="r-list pub"><b>Public record</b><span>From, to and time<em>Visible</em></span><span>Amount sent<Code>7f3a9c1e…</Code></span><span>Money added<em>$1,000,000</em></span><p>Every test wallet shows the same $1,000,000 when it adds money. The real part is encrypted. Real dollars cannot do this yet.</p></div> },
-  { ask: "He wants the 12 words", why: "They are shown once and never stored. After that, only your paper has them.", say: "They're not in here.",
+  { ask: "He wants the 12 backup words", why: "They are shown once and never stored. After that, only your paper has them.", say: "They're not in here.",
     pic: <div className="r-words"><div>{Array.from({ length: 12 }, (_, i) => <span key={i}>{i + 1}</span>)}</div><p>Nothing to find on the phone.</p></div> },
   { ask: "You leave the phone open", why: "It locks itself after 5 minutes without use. You can make that 1 or 15.", say: "Too late.",
     pic: <div className="r-auto"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" /><circle className="run" cx="60" cy="60" r="52" pathLength="100" /></svg><Lock /><p>5 minutes without use, then every balance is locked.</p></div> },

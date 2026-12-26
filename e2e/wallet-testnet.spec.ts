@@ -28,10 +28,10 @@ const bal = (page: Page) => page.locator(".bal");
 
 const list = async (page: Page) => (await page.locator(".words span").allInnerTexts()).map((t) => t.replace(/^\d+\s*/, "").trim()).join(" ");
 const pin = async (page: Page, code: string) => { await page.getByLabel("6-digit PIN").fill(code); await page.getByRole("button", { name: "Open" }).click(); };
-const password = async (page: Page, words: string) => { await page.getByRole("button", { name: "Use password" }).click(); await page.getByLabel("Password", { exact: true }).fill(words); await page.getByRole("button", { name: "Open" }).click(); };
+const password = async (page: Page, words: string) => { await page.getByRole("button", { name: "Use 5 words" }).click(); await page.getByLabel("5 words", { exact: true }).fill(words); await page.getByRole("button", { name: "Open" }).click(); };
 const refresh = async (page: Page, step: string) => { await page.getByRole("button", { name: "Refresh" }).click(); await done(page, step); };
 
-test("create, add money, send, two passwords, move after 2 min, cancel, recover", async ({ page }) => {
+test("create, add money, send, two sets of words, move after 2 min, cancel, recover", async ({ page }) => {
   page.on("console", (m) => { if (m.type() === "error") console.log("browser:", m.text().slice(0, 200)); });
   await page.goto("/app");
   await page.getByRole("button", { name: "Create wallet" }).click();
@@ -69,7 +69,7 @@ test("create, add money, send, two passwords, move after 2 min, cancel, recover"
   await expect(page.locator(".toast")).toContainText("Sent $50.", { timeout: 240_000 });
   await expect(bal(page)).toHaveText("$450", { timeout: 120_000 });
 
-  // The robber: a wrong PIN, the PIN, then "use password". The everyday words show the same balance.
+  // The robber: a wrong PIN, the PIN, then "use 5 words". The everyday words show the same balance.
   await page.getByRole("button", { name: "Lock" }).click();
   await pin(page, "000000");
   await expect(page.locator(".err[role=alert]")).toHaveText("Wrong code");
@@ -130,10 +130,10 @@ test("create, add money, send, two passwords, move after 2 min, cancel, recover"
   await page.getByRole("button", { name: "Activity" }).click();
   expect(await page.locator(".pane").innerText()).not.toMatch(/On the way|2,000|300|1,800/);
 
-  // Recovery sheet: new phone keys, new PIN, two new passwords
+  // Recovery sheet: new phone keys, new PIN, two new sets of words
   await page.getByRole("button", { name: "Lock" }).click();
   await page.getByRole("button", { name: "Use your recovery sheet" }).click();
-  await page.getByLabel("12 recovery words").fill(sheet);
+  await page.getByLabel("12 backup words").fill(sheet);
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("5 secret words").fill(secret); // with them it happens at once
   await page.getByRole("button", { name: "Next" }).click();

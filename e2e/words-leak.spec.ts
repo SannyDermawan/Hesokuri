@@ -17,7 +17,7 @@ test("the words never leave the screen", async ({ page }) => {
   const secret = await list(page);
   expect(new Set([...everyday, ...secret]).size).toBe(10);
   await page.getByRole("button", { name: "I wrote them down" }).click();
-  await page.getByLabel(/^Everyday password/).fill(everyday.join(" "));
+  await page.getByLabel(/^5 everyday words/).fill(everyday.join(" "));
   await page.getByRole("button", { name: "Check" }).click();
   await page.getByLabel(/^5 secret words/).fill(secret.join(" "));
   await page.getByRole("button", { name: "Check" }).click();
@@ -43,10 +43,10 @@ test("wrong code always says the same thing, and the lock screen gives no hint",
   expect(await page.locator(".wl").innerText()).not.toMatch(hint);
   await page.getByRole("button", { name: "Open" }).click();
   await expect(page.locator(".err[role=alert]")).toHaveText("Wrong code");
-  await page.getByRole("button", { name: "Use password" }).click();
+  await page.getByRole("button", { name: "Use 5 words" }).click();
   expect(await page.locator(".wl").innerText()).not.toMatch(hint);
   for (const code of ["a long wrong password", "abacus abdomen abdominal abide abiding", "test test test test test test test test test test test junk"]) {
-    await page.getByLabel("Password", { exact: true }).fill(code);
+    await page.getByLabel("5 words", { exact: true }).fill(code);
     await page.getByRole("button", { name: "Open" }).click();
     await expect(page.locator(".err[role=alert]")).toHaveText("Wrong code");
   }

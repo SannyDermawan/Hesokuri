@@ -1,6 +1,6 @@
 "use client";
 // The Hesokuri wallet on BNB testnet. Keys stay in this browser; five words never do.
-// The lock screen takes a PIN, or a password of 5 words. Every wallet has two such passwords: the everyday one
+// The lock screen takes a PIN, or 5 words. Every wallet has two sets of 5 words: the everyday ones
 // opens what the PIN opens, the secret one opens savings. Rules for every screen:
 // - Once open, both wallets are one and the same screen: same picture, labels, buttons, menu, Settings and messages. Only the
 //   amount differs, so nobody can say "this is the small one". There is one Home for both, on purpose. What can still differ is
@@ -87,7 +87,7 @@ function Welcome({ create, recover }: { create: () => void; recover: () => void 
   return (
     <Gate art="savings" tall link>
       <h1 className="big">One wallet, two balances</h1>
-      <p className="sub">Your PIN opens the small one. Five secret words open your savings, which only move after 72 hours.</p>
+      <p className="sub">Your PIN opens the small one. Your 5 secret words open your savings, which only move after 72 hours.</p>
       <div className="stack">
         <button className="pill hot" onClick={create}>Create wallet</button>
         <button className="pill out" onClick={recover}>Use recovery sheet</button>
@@ -108,7 +108,7 @@ function Unlock({ w, idle, onOpen, onRecover }: { w: StoredWallet; idle: boolean
     const code = way === "pin" ? pin : box.current?.value ?? "";
     if (busy || !code.trim()) return;
     setBusy(true); setErr(""); setPin(""); setN(0); if (box.current) box.current.value = "";
-    // Both passwords and the PIN take exactly this path. Wrong is always "Wrong code".
+    // Both sets of words and the PIN take exactly this path. Wrong is always "Wrong code".
     const o = await openWallet(code, w).catch(() => null);
     setBusy(false);
     if (o) onOpen(o.keys, o.secret); else setErr(WRONG_CODE);
@@ -118,11 +118,11 @@ function Unlock({ w, idle, onOpen, onRecover }: { w: StoredWallet; idle: boolean
       <h1 className="big">Welcome back</h1>
       <p className="sub">{idle ? "Locked, because nobody used it for a while." : "Only your codes open this wallet."}</p>
       {way === "pin" ? <PinBox key="pin" id="code" label="6-digit PIN" value={pin} onChange={(x) => { setPin(x); setErr(""); }} onEnter={go} />
-        : <WordsBox key="password" id="code" label="Password" box={box} count={n} onCount={(x) => { setN(x); setErr(""); }} onEnter={go} />}
+        : <WordsBox key="password" id="code" label="5 words" box={box} count={n} onCount={(x) => { setN(x); setErr(""); }} onEnter={go} />}
       <div className="err" role="alert">{err}</div>
       <div className="stack">
         <button className="pill hot" disabled={busy || (way === "pin" ? pin.length < 6 : !n)} onClick={go}>{busy ? <><i className="spin" />Checking…</> : "Open"}</button>
-        <button className="pill out" disabled={busy} onClick={() => turn(way === "pin" ? "password" : "pin")}>{way === "pin" ? "Use password" : "Use PIN"}</button>
+        <button className="pill out" disabled={busy} onClick={() => turn(way === "pin" ? "password" : "pin")}>{way === "pin" ? "Use 5 words" : "Use PIN"}</button>
       </div>
       <p className="note">Lost your phone or codes? <button className="link" onClick={onRecover}>Use your recovery sheet</button></p>
     </Gate>
@@ -135,7 +135,7 @@ function Progress({ n, names }: { n: number; names: string[] }) {
 
 /** Typing both sets once, on a screen like the lock screen, is what keeps them apart under stress. */
 function Practice({ everyday, secret, done, back }: { everyday: string[]; secret: string[] | null; done: () => void; back: () => void }) {
-  const sets = [{ name: "Everyday password", opens: "the small balance", w: everyday }, ...(secret ? [{ name: "5 secret words", opens: "your savings", w: secret }] : [])];
+  const sets = [{ name: "5 everyday words", opens: "the small balance", w: everyday }, ...(secret ? [{ name: "5 secret words", opens: "your savings", w: secret }] : [])];
   const [i, setI] = useState(0); const [n, setN] = useState(0); const [err, setErr] = useState("");
   const box = useRef<HTMLInputElement>(null);
   const check = () => {
@@ -145,7 +145,7 @@ function Practice({ everyday, secret, done, back }: { everyday: string[]; secret
     else setErr(sets.some((x) => x.w.join(" ") === typed) ? "Those are the other 5 words. Look at your paper and try again." : "Not the same. Look at your paper and try again.");
   };
   return <>
-    <Head title="Try them once">Both are typed in the same password box later, so make sure you know which is which.</Head>
+    <Head title="Try them once">Both are typed in the same box later and open different balances, so make sure you know which is which.</Head>
     <WordsBox key={i} id="try" label={`${sets[i].name}, opens ${sets[i].opens}`} box={box} count={n} onCount={(x) => { setN(x); setErr(""); }} onEnter={check} />
     <div className="err" role="alert">{err}</div>
     <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" disabled={!n} onClick={check}>Check</button></div>
@@ -156,7 +156,7 @@ function Practice({ everyday, secret, done, back }: { everyday: string[]; secret
 function Sheet({ phrase }: { phrase: string[] }) {
   return <div className="sheet printable"><b>Hesokuri recovery sheet</b><small>BNB testnet</small>
     <ol>{phrase.map((w, i) => <li key={i}><i>{i + 1}</i>{w}</li>)}</ol>
-    <p>Only for “Use recovery sheet”. The lock screen never asks for 12 words. Keep it away from your 5 secret words. Nobody from Hesokuri will ever ask for it.</p></div>;
+    <p>Only for “Use recovery sheet”. The lock screen never asks for these 12 backup words. Keep it away from your 5 secret words. Nobody from Hesokuri will ever ask for it.</p></div>;
 }
 
 /** Two taps that show the sheet is really on paper. */
@@ -177,12 +177,12 @@ function SheetCheck({ phrase, done, back }: { phrase: string[]; done: () => void
 }
 
 const QUIZ: { q: string; right: string; wrong: string; yes: string; no: string }[] = [
-  { q: "Your phone is stolen, but you still have your 12 words. Can you set a new PIN, everyday password and 5 secret words?", right: "Yes, and the old phone is locked out", wrong: "No, the wallet is gone",
-    yes: "Right. With your 5 secret words it happens at once. Without them the money is held while you wait.", no: "The 12 words are made for this. They set new codes and stop the old phone." },
-  { q: "You lose your phone and your 12 words. Can Hesokuri get your money back?", right: "No, nobody can", wrong: "Yes, support can reset it",
+  { q: "Your phone is stolen, but you still have your 12 backup words. Can you set a new PIN, 5 everyday words and 5 secret words?", right: "Yes, and the old phone is locked out", wrong: "No, the wallet is gone",
+    yes: "Right. With your 5 secret words it happens at once. Without them the money is held while you wait.", no: "The 12 backup words are made for this. They set new codes and stop the old phone." },
+  { q: "You lose your phone and your 12 backup words. Can Hesokuri get your money back?", right: "No, nobody can", wrong: "Yes, support can reset it",
     yes: "Right. We never have a copy of your words or your keys.", no: "We never see your words or your keys, so there is nothing we could reset. Keep the sheet safe." },
-  { q: "Someone forces you to open your wallet. What do you type?", right: "My PIN or everyday password", wrong: "My 5 secret words",
-    yes: "Right. Both show only the small balance.", no: "Those open your savings. Under pressure, type the PIN or the everyday password." },
+  { q: "Someone forces you to open your wallet. What do you type?", right: "My PIN or 5 everyday words", wrong: "My 5 secret words",
+    yes: "Right. Both show only the small balance.", no: "Those open your savings. Under pressure, type the PIN or the 5 everyday words." },
 ];
 /** Three questions with one tap each. The wallet is being made ready in the background meanwhile. */
 function Quiz({ done }: { done: () => void }) {
@@ -198,26 +198,26 @@ function Quiz({ done }: { done: () => void }) {
   </>;
 }
 
-const SHEET_SAYS = (e: SheetError) => e.why === "count" ? `The sheet has 12 words. You typed ${e.n}.`
-  : e.why === "word" ? `Word ${e.at}, “${e.word}”, is not a recovery word. Check the spelling.`
+const SHEET_SAYS = (e: SheetError) => e.why === "count" ? `The sheet has 12 backup words. You typed ${e.n}.`
+  : e.why === "word" ? `Word ${e.at}, “${e.word}”, is not a backup word. Check the spelling.`
    : "Every word exists, but together they are not a valid sheet. Check the order, and look for one wrong word.";
 
 const EverydayWords = ({ words }: { words: string[] }) => <>
-  <Head title="Your everyday password">The wallet made these 5 words for you, on this device. They open the same small balance as your PIN. If someone asks for your password, type these.</Head>
+  <Head title="Your 5 everyday words">The wallet made these for you, on this device. They open the same small balance as your PIN. If someone asks for your 5 words, type these.</Head>
   <WordList words={words} />
   <ul className="plain"><li>Learn them, or keep them on a card you carry.</li></ul>
 </>;
 const SecretWords = ({ words }: { words: string[] }) => <>
-  <Head title="Your 5 secret words">The wallet made these 5 words too. They open your savings. Type them in the same password box, but only when you are alone.</Head>
+  <Head title="Your 5 secret words">The wallet made these too. They look like the everyday ones and go in the same box, but they open your savings. Type them only when you are alone.</Head>
   <WordList words={words} />
   <ul className="plain"><li>Write them on their own paper. Never keep it with your recovery sheet: together they open everything.</li><li>Do not write what they are for. We never store them.</li><li>The wallet looks the same with every code. You know your savings by the amount, and what you send from them goes to your own address first, after the wait.</li><li>They also stop anyone who finds your recovery sheet.</li></ul>
 </>;
 
 const CREATE_ART: [Art, string][] = [
   ["robber", "If someone forces you, this is the balance they see."],
-  ["robber", "“Now the password!” It opens the same balance again."],
+  ["robber", "“Now the 5 words!” It opens the same balance again."],
   ["savings", "Only the secret words open the savings."],
-  ["sea", "Two sets of 5 words, one password box."],
+  ["sea", "Two sets of 5 words, one box."],
   ["vault", "Nobody can skip the wait. Not a robber, not you, not us."],
   ["vault", "With your 5 secret words, the sheet works at once."],
   ["sea", "Only you can open this wallet. We cannot reset it."],
@@ -271,7 +271,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
 
   const waiting = st?.kind === "wait" || st?.kind === "ok";
   return (
-    <Gate art={CREATE_ART[step][0]} caption={CREATE_ART[step][1]} top={<Progress n={step} names={["PIN", "Everyday password", "Secret words", "Try them", "Waiting time", "Recovery sheet", "Quick check"]} />} link>
+    <Gate art={CREATE_ART[step][0]} caption={CREATE_ART[step][1]} top={<Progress n={step} names={["PIN", "Everyday words", "Secret words", "Try them", "Waiting time", "Recovery sheet", "Quick check"]} />} link>
       {step === 0 && <>
         <Head title="Choose a PIN">You choose this one. You use it every day, and it opens the small balance.</Head>
         <PinBox id="pin" label="6-digit PIN" value={pin} onChange={(x) => { setPin(x); setErr(""); }} onEnter={toWords} />
@@ -283,7 +283,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
         <div className="row2"><button className="pill out" onClick={() => setStep(0)}>Back</button><button className="pill hot" onClick={() => setStep(2)}>I have them</button></div>
       </>}
       {step === 2 && sets && <>
-        {skip ? <><Head title="Your 5 secret words">Skipped. Your wallet is stored in the same shape as every other wallet, so nobody can tell. But without them, nobody can stop a person who finds your recovery sheet. You can add them later with your 12 words, after a wait.</Head><div className="gap" /></> : <SecretWords words={sets.secret} />}
+        {skip ? <><Head title="Your 5 secret words">Skipped. Your wallet is stored in the same shape as every other wallet, so nobody can tell. But without them, nobody can stop a person who finds your recovery sheet. You can add them later with your 12 backup words, after a wait.</Head><div className="gap" /></> : <SecretWords words={sets.secret} />}
         <div className="row2"><button className="pill out" onClick={() => setSkip((x) => !x)}>{skip ? "Use words" : "Skip for now"}</button><button className="pill hot" onClick={() => setStep(3)}>{skip ? "Continue" : "I wrote them down"}</button></div>
       </>}
       {step === 3 && sets && <Practice everyday={sets.everyday} secret={skip ? null : sets.secret} done={() => setStep(4)} back={() => setStep(2)} />}
@@ -294,7 +294,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
         <div className="row2"><button className="pill out" onClick={() => setStep(3)}>Back</button><button className="pill hot" onClick={() => { start(); setStep(5); }}>Next</button></div>
       </>}
       {step === 5 && phrase && <>
-        <Head title="Recovery sheet">The wallet made these 12 words for you. If your phone is taken, they stop it. Keep them on paper, away from home.</Head>
+        <Head title="Recovery sheet">These are your 12 backup words, also called a seed phrase. If your phone is taken, they stop it. Keep them on paper, away from home.</Head>
         <Sheet phrase={phrase} />
         <div className="row2"><button className="pill out" onClick={() => window.print()}>Print</button><button className="pill hot" onClick={() => setStep(6)}>I saved it</button></div>
       </>}
@@ -311,7 +311,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
 }
 
 type Turn = <T>(f: () => Promise<T>) => Promise<T>;
-function useAct(s: Session, onDaily: (v: bigint) => void, turn: Turn, open: (say?: (t: string) => void) => Promise<bigint>, fold: RefObject<(id: bigint) => Promise<void>>) {
+function useAct(s: Session, onDaily: (v: bigint) => void, turn: Turn, open: (say?: (t: string) => void) => Promise<bigint>, fold: RefObject<(id: bigint) => Promise<void>>, acts: RefObject<number>, spent: (v: bigint) => void) {
   return useCallback(async (o: { to?: `0x${string}`; amount?: bigint; move?: bigint; save?: bigint; tag?: bigint; cancel?: boolean }): Promise<{ hash: string; peek: Promise<bigint | null>; head: bigint; slot: bigint }> => {
     // Every action is the same call with the same encrypted fields (PRD 8.1), and every action
     // gets a fresh one-time peek key whose peek is decrypted afterwards, used or not.
@@ -329,10 +329,13 @@ function useAct(s: Session, onDaily: (v: bigint) => void, turn: Turn, open: (say
     const { encryptedValues: e, inputProof } = await sealed;
     const hash = await walletFor(s.keys.phoneKey).writeContract({ address: C, abi: hesokuriAbi, functionName: "act", gas: 3_000_000n, gasPrice: await gasPrice(),
       args: [id, o.to ?? me, privateKeyToAccount(peekKey).address, e[0], e[1], e[2], e[3], e[4], inputProof] });
-    const r = await pc.waitForTransactionReceipt({ hash });
+    // From here on the action is on its way. If the connection drops now, nobody may be told to try again: that would pay twice.
+    const sure = async <T,>(f: () => Promise<T>): Promise<T> => { for (let i = 0; ; i++) try { return await f(); } catch { if (i >= 4) throw { say: "The connection dropped after sending. Check your balance before you try again." }; await new Promise((ok) => setTimeout(ok, 1500)); } };
+    const r = await sure(() => pc.waitForTransactionReceipt({ hash }));
     if (r.status !== "success") throw Object.assign(new Error("reverted"), { hash });
+    acts.current++; spent((o.amount ?? 0n) + (o.save ?? 0n)); // the real balance is read below, and that takes a while
     // Which request slot this action wrote, and how far the contract has settled. Public, and read after every action.
-    const a = await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "getAccount", args: [id] }) as readonly unknown[];
+    const a = await sure(() => pc.readContract({ address: C, abi: hesokuriAbi, functionName: "getAccount", args: [id] })) as readonly unknown[];
     return { hash, id, head: BigInt(a[4] as bigint), slot: BigInt(a[5] as bigint) - 1n }; });
     const peek = (async () => {
       const h = await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "lastPeekOf", args: [id] });
@@ -347,13 +350,14 @@ function useAct(s: Session, onDaily: (v: bigint) => void, turn: Turn, open: (say
     peek.finally(async () => {
       for (let i = 0; i < 4; i++) {
         try {
+          const n = acts.current;
           const h = await pc.readContract({ address: C, abi: hesokuriAbi, functionName: "dailyOf", args: [id] });
-          const [v] = await decrypt(s.keys.dailyViewerKey, C, [h as Hex]); onDaily(v); return;
+          const [v] = await decrypt(s.keys.dailyViewerKey, C, [h as Hex]); if (n === acts.current) onDaily(v); return; // a later action reads it again
         } catch { await new Promise((ok) => setTimeout(ok, 3000 * (i + 1))); }
       }
     });
     return { hash, peek, head, slot };
-  }, [s.keys, s.wallet.contract, onDaily, turn, open, fold]);
+  }, [s.keys, s.wallet.contract, onDaily, turn, open, fold, acts, spent]);
 }
 
 type View = "home" | "send" | "receive" | "deposit" | "activity" | "settings";
@@ -462,7 +466,8 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   }, [C, me, s.keys, spare]);
   const enrollRef = useRef<(b: bigint | null) => Promise<void>>(async () => {});
   const fold = useRef<(id: bigint) => Promise<void>>(async () => {});
-  const raw = useAct(s, onDaily, turn, open, fold);
+  const acts = useRef(0), spent = useCallback((v: bigint) => setDaily((d) => (d === null ? d : d > v ? d - v : 0n)), []);
+  const raw = useAct(s, onDaily, turn, open, fold, acts, spent);
   /** One action. With the 5 secret words its peek also shows the balance behind them. */
   const act = useCallback(async (o: Omit<Parameters<typeof raw>[0], "tag">) => {
     const r = await raw({ ...o, tag: s.secret?.tag }); jot(); setLost(false);
@@ -529,7 +534,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   const readDaily = useCallback(async () => {
     setFailed(false); await readFee();
     if (wref.current.pending) return setDaily(0n);
-    const { pc, decrypt, ZERO_HANDLE } = await lib();
+    const { pc, decrypt, ZERO_HANDLE } = await lib(), n = acts.current;
     const id = BigInt(wref.current.accountId);
     const [a, h] = await Promise.all([pc.readContract({ address: C, abi: hesokuriAbi, functionName: "getAccount", args: [id] }) as Promise<readonly unknown[]>, pc.readContract({ address: C, abi: hesokuriAbi, functionName: "dailyOf", args: [id] })]);
     const r = await readRec();
@@ -543,7 +548,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
     pc.getBalance({ address: a[1] as Hex }).then((b) => alive.current && setRescue(b)).catch(() => {});
     if (h === ZERO_HANDLE) return setDaily(0n);
     const [v] = await decrypt(s.keys.dailyViewerKey, C, [h as Hex]);
-    setDaily(v);
+    if (n === acts.current) setDaily(v);
   }, [C, me, readFee, readRec, jot, s.keys.dailyViewerKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { readDaily().catch(() => { setDaily(null); setFailed(true); }); }, [readDaily]);
 
@@ -680,8 +685,8 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
     <Gate art="sea" tall>
       <h1 className="big">This phone was locked out</h1>
       <p className="sub">Someone used this wallet&apos;s recovery sheet on another device. The codes on this phone no longer open the money.</p>
-      <ul className="plain"><li>Was it you? Your balance is safe on the other device.</li><li>Got this phone back and want to use it again? Type the 12 words of your newest sheet here. This phone gets new codes, and the other device is locked out.</li></ul>
-      <div className="stack"><button className="pill hot" onClick={() => recover(null)}>Use my 12 words here</button><button className="pill out" onClick={lock}>Close</button></div>
+      <ul className="plain"><li>Was it you? Your balance is safe on the other device.</li><li>Got this phone back and want to use it again? Type the 12 backup words of your newest sheet here. This phone gets new codes, and the other device is locked out.</li></ul>
+      <div className="stack"><button className="pill hot" onClick={() => recover(null)}>Use my 12 backup words</button><button className="pill out" onClick={lock}>Close</button></div>
     </Gate>
   );
   if (s.wallet.asked) { const at = rec?.claimAt || s.wallet.asked.readyAt, due = nowSec >= at; return (
@@ -697,7 +702,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   if (rec?.claimAt && nextWallet?.salt !== rec.claimSalt) return (
     <Gate art="vault" tall>
       {need ? <Fund me={me} fee={fee} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : <>
-      <h1 className="big">Someone used your 12 words</h1>
+      <h1 className="big">Someone used your 12 backup words</h1>
       <p className="sub">They asked for new codes for this wallet. {rec.claimBy !== mine ? "No money can leave until this is settled. " : ""}{nowSec < rec.claimAt ? `On ${when(rec.claimAt)} they take over.` : "They can take over at any moment."}</p>
       <ul className="plain"><li>Was it you? Then there is nothing to do here.</li><li>Not you? Stop it with your 5 secret words. You get a new sheet, and the old one stops working for good.</li></ul>
       <div className="stack"><button className="pill hot" onClick={() => paid(() => setStopping(true))}>Stop them</button><button className="pill out" onClick={lock}>Close</button></div></>}
@@ -860,11 +865,11 @@ function Settings({ me, C, demo, recover, mins, pick, rescue, paper, rec, fresh 
       <h2>Safety</h2>
       <dl className="facts">
         <div><dt>Lock by itself</dt><dd><span className="seg" role="group" aria-label="Lock by itself after">{[1, 5, 15].map((n) => <button key={n} type="button" aria-pressed={mins === n} className={mins === n ? "on" : ""} onClick={() => pick(n)}>{n} min</button>)}</span></dd></div>
-        <div><dt>Recovery fee</dt><dd>{rescue === null ? "…" : rescue >= RESCUE ? `Set aside: ${bnb(rescue)}. If your phone is stolen, your 12 words can stop it at once.` : "Not set aside yet. It happens by itself with your next action, when you have enough test BNB."}</dd></div>
+        <div><dt>Recovery fee</dt><dd>{rescue === null ? "…" : rescue >= RESCUE ? `Set aside: ${bnb(rescue)}. If your phone is stolen, your 12 backup words can stop it at once.` : "Not set aside yet. It happens by itself with your next action, when you have enough test BNB."}</dd></div>
       </dl>
       <ul className="links">
         {fresh ? null : <li><button onClick={paper}><span><b>Make a new recovery sheet</b>{rec?.nextAt ? `A new one takes over on ${when(rec.nextAt)}.` : `If someone may have seen the old one. It takes over after ${rec ? span(rec.wait) : "a wait"}.`}</span><Icon n="next" /></button></li>}
-        <li><button onClick={recover}><span><b>Set new codes</b>With your 12 words.</span><Icon n="next" /></button></li>
+        <li><button onClick={recover}><span><b>Set new codes</b>With your 12 backup words.</span><Icon n="next" /></button></li>
       </ul>
       <p className="note">Prototype. Not audited. Do not use real money.</p>
     </div>
@@ -961,7 +966,7 @@ function NewSheet({ s, C, id, rec, turn, done, back }: { s: Session; C: Hex; id:
         <div className="gap" /><StatusLine st={st} />
         {st?.kind === "bad" ? <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" onClick={send}>Try again</button></div> : null}
       </> : !seen ? <>
-        <Head title="Your new recovery sheet">Print or write down these 12 words. They take over from the old ones after {span(rec.wait)}.</Head>
+        <Head title="Your new recovery sheet">Print or write down these 12 backup words. They take over from the old ones after {span(rec.wait)}.</Head>
         <Sheet phrase={phrase} />
         <div className="row2"><button className="pill out" onClick={() => window.print()}>Print</button><button className="pill hot" onClick={() => setSeen(true)}>I saved it</button></div>
       </> : <SheetCheck phrase={phrase} back={() => setSeen(false)} done={send} />}
@@ -1006,8 +1011,8 @@ function Recover({ own, onDone, back }: { own: Own | null; onDone: (w: StoredWal
     if (privateKeyToAccount(d.wordsKey).address === at.words) { setWords(d.wordsKey); go(2); } else setErr("Those are not the 5 secret words of this wallet.");
   };
   const alone = () => {
-    if (at!.claimAt) return setErr(`Someone already asked for this wallet with these 12 words, and it is held until ${when(at!.claimAt)}. Only your 5 secret words can take it back before that.`);
-    if (at!.nextAt) return setErr(`A new sheet takes over on ${when(at!.nextAt)}, and until then these 12 words need the 5 secret words. After that, use the new sheet.`);
+    if (at!.claimAt) return setErr(`Someone already asked for this wallet with these 12 backup words, and it is held until ${when(at!.claimAt)}. Only your 5 secret words can take it back before that.`);
+    if (at!.nextAt) return setErr(`A new sheet takes over on ${when(at!.nextAt)}, and until then these 12 backup words need the 5 secret words. After that, use the new sheet.`);
     setWords(null); go(2);
   };
   const restart = () => { setKey(null); setAt(null); setBoth(null); setWords(null); go(0); };
@@ -1039,10 +1044,10 @@ function Recover({ own, onDone, back }: { own: Own | null; onDone: (w: StoredWal
   };
   const waiting = st?.kind === "wait" || st?.kind === "ok";
   return (
-    <Gate art="sea" top={<Progress n={step} names={["Your sheet", "Proof", "New PIN", "Everyday password", "Secret words", "Try them", "New sheet", "Finish"]} />}>
+    <Gate art="sea" top={<Progress n={step} names={["Your sheet", "Proof", "New PIN", "Everyday words", "Secret words", "Try them", "New sheet", "Finish"]} />}>
       {step === 0 && !both && <>
-        <Head title="Use your recovery sheet">Type the 12 words from your newest sheet. They stop the old phone and set new codes.</Head>
-        <SheetBox id="rk" label="12 recovery words" box={box} count={n} onCount={(x) => { setN(x); setErr(""); }} onEnter={search} />
+        <Head title="Use your recovery sheet">Type the 12 backup words from your newest sheet. They stop the old phone and set new codes.</Head>
+        <SheetBox id="rk" label="12 backup words" box={box} count={n} onCount={(x) => { setN(x); setErr(""); }} onEnter={search} />
         <div className="err" role="alert">{err}</div>
         <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" disabled={busy || !n} onClick={search}>{busy ? <><i className="spin" />Searching…</> : "Next"}</button></div>
       </>}
@@ -1059,7 +1064,7 @@ function Recover({ own, onDone, back }: { own: Own | null; onDone: (w: StoredWal
         <p className="note">Skipped or forgot them? <button className="link" onClick={alone}>Go on without them</button>. {same ? `Your new codes then count after ${span(at.wait)}, and this phone keeps working.` : `The old phone stops at once, and you get in after ${span(at.wait)}.`}</p>
       </>}
       {step === 2 && <>
-        <Head title="Choose a new PIN">The old PIN and both old passwords stop working{words ? "" : ` after ${at ? span(at.wait) : "the wait"}`}.</Head>
+        <Head title="Choose a new PIN">The old PIN and both old sets of 5 words stop working{words ? "" : ` after ${at ? span(at.wait) : "the wait"}`}.</Head>
         <PinBox id="np" label="New 6-digit PIN" value={pin} onChange={(x) => { setPin(x); setErr(""); }} onEnter={toWords} />
         <div className="err" role="alert">{err}</div>
         <div className="row2"><button className="pill out" onClick={() => go(1)}>Back</button><button className="pill hot" onClick={toWords}>Next</button></div>
@@ -1074,7 +1079,7 @@ function Recover({ own, onDone, back }: { own: Own | null; onDone: (w: StoredWal
       </>}
       {step === 5 && <Practice everyday={sets.everyday} secret={sets.secret} done={() => go(6)} back={() => go(4)} />}
       {step === 6 && !checked && <>
-        <Head title="Your new recovery sheet">The old 12 words stop working {words ? "as soon as you finish" : "when the wait is over"}, so nobody can use a copy of them. Keep these instead.</Head>
+        <Head title="Your new recovery sheet">The old 12 backup words stop working {words ? "as soon as you finish" : "when the wait is over"}, so nobody can use a copy of them. Keep these instead.</Head>
         <Sheet phrase={phrase} />
         <div className="row2"><button className="pill out" onClick={() => window.print()}>Print</button><button className="pill hot" onClick={() => setChecked(true)}>I saved it</button></div>
       </>}
@@ -1082,8 +1087,8 @@ function Recover({ own, onDone, back }: { own: Own | null; onDone: (w: StoredWal
       {step === 7 && at && <>
         <Head title={same ? "Set the new codes" : words ? "Lock out the old phone" : "Ask for your wallet"}>{same ? (words ? "Every old code and the old sheet stop working, and every move that is still waiting is cancelled." : `Your new codes count after ${span(at.wait)}. This phone keeps working with the old ones until then.`)
           : words ? "The phone you lost stops working for this wallet, and every move that is still waiting is cancelled." : `The phone you lost can move nothing from now on. This phone takes over after ${span(at.wait)}.`}</Head>
-        <dl className="facts"><div><dt>Changes</dt><dd>PIN, everyday password, 5 secret words, 12 recovery words{same ? "" : " and your address"}</dd></div><div><dt>Stays</dt><dd>Your balance and your savings</dd></div></dl>
-        <p className="hint">{paidFor || waiting ? "The network fee is already set aside, so you can do this right now." : "The 12 words pay a small network fee from their own address. Send about 0.0004 test BNB there first."}</p>
+        <dl className="facts"><div><dt>Changes</dt><dd>PIN, 5 everyday words, 5 secret words, 12 backup words{same ? "" : " and your address"}</dd></div><div><dt>Stays</dt><dd>Your balance and your savings</dd></div></dl>
+        <p className="hint">{paidFor || waiting ? "The network fee is already set aside, so you can do this right now." : "The 12 backup words pay a small network fee from their own address. Send about 0.0004 test BNB there first."}</p>
         {recAddr && has !== null && !paidFor && !waiting ? <div className="fund"><Qr address={recAddr} /><div><code className="addr">{recAddr}</code><Copy text={recAddr} /></div></div> : null}
         <div className="gap" />
         <div className="row2"><button className="pill out" disabled={waiting} onClick={() => go(6)}>Back</button><button className="pill hot" disabled={waiting || has === null || !paidFor} onClick={finish}>{same ? "Set new codes" : words ? "Lock out old phone" : "Ask for it"}</button></div>
