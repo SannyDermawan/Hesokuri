@@ -1,23 +1,24 @@
 {
- "at": "2026-12-26T02:40:42Z",
+ "at": "2026-12-26T03:33:38Z",
  "contract": "HesokuriDemo (waits of 2 minutes)",
- "how": "The real app components, the real client and the real /api/gift route in Node with jsdom, not a browser. Test BNB comes from 0xaace0bf354B5f8bA8A173166F8FeD1280B2E9A6B and the encrypted test dollars from 0x94a320BdBbA079CCAc90e0745c102529579e9b20; their transactions are on BscScan.",
+ "how": "The real app components, the real client and the real /api/gift route in Node with jsdom, not a browser. Test BNB comes from 0xaace0bf354B5f8bA8A173166F8FeD1280B2E9A6B and the encrypted test dollars from 0x94a320BdBbA079CCAc90e0745c102529579e9b20; their transactions are on BscScan. Encryption ran in the worker file of the production build, on a Node worker thread. longestFreezeSeconds is the longest time that the page thread stood still.",
  "runs": [
   {
    "who": "with the 5 secret words",
    "pace": "as fast as possible",
-   "secondsFromContractChoiceToHome": 21.7,
-   "secondsWaitedAfterHome": 5.8,
-   "left": "0.00551387972",
+   "secondsFromContractChoiceToHome": 19.5,
+   "secondsWaitedAfterHome": 9.2,
+   "longestFreezeSeconds": 0.311,
+   "left": "0.00551373212",
    "txs": [
     {
      "call": "createAccount",
-     "hash": "0xb9af2ea4ee770a759a3aa92acaa28fbcd07cf7c756821e8b119149f294521e9d",
-     "gas": 696669
+     "hash": "0xd883978785386cab517256e23e616a023bf8f801a95802d2fbaa22a855dbc1d9",
+     "gas": 697899
     },
     {
      "call": "send tBNB",
-     "hash": "0x84a870f7115ae091df8f17cb94d09fb053213eff817c9f656e84bc47d86f4a69",
+     "hash": "0x8526b62188f6cab3c2002f48c36012b730fcc0568ed9b779e5cbada8b2fae00c",
      "gas": 21000
     }
    ]
@@ -25,18 +26,19 @@
   {
    "who": "without the 5 secret words",
    "pace": "40 s for the 12 words",
-   "secondsFromContractChoiceToHome": 53.1,
+   "secondsFromContractChoiceToHome": 40.3,
    "secondsWaitedAfterHome": 0.2,
-   "left": "0.00551387684",
+   "longestFreezeSeconds": 0.244,
+   "left": "0.00551373356",
    "txs": [
     {
      "call": "createAccount",
-     "hash": "0xb8d5ac8bb6ea8d7a1507d49e7a6665a52ee8efd1e5243bd3a42869fab82a913b",
-     "gas": 696693
+     "hash": "0x9e5f6d249980a7112bfaa5713c0bfc08377ff30011ee759b741a5e5a0f31be23",
+     "gas": 697887
     },
     {
      "call": "send tBNB",
-     "hash": "0x5020bcb05cc15c6a8e8ab8fce5ab17aa4e9dce96389d139a5a55252f85a4d104",
+     "hash": "0x72acc7c3faad582a54e256eef1ab0322837d367630331b956f8b7e168532d746",
      "gas": 21000
     }
    ]

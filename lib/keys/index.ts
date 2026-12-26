@@ -74,6 +74,7 @@ export function looksLikeFiveWords(input: string): boolean {
 const WORDS_SET = new Set(WORDS);
 
 async function argon(secret: string, salt: Hex, label: string): Promise<Uint8Array> {
+  await new Promise((r) => setTimeout(r)); // a quarter of a second of pure computing follows: let the screen draw first
   const hex = await argon2id({
     password: secret,
     salt: concat(hexToBytes(salt), enc.encode(label)),

@@ -22,7 +22,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 | Can the chain tell a savings action from a normal one? | I compared **30 real transactions** of 6 kinds: same input size, same 40 logs in the same order, gas within 60 units |
 | Paying, saving and recovery on testnet | Run on 24 December 2026: a thief with the 12 backup words is stopped, and a savings move finishes after the demo's 2-minute wait. See [the proof](#proof-a-thief-with-the-recovery-paper-is-stopped) |
 | Do both wallets look the same? | I compared the page code of 8 screens: home, Send, Review, Receive, Add money, Activity, Settings and the lock screen. Only the amounts and the address I typed differ. A [testnet run](docs/evidence/same-wallet.json) on 25 December 2026 sends, cancels and moves money in both. [What can still differ](#limits) |
-| Tests | 63 contract, trace, key, recovery and gift tests pass. Browser tests are in `e2e/` |
+| Tests | 67 contract, trace, key, recovery and gift tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
 ## 4 clicks for judges

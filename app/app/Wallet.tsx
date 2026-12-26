@@ -66,7 +66,7 @@ export default function Wallet() {
         : mode === "create" ? <Create onDone={enter} back={leave} />
         : mode === "recover" ? <Recover own={own} onDone={enter} back={leave} />
         : stored && isOld(stored) ? <Replaced create={() => setMode("create")} recover={() => setMode("recover")} />
-        : stored ? <Unlock w={stored} idle={idle} onOpen={(k, secret) => setSess({ wallet: stored, keys: k, secret })} onRecover={() => setMode("recover")} />
+        : stored ? <Unlock w={stored} idle={idle} onOpen={(k, secret) => setSess({ wallet: load() ?? stored, keys: k, secret })} /* read again: a run from before the lock may have ended while the code was checked */ onRecover={() => setMode("recover")} />
         : <Welcome create={() => setMode("create")} recover={() => setMode("recover")} />}
     </div>
   );
@@ -237,15 +237,20 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
   const toWords = () => { if (!isValidPin(pin)) return setErr("Use exactly 6 digits for the PIN."); setErr(""); setStep(1); };
   // The account is opened on the chain in the background, as soon as nothing in it can change any more. If that fails, or there is
   // no test BNB left, the wallet is made all the same and opens its account when test BNB comes.
-  // The secret words are gone by then, so their tag is encrypted now and waits on the device in that form.
+  // The secret words are gone by then, so their tag is encrypted now and waits on the device in that form. That takes many seconds,
+  // so it starts with the first step, before anyone could skip the words: both tags go in, in random order, and one is used.
+  const tags = useRef<Record<string, Promise<{ real: Savings; none: Savings; at: number; enc: { encryptedValues: Hex[]; inputProof: Hex } }>>>({});
+  const tagsFor = (C: Hex, words: string[]) => (tags.current[C] ??= (async () => {
+    const { encrypt } = await lib(), real = await deriveSavings(words.join(" "), keys.salt), none = randomSavingsSlot(), at = crypto.getRandomValues(new Uint8Array(1))[0] & 1;
+    return { real, none, at, enc: await encrypt(C, phoneAddr, (at ? [none, real] : [real, none]).map((x) => ({ type: "euint128", value: x.tag }))) };
+  })().catch((e) => { delete tags.current[C]; throw e; }));
+  useEffect(() => { if (sets) tagsFor(CONTRACTS.HesokuriDemo, sets.secret).catch(() => {}); }, [sets]); // eslint-disable-line react-hooks/exhaustive-deps
   const prepare = async () => {
-    const { encrypt } = await lib();
     if (!sets || !rec.current) throw new Error("no words");
     const C = CONTRACTS[which], everyday = sets.everyday.join(" "), secret = skip ? null : sets.secret.join(" ");
-    const slot = secret === null ? randomSavingsSlot() : await deriveSavings(secret, keys.salt);
-    const { encryptedValues, inputProof } = await encrypt(C, phoneAddr, [{ type: "euint128", value: slot.tag }]);
+    const { real, none, at, enc } = await tagsFor(C, sets.secret), slot = skip ? none : real;
     const wraps = await makeBoxes({ pin, everyday, secret, savings: slot, salt: keys.salt, keys: keys.daily });
-    const w: StoredWallet = { v: 3, chainId: 97, contract: C, accountId: "0", salt: keys.salt, wraps, gift: true, pending: { rec: rec.current.addr, recProof: await rec.current.proof(C), words: privateKeyToAccount(slot.wordsKey).address, tag: encryptedValues[0], proof: inputProof } };
+    const w: StoredWallet = { v: 3, chainId: 97, contract: C, accountId: "0", salt: keys.salt, wraps, gift: true, pending: { rec: rec.current.addr, recProof: await rec.current.proof(C), words: privateKeyToAccount(slot.wordsKey).address, tag: enc.encryptedValues[skip ? 1 - at : at], proof: enc.inputProof } };
     return { w };
   };
   const start = () => { prep.current = prepare(); prep.current.then(({ w }) => launch(w, keys.daily)).catch(() => {}); };

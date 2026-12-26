@@ -1,39 +1,30 @@
 "use client";
 // Browser side: encryption and user decryption through Zama's testnet relayer, and
 // transactions signed by the phone key. Nothing here logs keys, codes or balances.
-import { createPublicClient, createWalletClient, encodeFunctionData, http, keccak256, type Hex } from "viem";
+import { createWalletClient, encodeFunctionData, http, keccak256, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { localSigner } from "./localSigner";
-import { bscTestnet, sepolia } from "viem/chains";
-import { BSC_RPC, SEPOLIA_RPC } from "./chain";
+import { bscTestnet } from "viem/chains";
+import { BSC_RPC } from "./chain";
+import { encryptHere, fhevm, pc, type Sealed } from "./fhe";
 
-export const pc = createPublicClient({ chain: bscTestnet, transport: http(BSC_RPC), pollingInterval: 1000 });
+export { fhevm, pc };
+
 export const walletFor = (pk: Hex) => createWalletClient({ account: privateKeyToAccount(pk), chain: bscTestnet, transport: http(BSC_RPC) });
 
-let clientP: Promise<any> | null = null;
-export function fhevm() {
-  if (!clientP) {
-    clientP = (async () => {
-      const sdk = await import("@fhevm/sdk/viem");
-      const chains = await import("@fhevm/sdk/chains");
-      try { sdk.setFhevmRuntimeConfig({ singleThread: true, wasmAssetLoadMode: "embedded-base64" } as any); } catch { /* set before */ }
-      await sdk.initFhevmRuntime();
-      return sdk.createFhevmClient({
-        publicClient: pc as any,
-        chain: chains.bscTestnet,
-        options: { keyVerification: { chain: chains.sepolia, client: createPublicClient({ chain: sepolia, transport: http(SEPOLIA_RPC) }) } },
-      } as any);
-    })();
-    clientP.catch(() => { clientP = null; });
+let worker: Worker | null = null, n = 0;
+const jobs = new Map<number, { args: Parameters<typeof encryptHere>; ok: (r: Sealed) => void; no: (e: unknown) => void }>();
+/** The proof that goes with the encrypted values takes many seconds of pure computing. On the page's own thread the screen would
+ *  stand still for that long, so a worker does it. A browser that cannot start the worker does it here. */
+export function encrypt(...args: Parameters<typeof encryptHere>): Promise<Sealed> {
+  if (typeof Worker === "undefined") return encryptHere(...args);
+  if (!worker) {
+    worker = new Worker(new URL("./encrypt.worker.ts", import.meta.url), { type: "module" });
+    worker.onmessage = ({ data }) => { const j = jobs.get(data.id); jobs.delete(data.id); if (data.error) j?.no(new Error(data.error)); else j?.ok(data.ok); };
+    worker.onerror = () => { worker?.terminate(); worker = null; const left = [...jobs.values()]; jobs.clear(); for (const j of left) encryptHere(...j.args).then(j.ok, j.no); };
   }
-  return clientP;
+  return new Promise((ok, no) => { jobs.set(++n, { args, ok, no }); worker!.postMessage({ id: n, args }); });
 }
-
-export async function encrypt(contract: `0x${string}`, user: `0x${string}`, values: { type: string; value: bigint | boolean }[]) {
-  const c = await fhevm();
-  return c.encryptValues({ values, contractAddress: contract, userAddress: user }) as Promise<{ encryptedValues: Hex[]; inputProof: Hex }>;
-}
-
 export async function decrypt(pk: Hex, contract: `0x${string}`, handles: Hex[]): Promise<bigint[]> {
   const c = await fhevm();
   const signer = localSigner(pk, BSC_RPC);
