@@ -1,0 +1,282 @@
+{
+ "at": "2026-12-25T23:58:23.786Z",
+ "contract": "HesokuriDemo (waits of 2 minutes)",
+ "how": "The real app components and the real client in Node with jsdom, not a browser. The set-aside recovery fee was lowered to 0.0002 test BNB for this run.",
+ "ordinaryWallets": [
+  "0xCe29e7498F378d856711AeC4E37d79a632220e83",
+  "0xAb07312261c5989c0D2bc55Cf82e290a4CD4b863"
+ ],
+ "steps": [
+  {
+   "step": "A adds 100",
+   "txs": [
+    {
+     "who": "A",
+     "call": "createAccount",
+     "hash": "0x9ac8d936249cdf74661c3c4605c04817450c3c17f7c2df9ee723c0e010cf843a",
+     "gas": 696693,
+     "logs": 13
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x0bdb1fa1f94e49e3f608f7b09e2f816fbaf2e5e2dd3e8bda33a9f845acea876b",
+     "gas": 21000,
+     "logs": 0
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0xbd76b94c10fcafeefeff0bb93b83f7c0a1f8f66b34002072ae424c51b951bc0e",
+     "gas": 21000,
+     "logs": 0
+    },
+    {
+     "who": "A",
+     "call": "mint",
+     "hash": "0x339cff73b3baf371b3bf37cfacda4d32b43b20e6109c41b58ab48e46b27a7ceb",
+     "gas": 52587,
+     "logs": 1
+    },
+    {
+     "who": "A",
+     "call": "approve",
+     "hash": "0x16416660e8208f47ad6df28ba52c934ca1a0d697b694696df00b035ff725927b",
+     "gas": 46904,
+     "logs": 1
+    },
+    {
+     "who": "A",
+     "call": "wrap",
+     "hash": "0x9fab324f3cf3b3aa6fba82d58fc61a187b7c43839e7137be5bca9afd04c1ed29",
+     "gas": 374973,
+     "logs": 16
+    },
+    {
+     "who": "A",
+     "call": "setOperator",
+     "hash": "0x802175764a3f38c38681604283bd7f88d16dddfaf9a1fadf03457969f019cba7",
+     "gas": 51174,
+     "logs": 1
+    },
+    {
+     "who": "A",
+     "call": "deposit",
+     "hash": "0x24bb18fc5cb7b3e070c3a69219f30ace6e7c46bd49af546bd9c4649efe2d9689",
+     "gas": 1233965,
+     "logs": 48
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x4acb84999969bcb39267fbf6bd2280db0ca9cbe71041dad4b7028b2673a33186",
+     "gas": 21000,
+     "logs": 0
+    }
+   ]
+  },
+  {
+   "step": "A sends 40 to an ordinary wallet with one press. It arrives as 40 ordinary test dollars after 41 seconds",
+   "txs": [
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x11d179357ccffb47aa3aa86123e278db8dceb628f4931bbe0fec346c73b97d38",
+     "gas": 21000,
+     "logs": 0
+    },
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x57204e3982f0b9d94d1672d31a45189060d5fb775a026af6bbc85cbc11d47a30",
+     "gas": 1420884,
+     "logs": 50
+    },
+    {
+     "who": "A",
+     "call": "unwrap",
+     "hash": "0xc4545f64f79ebc8d88fc745652f71542af3266ac6d00beab762f57dab8af65d8",
+     "gas": 418973,
+     "logs": 14
+    },
+    {
+     "who": "A",
+     "call": "finalizeUnwrap",
+     "hash": "0x7749abcc7869081c38bfd00b48a56e48ca70874f240b2b749d436e432f72a4c2",
+     "gas": 425677,
+     "logs": 3
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0xb3e4575eea88049171f4eef02ae93bec344d91a0104f9d3230a121948a36f372",
+     "gas": 21000,
+     "logs": 0
+    }
+   ]
+  },
+  {
+   "step": "A sends 10 to B, a Hesokuri wallet that has no account on the chain yet: treated as ordinary, and B sees 10",
+   "txs": [
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x7f5dc555ae0f824ec283dd38fb52bb5626b92bacfc3f5abd4f808d7074086b23",
+     "gas": 21000,
+     "logs": 0
+    },
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0xb323d5a5df2cc1a6e4b36cacb5ff7c58288de1eb3c1f6d368c33000ecc141e05",
+     "gas": 1388952,
+     "logs": 50
+    },
+    {
+     "who": "A",
+     "call": "unwrap",
+     "hash": "0x1095bc9106f154bfa09268b46fba3cc08ee6a52c7e21b14386705e28bbc4bf8a",
+     "gas": 418973,
+     "logs": 14
+    },
+    {
+     "who": "A",
+     "call": "finalizeUnwrap",
+     "hash": "0x4c5e7e1ac7c3c6625431bf1772fe94349c16a2a7f15a1de2ca13be420adef149",
+     "gas": 425641,
+     "logs": 3
+    },
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x02d222d10483fb3e22ef911ebeb207d7f9970ab99b6e25ebc8c5d7ecf70c64e6",
+     "gas": 21000,
+     "logs": 0
+    }
+   ]
+  },
+  {
+   "step": "B opens an account",
+   "txs": [
+    {
+     "who": "B",
+     "call": "createAccount",
+     "hash": "0x192f5ae6e4db77124a751c9821c05c1b83717663e1a242db552c495ea433b210",
+     "gas": 696669,
+     "logs": 13
+    },
+    {
+     "who": "B",
+     "call": "send tBNB",
+     "hash": "0xf5f7aa4b67b28194b45bb8443644640b92e7f57c7a80d317fac350cca5b3a328",
+     "gas": 21000,
+     "logs": 0
+    },
+    {
+     "who": "B",
+     "call": "approve",
+     "hash": "0x89ac7f226ffcdcfe98091961b760556b1ecdacc25a8ce3d846b1dde85e52f7dc",
+     "gas": 46892,
+     "logs": 1
+    },
+    {
+     "who": "B",
+     "call": "wrap",
+     "hash": "0x36f9d23b754a454e5a7bbef4290c58d27d330e4dabf3ec03be32b8ad300212b7",
+     "gas": 374961,
+     "logs": 16
+    },
+    {
+     "who": "B",
+     "call": "setOperator",
+     "hash": "0x0080b9dc28fca82140ce9a7fc77ff98b3ccb9d8ab4991d83807eca147dc1dfd3",
+     "gas": 51174,
+     "logs": 1
+    },
+    {
+     "who": "B",
+     "call": "deposit",
+     "hash": "0xd82a9ac2372e0641091bf67c2d76f87258288a30544febd73ace5528df8b6001",
+     "gas": 1233977,
+     "logs": 48
+    },
+    {
+     "who": "B",
+     "call": "act",
+     "hash": "0xa4fb044291cdb3083e84f238b057b9d50de232de17a1153402b991176130ecb7",
+     "gas": 1193886,
+     "logs": 40
+    }
+   ]
+  },
+  {
+   "step": "A presses Refresh",
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0xddd6fd85ae9039865d03873c2dff1340770dcb2e4c03338542457b6b855c38c1",
+     "gas": 1426164,
+     "logs": 52
+    }
+   ]
+  },
+  {
+   "step": "A sends 5 to B, who has an account now: the normal private send",
+   "txs": [
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0xacad37b9f5e464d3b163cbeafc9168019ab8fbfdb75575c97d46c42a98a1f1ee",
+     "gas": 1439650,
+     "logs": 52
+    }
+   ]
+  },
+  {
+   "step": "A sends 20 to another ordinary wallet, and the app is closed right after the money left the balance",
+   "txs": [
+    {
+     "who": "A",
+     "call": "send tBNB",
+     "hash": "0x7a8f38bee04cae96f226ad0199191c2e070777d4fb165b1d28a275d0baeaa90b",
+     "gas": 21000,
+     "logs": 0
+    },
+    {
+     "who": "A",
+     "call": "act",
+     "hash": "0x63aed2a79f7a570117b612d4a566ed4ab41059b624b1b620a325826e206e2bef",
+     "gas": 1388964,
+     "logs": 50
+    }
+   ]
+  },
+  {
+   "step": "Opened again, this time with the 5 secret words: the send finishes by itself",
+   "txs": [
+    {
+     "who": "A again",
+     "call": "unwrap",
+     "hash": "0xeebeecd90aec44f3a33ad91d1d754ae702494005e7bb72a209eaa985a83f5b82",
+     "gas": 418973,
+     "logs": 14
+    },
+    {
+     "who": "A again",
+     "call": "finalizeUnwrap",
+     "hash": "0x1cf9486a0e30243d70404ff0f11da802f2a995a0956162c69b5d8cddbe82c440",
+     "gas": 425617,
+     "logs": 3
+    },
+    {
+     "who": "A again",
+     "call": "send tBNB",
+     "hash": "0x6ca9f8071e592a7876a6f7ce44b0ad6a9e687212e72cfad7844bf638a50314f9",
+     "gas": 21000,
+     "logs": 0
+    }
+   ]
+  }
+ ]
+}

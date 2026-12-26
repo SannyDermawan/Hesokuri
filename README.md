@@ -22,7 +22,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 | Can the chain tell a savings action from a normal one? | I compared **30 real transactions** of 6 kinds: same input size, same 40 logs in the same order, gas within 60 units |
 | Paying, saving and recovery on testnet | Run on 24 December 2026: a thief with the 12 words is stopped, and a savings move finishes after the demo's 2-minute wait. See [the proof](#proof-a-thief-with-the-recovery-paper-is-stopped) |
 | Do both wallets look the same? | I compared the page code of 8 screens: home, Send, Review, Receive, Add money, Activity, Settings and the lock screen. Only the amounts and the address I typed differ. A [testnet run](docs/evidence/same-wallet.json) on 25 December 2026 sends, cancels and moves money in both. [What can still differ](#limits) |
-| Tests | 47 contract, trace, key and recovery tests pass. Browser tests are in `e2e/` |
+| Tests | 48 contract, trace, key and recovery tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
 ## 4 clicks for judges
@@ -132,14 +132,14 @@ Without encryption, a robber needs only your address to see every dollar.
 |---|---|
 | Everyday balance | The everyday key, opened by the PIN or either password |
 | Savings balance | Whoever types the five secret words on your phone |
-| Amount sent | The sender and the recipient |
+| Amount sent to another Hesokuri wallet | The sender and the recipient |
 | Moves into and out of savings, and cancels | Nobody. They look like any other action |
 | Amount you add | Nobody. A one-time address puts it in, and its key is thrown away |
 
 | Public | What everyone sees |
 |---|---|
 | Addresses and times | Who sent to whom, and when |
-| Money from an ordinary wallet | The amount too. From another Hesokuri wallet it is hidden |
+| Money to or from an ordinary wallet, such as MetaMask | The amount too. The rest of the balance stays hidden |
 | Adding money | That you did it, and when. Every wallet shows the same $1,000,000 of test dollars being made |
 | Recovery | That it was asked for, stopped or finished. It says nothing about savings |
 
@@ -153,7 +153,7 @@ Everything runs on BNB Smart Chain testnet (chain 97).
 | [`HesokuriDemo`](https://testnet.bscscan.com/address/0xDCab49b87138AdFba404890632F18715C99db5B5) | The same code with a 2-minute wait, so you can watch a move finish |
 | [`cUSDCMock`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's confidential test dollar (ERC-7984) |
 
-**How receiving works.** Money from another Hesokuri account lands in your balance at once, and the amount stays hidden. Test dollars from an ordinary wallet, such as MetaMask, show in your balance too. Your next action puts them to use.
+**How money moves in and out.** Between Hesokuri accounts, money lands in the other balance at once. Test dollars from an ordinary wallet show in your balance too, and your next action puts them to use. To an ordinary wallet, you press Send as usual. The app sees what kind of address it is, turns the private dollars back into ordinary ones, and they arrive ready to use. On testnet that took 41 seconds and about 2.3 million gas, against 1.4 million for a private send ([all transactions](docs/evidence/send-ordinary.json)).
 
 ## Why not two PINs?
 
@@ -235,7 +235,7 @@ Hesokuri protects money, not people. It cannot stop violence. These are the limi
 - **The two wallets look the same but do not act the same.** Savings can be sent only to your own address, and after such a send the app shows the time left. A robber who makes you send money can notice that.
 - **Patterns can show.** Transaction times are public, and money that came from savings is missing from the Activity list.
 - **A move can take longer than 72 hours** after many actions, because each action finishes at most four requests. Press Refresh again.
-- **Money from an ordinary wallet waits at your phone's address** until your next action. If the phone is lost before that, the paper cannot bring it back.
+- **Money from an ordinary wallet waits at your phone's address** until your next action. If the phone is lost before that, the paper cannot bring it back. The same goes for the few seconds in the middle of a send to an ordinary wallet. If only the app closes, it finishes the send the next time you open it.
 - **It depends on others:** Zama's network, the stablecoin issuer, and the official app.
 
 ## Path to mainnet
