@@ -1,5 +1,4 @@
 // Public, non-secret chain facts shared by the site, the app and the scripts.
-export const CHAIN_ID = 97;
 export const BSC_RPC = "https://bsc-testnet-dataseed.bnbchain.org";
 export const SEPOLIA_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
 export const EXPLORER = "https://testnet.bscscan.com";
@@ -11,11 +10,9 @@ export const addrUrl = (a: string) => `${EXPLORER}/address/${a}`;
 export const hesokuriAbi = [
   { type: "function", name: "dailyOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [{ type: "bytes32" }] },
   { type: "function", name: "savingsOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [{ type: "bytes32" }] },
-  { type: "function", name: "slotOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }, { name: "index", type: "uint256" }], outputs: [{ name: "amount", type: "bytes32" }, { name: "readyAt", type: "uint64" }] },
   { type: "function", name: "accountOfPhoneKey", stateMutability: "view", inputs: [{ name: "", type: "address" }], outputs: [{ type: "uint256" }] },
   { type: "function", name: "delay", stateMutability: "pure", inputs: [], outputs: [{ type: "uint64" }] },
   { type: "function", name: "lastPeekOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [{ type: "bytes32" }] },
-  { type: "function", name: "accountCount", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   { type: "function", name: "getAccount", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [
     { name: "phoneKey", type: "address" }, { name: "recoveryKey", type: "address" }, { name: "dailyViewer", type: "address" },
     { name: "salt", type: "bytes32" }, { name: "head", type: "uint64" }, { name: "tail", type: "uint64" } ] },

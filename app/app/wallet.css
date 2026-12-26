@@ -202,8 +202,6 @@ code.addr, .mine code, .qrbig code { display: block; font-size: 14px; line-heigh
 .mine .qr { width: 100%; height: auto; margin: 14px 0; }
 .wl .mine code { font-size: 13px; }
 .wl .wide { width: 100%; margin-top: 16px; }
-.dimtxt { color: var(--dim); font-size: 15px; }
-.wl h2 + .dimtxt { margin-top: 10px; }
 
 /* one task at a time: send, receive, add money, settings */
 .flow { max-width: 520px; margin-inline: auto; padding-top: 24px; }

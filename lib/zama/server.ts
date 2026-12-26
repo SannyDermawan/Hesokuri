@@ -1,7 +1,6 @@
 // Server-side helpers (Node): user decryption through Zama's testnet relayer.
 import "server-only";
-import { createPublicClient, createWalletClient, http, type Hex } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
+import { createPublicClient, http, type Hex } from "viem";
 import { localSigner } from "./localSigner";
 import { bscTestnet, sepolia } from "viem/chains";
 import { createFhevmClient, initFhevmRuntime, setFhevmRuntimeConfig } from "@fhevm/sdk/viem";

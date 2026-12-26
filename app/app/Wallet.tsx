@@ -269,7 +269,6 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
     } catch { start(); setSt({ kind: "bad", text: "Could not get the wallet ready. Check your connection, then try again." }); }
   };
 
-  const waiting = st?.kind === "wait" || st?.kind === "ok";
   return (
     <Gate art={CREATE_ART[step][0]} caption={CREATE_ART[step][1]} top={<Progress n={step} names={["PIN", "Everyday words", "Secret words", "Try them", "Waiting time", "Recovery sheet", "Quick check"]} />} link>
       {step === 0 && <>

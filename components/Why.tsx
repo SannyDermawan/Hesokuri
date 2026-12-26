@@ -3,7 +3,6 @@
 // against five words the same work is nothing. The race is sped up. The amounts of work are real:
 // one guess takes about 0.26 s on one core (Argon2id, lib/keys), and we assume a laptop with 8 cores.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Icon } from "./Icons";
 import { bring, onSeen, stacked } from "./story";
 import type { Mood, Window3D } from "./three/chainStage";
 
