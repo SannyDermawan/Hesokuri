@@ -22,6 +22,7 @@ import { mixNote, noteInside, openOutside, readNote, sealNote, settle, type Note
 import { newRecoveryPhrase, readSheet, recoveryKeyOf, type SheetError } from "../../lib/keys/recovery";
 import { proveRecovery, signKeys, signPaper } from "../../lib/keys/sign";
 import { captionOf, practiceSays } from "../../lib/create";
+import { LOW, RESCUE, RESERVE, enough } from "../../lib/fees";
 import { USD, parseUsd } from "../../lib/usd";
 import { Choice, Copy, Gate, Head, Icon, Logo, PinBox, Qr, SheetBox, StatusLine, WordList, WordsBox, short, type Art, type IconName, type Status } from "./ui";
 
@@ -30,9 +31,6 @@ const CONTRACTS: Record<Which, `0x${string}`> = { Hesokuri: (deploy as any).Heso
 const STORE = "hesokuri.wallet.v1", NEXT = "hesokuri.next.v1"; // NEXT: new codes on the same phone that wait for a request of the 12 words to finish
 const POOL = 1_000_000n * USD; // made in public by every Add money, whatever the amount
 const LOGS = "hesokuri.activity.v1", NOTE = "hesokuri.note.v1", OUTS = "hesokuri.out.v1", IDLE = "hesokuri.autolock";
-const RESERVE = 400_000_000_000_000n; // 0.0004 tBNB kept at the recovery address: enough for a few recoveries
-const RESCUE = 150_000_000_000_000n; // one recovery costs about 0.0001
-const LOW = 600_000_000_000_000n; // 0.0006 tBNB: below this an action may not get through
 const FAUCET = "https://www.bnbchain.org/en/testnet-faucet";
 
 type Session = { keys: DailyKeys; wallet: StoredWallet; secret: Savings | null }; // secret: opened with the secret words
@@ -512,7 +510,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   // Moving to another screen also clears a finished message, so nothing old is left on show.
   const go = (v: View) => { setNeed(null); setSt((x) => (x?.kind === "wait" ? x : null)); setView(v); window.scrollTo?.(0, 0); };
   const home = () => { setView("home"); window.scrollTo?.(0, 0); };
-  const poor = fee !== null && fee < (fresh ? LOW + RESERVE + RESCUE : LOW);
+  const poor = fee !== null && !enough(fee, fresh);
   /** Everything can be looked at for free. Only an action asks for test BNB, and then goes on by itself. */
   const paid = (f: () => void) => { if (poor) { setNeed({ go: f }); window.scrollTo?.(0, 0); } else f(); };
 
@@ -601,7 +599,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   // tell it from an ordinary one, and what they send shows its amount. Nothing here depends on the code that was typed.
   const tried = useRef(0);
   const enroll = useCallback(async (b: bigint | null) => {
-    if (!wref.current.pending || b === null || b < LOW + RESERVE + RESCUE || Date.now() - tried.current < 60_000) return;
+    if (!wref.current.pending || b === null || !enough(b, true) || Date.now() - tried.current < 60_000) return;
     tried.current = Date.now(); try { await turn(async () => { if (wref.current.pending) await fold.current(await open()); }); } catch { /* tried again later, or with the first action */ }
   }, [open, turn]);
   enrollRef.current = enroll;
@@ -682,7 +680,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   );
   if (s.wallet.asked) { const at = rec?.claimAt || s.wallet.asked.readyAt, due = nowSec >= at; return (
     <Gate art="vault" tall>
-      {need ? <Fund me={me} fee={fee} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : <>
+      {need ? <Fund me={me} fee={fee} fresh={fresh} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : <>
       <h1 className="big">{due ? "Your wallet is ready" : "Almost yours again"}</h1>
       <p className="sub">{due ? "The wait is over. One last step moves it to this phone." : `The old phone can no longer move anything. This phone takes over on ${when(at)}.`}</p>
       <ul className="plain"><li>Did you find your 5 secret words? Use your recovery sheet again, and it happens at once.</li></ul>
@@ -692,7 +690,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   // Also a request in this phone's own name is a stranger's, unless this phone made it. That one does not hold the money.
   if (rec?.claimAt && nextWallet?.salt !== rec.claimSalt) return (
     <Gate art="vault" tall>
-      {need ? <Fund me={me} fee={fee} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : <>
+      {need ? <Fund me={me} fee={fee} fresh={fresh} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : <>
       <h1 className="big">Someone used your 12 backup words</h1>
       <p className="sub">They asked for new codes for this wallet. {rec.claimBy !== mine ? "No money can leave until this is settled. " : ""}{nowSec < rec.claimAt ? `On ${when(rec.claimAt)} they take over.` : "They can take over at any moment."}</p>
       <ul className="plain"><li>Was it you? Then there is nothing to do here.</li><li>Not you? Stop it with your 5 secret words. You get a new sheet, and the old one stops working for good.</li></ul>
@@ -701,7 +699,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
   );
   // The form stays mounted behind the test BNB screen, so nothing has to be typed twice.
   return <Shell me={me} view={view} go={go} lock={lock}>
-    {need ? <Fund me={me} fee={fee} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : null}
+    {need ? <Fund me={me} fee={fee} fresh={fresh} read={readFee} back={() => setNeed(null)} next={() => { const f = need.go; setNeed(null); f(); }} /> : null}
     <div hidden={!!need}>{body}</div><div className="toast"><StatusLine st={st?.at ? { ...st, sub: st.at > clock ? `Ready in ${left(st.at - clock)}` : "Time is up. Press Refresh." } : st} act={st?.at ? { label: many ? "Cancel all" : "Cancel", go: stopAll } : undefined} close={() => setSt(null)} /></div>
   </Shell>;
 }
@@ -745,9 +743,9 @@ async function allow(pk: Hex, C: `0x${string}`) {
 }
 
 /** Shown only when an action needs test BNB and there is none. */
-function Fund({ me, fee, read, back, next }: { me: string; fee: bigint | null; read: () => Promise<unknown>; back: () => void; next: () => void }) {
+function Fund({ me, fee, fresh, read, back, next }: { me: string; fee: bigint | null; fresh: boolean; read: () => Promise<unknown>; back: () => void; next: () => void }) {
   useEffect(() => { const t = setInterval(read, 5000); return () => clearInterval(t); }, [read]);
-  const ok = fee !== null && fee >= LOW;
+  const ok = fee !== null && enough(fee, fresh);
   return (
     <div className="flow">
       <Head title="Get test BNB" back={back}>Sending and adding money have a small network fee, paid in test BNB. Receiving does not. Test BNB is free and has no value. Get about 0.01 tBNB from the <a className="link" href={FAUCET} target="_blank" rel="noreferrer">official faucet</a>, sent to this address.</Head>
