@@ -9,7 +9,7 @@ Hesokuri is a crypto wallet for the moment someone forces you to open it. Your 6
 
 **What that looks like:** Leo, an example user, has $250,300 in test money. A robber makes Leo open the wallet, first with the PIN, then with 5 words. Both show **$300**, read from BNB testnet in the demo. The other **$250,000** never appears.
 
-**If the robber gets more than that:** savings can only move 72 hours after you ask, and you can cancel. A stolen phone is cut off at once, and a thief with only your backup paper has to wait 7 days, and you can stop the request. ([Why not two PINs?](#why-not-two-pins)) *Hesokuri* is the Japanese word for money you save in secret.
+**If the robber gets more than that:** savings can only move 72 hours after you ask. Once you are safe, you cancel with your 5 secret words and either your phone or your backup paper. A stolen phone is cut off at once, and a thief with only your backup paper has to wait 7 days, and you can stop the request. ([Why not two PINs?](#why-not-two-pins)) *Hesokuri* is the Japanese word for money you save in secret.
 
 | At a glance | |
 |---|---|
@@ -17,6 +17,7 @@ Hesokuri is a crypto wallet for the moment someone forces you to open it. Your 6
 | The problem | Robbers force crypto holders to open their wallets: [52 verified attacks](https://www.certik.com/blog/intel3d-wrench-h1-2026) in the first half of 2026 |
 | Why Zama FHE | The contract checks the secret words and moves both balances while they stay encrypted. Without FHE the savings would be public |
 | What works | 2 contracts live on BNB testnet, the wallet app, recovery, private payments, and a privacy test of 40 real transactions ([details](#what-works-today)) |
+| Built against | A robbery that lasts hours, and anyone who reads the blockchain. Not against someone who holds you for more than 72 hours and has your 5 secret words |
 | Status | Testnet prototype, not audited. Everything listed under [Limits](#limits) is marked as either a deliberate choice or not built yet |
 
 **Demo video (2:55):** https://youtu.be/aY2FYINFHvY · **Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Plain-text summary:** [llms.txt](https://hesokuri-liart.vercel.app/llms.txt) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b)
