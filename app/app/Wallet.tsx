@@ -21,6 +21,7 @@ import { openLog, sealLog, type Entry, type Log } from "../../lib/keys/log";
 import { mixNote, noteInside, openOutside, readNote, sealNote, settle, type Note } from "../../lib/keys/note";
 import { newRecoveryPhrase, readSheet, recoveryKeyOf, type SheetError } from "../../lib/keys/recovery";
 import { proveRecovery, signKeys, signPaper } from "../../lib/keys/sign";
+import { captionOf, practiceSays } from "../../lib/create";
 import { USD, parseUsd } from "../../lib/usd";
 import { Choice, Copy, Gate, Head, Icon, Logo, PinBox, Qr, SheetBox, StatusLine, WordList, WordsBox, short, type Art, type IconName, type Status } from "./ui";
 
@@ -144,7 +145,7 @@ function Practice({ everyday, secret, done, back }: { everyday: string[]; secret
     else setErr(sets.some((x) => x.w.join(" ") === typed) ? "Those are the other 5 words. Look at your paper and try again." : "Not the same. Look at your paper and try again.");
   };
   return <>
-    <Head title="Try them once">Both are typed in the same box later and open different balances, so make sure you know which is which.</Head>
+    <Head title="Try them once">{practiceSays(!secret)}</Head>
     <WordsBox key={i} id="try" label={`${sets[i].name}, opens ${sets[i].opens}`} box={box} count={n} onCount={(x) => { setN(x); setErr(""); }} onEnter={check} />
     <div className="err" role="alert">{err}</div>
     <div className="row2"><button className="pill out" onClick={back}>Back</button><button className="pill hot" disabled={!n} onClick={check}>Check</button></div>
@@ -212,15 +213,7 @@ const SecretWords = ({ words }: { words: string[] }) => <>
   <ul className="plain"><li>Write them on their own paper. Never keep it with your recovery sheet: together they open everything.</li><li>Do not write what they are for. We never store them.</li><li>The wallet looks the same with every code. You know your savings by the amount, and what you send from them goes to your own address first, after the wait.</li><li>They also stop anyone who finds your recovery sheet.</li></ul>
 </>;
 
-const CREATE_ART: [Art, string][] = [
-  ["robber", "If someone forces you, this is the balance they see."],
-  ["robber", "“Now the 5 words!” It opens the same balance again."],
-  ["savings", "Only the secret words open the savings."],
-  ["sea", "Two sets of 5 words, one box."],
-  ["vault", "Nobody can skip the wait. Not a robber, not you, not us."],
-  ["vault", "With your 5 secret words, the sheet works at once."],
-  ["sea", "Only you can open this wallet. We cannot reset it."],
-];
+const CREATE_ART: Art[] = ["robber", "robber", "savings", "sea", "vault", "vault", "sea"];
 
 function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => void; back: () => void }) {
   const [step, setStep] = useState(0);
@@ -269,7 +262,7 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
   };
 
   return (
-    <Gate art={CREATE_ART[step][0]} caption={CREATE_ART[step][1]} top={<Progress n={step} names={["PIN", "Everyday words", "Secret words", "Try them", "Waiting time", "Recovery sheet", "Quick check"]} />} link>
+    <Gate art={CREATE_ART[step]} caption={captionOf(step, skip)} top={<Progress n={step} names={["PIN", "Everyday words", "Secret words", "Try them", "Waiting time", "Recovery sheet", "Quick check"]} />} link>
       {step === 0 && <>
         <Head title="Choose a PIN">You choose this one. You use it every day, and it opens the small balance.</Head>
         <PinBox id="pin" label="6-digit PIN" value={pin} onChange={(x) => { setPin(x); setErr(""); }} onEnter={toWords} />
