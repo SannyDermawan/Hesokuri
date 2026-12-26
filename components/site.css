@@ -288,7 +288,7 @@ footer.site { position: relative; isolation: isolate; overflow: hidden; margin-t
   .hero::after { display: none; }
   .col { height: auto; padding-top: 88px; }
   .txt { width: auto; padding: 0; display: contents; }
-  .hero h1 { font-size: min(calc((100cqw - 40px) / 9.4), 60px); }
+  .hero h1 { font-size: min(calc((100cqw - 40px) / 10.6), 60px); }
   .lede { margin-top: 14px; font-size: 18px; }
   .try { margin-top: 26px; } .try h2 { font-size: 17px; } .try a.tag { padding-block: 11px; }
   .scene { position: relative; inset: auto; width: 100%; aspect-ratio: 10 / 11; max-height: 64svh; margin-top: 18px; z-index: 0; -webkit-mask: linear-gradient(transparent, #000 7%, #000 95%, transparent); mask: linear-gradient(transparent, #000 7%, #000 95%, transparent); }
