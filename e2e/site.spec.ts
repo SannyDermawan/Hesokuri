@@ -2,7 +2,9 @@ import { test, expect } from "@playwright/test";
 
 test("hero: headline, three codes, no sideways scroll", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Robbers see $300.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Robbers see only your everyday money.");
+  // the proof of the headline (the blockchain shows nothing) comes right after the demo
+  expect(await page.evaluate(() => [...document.querySelectorAll("main > section")].map((s) => s.id).slice(0, 2))).toEqual(["duel", "chain"]);
   for (const name of ["PIN", "5 everyday words", "5 secret words"]) await expect(page.getByRole("button", { name: new RegExp(name) })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);

@@ -18,11 +18,11 @@ export default function Home() {
       <Nav />
       <Hero />
       <Duel />
+      <Chain />
       <Real />
       <Why />
       <Lock />
       <Lost />
-      <Chain />
       <Reasons />
       <Limits />
       <Faq />

@@ -44,8 +44,8 @@ export default function Hero() {
     <header className={`hero s-${s}${gl && !touched ? " auto" : ""}`} id="demo">
       <div className="col w">
         <div className="txt">
-          <h1>Robbers see $300.<br />You keep the rest.</h1>
-          <p className="lede">The crypto wallet that hides your savings when someone forces you to open it.</p>
+          <h1>Robbers see only<br />your everyday money.</h1>
+          <p className="lede">Your savings stay hidden, even on-chain. Nothing on the screen or the blockchain shows there is more.</p>
           <div className="try"><h2 id="try">Open Leo&apos;s wallet with</h2><Source r={cur ?? readings.words ?? readings.pin} /></div>
           <div className="codes" role="group" aria-labelledby="try">
             {KEYS.map(({ beat: k, label, or }) => (

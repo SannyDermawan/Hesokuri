@@ -10,7 +10,7 @@
 .logo { display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: 20px; }
 .logo svg { width: 30px; }
 .txt { --col: min(560px, calc(43.5cqw - var(--px) - 10px)); flex: 1; display: flex; flex-direction: column; justify-content: center; width: var(--col); padding: 88px 0 2cqh; }
-.hero h1 { font-size: min(calc(var(--col) / 8.4), 10.4cqh); font-weight: 800; line-height: 1.06; letter-spacing: -.035em; white-space: nowrap; }
+.hero h1 { font-size: min(calc(var(--col) / 9.4), 10.4cqh); font-weight: 800; line-height: 1.06; letter-spacing: -.035em; white-space: nowrap; }
 .lede { margin-top: clamp(16px, 2.8cqh, 26px); max-width: 24em; font-size: clamp(18px, 2.5cqh, 22px); line-height: 1.45; color: rgba(255,255,255,.9); text-wrap: balance; }
 .try { margin-top: clamp(28px, 8cqh, 84px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; }
 .try h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; line-height: 1.3; }
@@ -288,7 +288,7 @@ footer.site { position: relative; isolation: isolate; overflow: hidden; margin-t
   .hero::after { display: none; }
   .col { height: auto; padding-top: 88px; }
   .txt { width: auto; padding: 0; display: contents; }
-  .hero h1 { font-size: min(calc((100cqw - 40px) / 8.4), 60px); }
+  .hero h1 { font-size: min(calc((100cqw - 40px) / 9.4), 60px); }
   .lede { margin-top: 14px; font-size: 18px; }
   .try { margin-top: 26px; } .try h2 { font-size: 17px; } .try a.tag { padding-block: 11px; }
   .scene { position: relative; inset: auto; width: 100%; aspect-ratio: 10 / 11; max-height: 64svh; margin-top: 18px; z-index: 0; -webkit-mask: linear-gradient(transparent, #000 7%, #000 95%, transparent); mask: linear-gradient(transparent, #000 7%, #000 95%, transparent); }

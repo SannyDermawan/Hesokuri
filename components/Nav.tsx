@@ -8,8 +8,8 @@ import { REPO } from "../lib/site";
 const S = { viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", className: "ic", "aria-hidden": true } as const;
 const ITEMS = [
   ["Demo", "duel", <svg key="i" {...S}><circle cx="8" cy="8" r="6.2" /><path d="M6.7 5.6v4.8L10.6 8z" fill="currentColor" /></svg>],
-  ["Security", "why", <svg key="i" {...S}><rect x="3" y="7" width="10" height="7" rx="1.8" /><path d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" /></svg>], // the 72-hour wait belongs to it too
   ["Privacy", "chain", <svg key="i" {...S}><path d="M1.6 8S4 3.8 8 3.8 14.4 8 14.4 8 12 12.2 8 12.2 1.6 8 1.6 8z" /><circle cx="8" cy="8" r="1.8" /><path d="M2.6 13.4 13.4 2.6" /></svg>],
+  ["Security", "why", <svg key="i" {...S}><rect x="3" y="7" width="10" height="7" rx="1.8" /><path d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" /></svg>], // the 72-hour wait belongs to it too
   ["FAQ", "faq", <svg key="i" {...S}><circle cx="8" cy="8" r="6.2" /><path d="M6.3 6.2a1.8 1.8 0 0 1 3.5.6c0 1.2-1.8 1.6-1.8 2.6M8 11.6h.01" /></svg>],
 ] as const;
 
