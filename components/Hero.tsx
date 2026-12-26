@@ -45,7 +45,7 @@ export default function Hero() {
       <div className="col w">
         <div className="txt">
           <h1>Robbers see only<br />your everyday money.</h1>
-          <p className="lede">Your savings stay hidden, even on-chain. Nothing on the screen or the blockchain shows there is more.</p>
+          <p className="lede">Your savings stay hidden, even on&#8209;chain. Nothing on the screen or the blockchain shows there is more.</p>
           <div className="try"><h2 id="try">Open Leo&apos;s wallet with</h2><Source r={cur ?? readings.words ?? readings.pin} /></div>
           <div className="codes" role="group" aria-labelledby="try">
             {KEYS.map(({ beat: k, label, or }) => (
