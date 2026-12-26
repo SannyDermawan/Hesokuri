@@ -7,6 +7,17 @@ export const USDC = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC" as const; // un
 export const txUrl = (h: string) => `${EXPLORER}/tx/${h}`;
 export const addrUrl = (a: string) => `${EXPLORER}/address/${a}`;
 
+// keccak of "dailyOf(uint256)" and "savingsOf(uint256)"; test/chain.test.ts checks them against viem
+const SEL = { dailyOf: "0x36245ea2", savingsOf: "0xb8b297b3" };
+/** One view call that returns a bytes32, done with fetch so that the home page loads no chain library. */
+export async function readWord(contract: string, fn: keyof typeof SEL, id: bigint): Promise<string> {
+  const r = await fetch(BSC_RPC, { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: contract, data: SEL[fn] + id.toString(16).padStart(64, "0") }, "latest"] }) });
+  const { result } = await r.json();
+  if (!/^0x[0-9a-fA-F]{64}$/.test(result)) throw new Error("no answer from the chain");
+  return result;
+}
+
 export const hesokuriAbi = [
   { type: "function", name: "dailyOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [{ type: "bytes32" }] },
   { type: "function", name: "savingsOf", stateMutability: "view", inputs: [{ name: "accountId", type: "uint256" }], outputs: [{ type: "bytes32" }] },

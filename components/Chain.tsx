@@ -4,9 +4,7 @@
 // The story plays once when the section comes into view. After that the visitor can look closer with a
 // magnifying glass or guess the savings: no guess is ever confirmed, because the page holds no answer.
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPE } from "react";
-import { createPublicClient, http } from "viem";
-import { bscTestnet } from "viem/chains";
-import { BSC_RPC, hesokuriAbi, addrUrl } from "../lib/zama/chain";
+import { readWord, addrUrl } from "../lib/zama/chain";
 import deploy from "../deployments/bscTestnet.json";
 import { Icon } from "./Icons";
 import { bring, onSeen, stacked } from "./story";
@@ -71,8 +69,7 @@ export default function Chain() {
   };
 
   useEffect(() => {
-    const pc = createPublicClient({ chain: bscTestnet, transport: http(BSC_RPC) });
-    const get = (functionName: "dailyOf" | "savingsOf") => pc.readContract({ address: demo.contract, abi: hesokuriAbi, functionName, args: [demo.accountId] }) as Promise<string>;
+    const get = (fn: "dailyOf" | "savingsOf") => readWord(demo.contract, fn, demo.accountId);
     Promise.all([get("dailyOf"), get("savingsOf")]).then(([d, s]) => setCode({ daily: d.slice(2, 18), savings: s.slice(2, 18), live: true })).catch(() => {});
   }, []);
 
