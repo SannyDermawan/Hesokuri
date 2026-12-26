@@ -1,2 +1,4 @@
+# Open to every reader, people and AI tools alike.
+# Search engines still leave it out: every page sends noindex (see next.config.ts and app/layout.tsx).
 User-agent: *
-Disallow: /
+Allow: /

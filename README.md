@@ -2,23 +2,14 @@
 
 **Robbers see only your everyday money. Your savings stay hidden, even on-chain.**
 
-Hesokuri is a crypto wallet for the moment someone forces you to open it. Your 6-digit PIN and your 5 everyday words open the same small balance. Your 5 secret words look just like the everyday ones and go in the same box, but they open your savings. Nothing shows that there is more:
+Hesokuri is a crypto wallet for the moment someone forces you to open it. It is a web app that runs in your phone's browser. Your 6-digit PIN and your 5 everyday words open the same small balance. Your 5 secret words look just like the everyday ones and go in the same box, but they open your savings. Nothing shows that there is more:
 
 - **On the screen.** The everyday wallet and the savings wallet have the same screens, buttons and Settings ([picture](#how-it-works)). Only the balance differs. You can even skip the 5 secret words, and the phone looks the same either way.
 - **On the blockchain.** Both balances are encrypted on BNB Chain with Zama's FHE, every wallet has a savings slot, and saving, moving and cancelling look like any other action. A robber who looks up your address sees no balance and no sign of savings.
 
 **What that looks like:** Leo, an example user, has $250,300 in test money. A robber makes Leo open the wallet, first with the PIN, then with 5 words. Both show **$300**, read from BNB testnet in the demo. The other **$250,000** never appears.
 
-**If the robber gets more than that:** savings can only move 72 hours after you ask. Once you are safe, you cancel with your 5 secret words and either your phone or your backup paper. A stolen phone is cut off at once, and a thief with only your backup paper has to wait 7 days, and you can stop the request. ([Why not two PINs?](#why-not-two-pins)) *Hesokuri* is the Japanese word for money you save in secret.
-
-| At a glance | |
-|---|---|
-| What it is | A web wallet (it runs in the phone's browser) with two encrypted balances in one account on BNB Chain |
-| The problem | Robbers force crypto holders to open their wallets: [52 verified attacks](https://www.certik.com/blog/intel3d-wrench-h1-2026) in the first half of 2026 |
-| Why Zama FHE | The contract checks the secret words and moves both balances while they stay encrypted. Without FHE the savings would be public |
-| What works | 2 contracts live on BNB testnet, the wallet app, recovery, private payments, and a privacy test of 40 real transactions ([details](#what-works-today)) |
-| Built against | A robbery that lasts hours, and anyone who reads the blockchain. Not against someone who holds you for more than 72 hours and has your 5 secret words |
-| Status | Testnet prototype, not audited. Everything listed under [Limits](#limits) is marked as either a deliberate choice or not built yet |
+**If the robber gets more than that:** savings can only move 72 hours after you ask. Once you are safe, you cancel with your 5 secret words and either your phone or your backup paper. A stolen phone is cut off at once, and a thief with only your backup paper has to wait 7 days, and you can stop the request. ([Why not two PINs?](#why-not-two-pins)) It is built against a robbery that lasts hours and against anyone who reads the blockchain, not against someone who holds you for more than 72 hours and has your 5 secret words. *Hesokuri* is the Japanese word for money you save in secret.
 
 **Demo video (2:55):** https://youtu.be/aY2FYINFHvY · **Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Plain-text summary:** [llms.txt](https://hesokuri-liart.vercel.app/llms.txt) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b)
 
@@ -34,7 +25,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 | Do both wallets look the same? | I compared the page code of 8 screens: home, Send, Review, Receive, Add money, Activity, Settings and the lock screen. Only the amounts and the address I typed differ. A [testnet run](docs/evidence/same-wallet.json) on 25 December 2026 sends, cancels and moves money in both. [What can still differ](#limits) |
 | Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 2 minutes |
 | Paying, saving and recovery on testnet | Run on 24 December 2026: a thief with the 12 backup words is stopped, and a savings move finishes after the demo's 2-minute wait. See [the proof](#proof-a-thief-with-the-recovery-paper-is-stopped) |
-| Tests | 67 contract, trace, key, recovery and gift tests pass. Browser tests are in `e2e/` |
+| Tests | 70 contract, trace, key, recovery and gift tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
 ## 4 clicks for judges
@@ -55,6 +46,26 @@ The demo runs on a public account with test money, and its codes are in this rep
 | Functionality | [The proof on testnet](#proof-a-thief-with-the-recovery-paper-is-stopped), or make your own wallet at [/app](https://hesokuri-liart.vercel.app/app) (it fills itself with test BNB, $300 and $5,000 in savings, so you can try everything at once) |
 | User experience | One PIN for daily use ([screens](#how-it-works)). The [demo](https://hesokuri-liart.vercel.app) needs no wallet |
 | Mainnet readiness | [Run it locally](#run-it-locally), [Limits](#limits) and [Path to mainnet](#path-to-mainnet) |
+
+## Proof: a thief with the recovery paper is stopped
+
+Every step is a transaction on BNB testnet that you can open. A and B are two test wallets on `HesokuriDemo`, on 24 December 2026. There, both waits are 2 minutes.
+
+| Step | Transaction |
+|---|---|
+| A sends $10 to B. It lands in B's balance at once | [0x4bd8e8e3…](https://testnet.bscscan.com/tx/0x4bd8e8e3db9c64149cfd27e00d517ae0525d227e31d399bc52e3ef6ebb40a69d) |
+| A opens savings and puts $25 in | [0x28f1941e…](https://testnet.bscscan.com/tx/0x28f1941e87bfd415bb341bbfa9bc392ed51d0b680f7f23940b8db48e0ddb2151), [0x4f7b0296…](https://testnet.bscscan.com/tx/0x4f7b029682f5ed2a16cfaf9a688eba5acb7bcf1c66d9868889d7efbe609cb89a) |
+| A thief with only the 12 backup words asks for A's wallet | [0x89fe66c5…](https://testnet.bscscan.com/tx/0x89fe66c5607c174d4c3dda09de9698e9908fff0e368a55b741c01f50d0e5c067) |
+| A stops the thief with the 5 secret words and gets new paper | [0x29bf00a2…](https://testnet.bscscan.com/tx/0x29bf00a2196c2825117eeaec3bf2c5886706263e60f1c3163def075f1539a4b2) |
+| A later replaces every key at once, with the paper and the 5 secret words | [0xf2ada92f…](https://testnet.bscscan.com/tx/0xf2ada92f9e7a250c746a52e570f45df883dc2bf60cce71e0e54c4c715e644252) |
+| B lost the phone and the words, and asks with the paper alone | [0x7cb1aec0…](https://testnet.bscscan.com/tx/0x7cb1aec07eaf79923a0a532fab0bae9a29a1f8116448d875775c6553c12c2dd6) |
+| After the wait, B is back in on a new phone | [0xfb82be2e…](https://testnet.bscscan.com/tx/0xfb82be2e22cd3e2c08f121467052d03b3422bfdbd23e451a7465793320fca501) |
+| A asks to move $5 out of savings | [0xdb83aff3…](https://testnet.bscscan.com/tx/0xdb83aff348c948257fe31807b87dab3050ac69a95423e6a714fc5313ac9c4ca4) |
+| A Refresh after the wait finishes the move | [0xb1d916af…](https://testnet.bscscan.com/tx/0xb1d916af36238c0bf3152f857c1a9889e41a5c28324e85b7fc6ac8721c0b423a) |
+
+I ran the app's code in Node, not in a browser. The last two rows are from a second run that day. The full 72-hour wait has only run in local tests. A Refresh that finishes requests has more logs. That happens to everyone, because every action leaves a request, usually for zero.
+
+All 29 transactions of the first run are in [docs/evidence/recovery-v3.json](docs/evidence/recovery-v3.json).
 
 ## The problem
 
@@ -179,26 +190,6 @@ Leo has $300 for every day and $250,000 in savings. The 12 backup words (also ca
 **Why 7 days?** A shorter wait helps an owner who forgot the words, but also a thief whose victim is away. No way back at all would mean that a lost phone and forgotten words lose everything.
 
 Keep the paper and the 5 secret words apart. Whoever has both can take the wallet.
-
-### Proof: a thief with the recovery paper is stopped
-
-Every step is a transaction on BNB testnet that you can open. A and B are two test wallets on `HesokuriDemo`, on 24 December 2026. There, both waits are 2 minutes.
-
-| Step | Transaction |
-|---|---|
-| A sends $10 to B. It lands in B's balance at once | [0x4bd8e8e3…](https://testnet.bscscan.com/tx/0x4bd8e8e3db9c64149cfd27e00d517ae0525d227e31d399bc52e3ef6ebb40a69d) |
-| A opens savings and puts $25 in | [0x28f1941e…](https://testnet.bscscan.com/tx/0x28f1941e87bfd415bb341bbfa9bc392ed51d0b680f7f23940b8db48e0ddb2151), [0x4f7b0296…](https://testnet.bscscan.com/tx/0x4f7b029682f5ed2a16cfaf9a688eba5acb7bcf1c66d9868889d7efbe609cb89a) |
-| A thief with only the 12 backup words asks for A's wallet | [0x89fe66c5…](https://testnet.bscscan.com/tx/0x89fe66c5607c174d4c3dda09de9698e9908fff0e368a55b741c01f50d0e5c067) |
-| A stops the thief with the 5 secret words and gets new paper | [0x29bf00a2…](https://testnet.bscscan.com/tx/0x29bf00a2196c2825117eeaec3bf2c5886706263e60f1c3163def075f1539a4b2) |
-| A later replaces every key at once, with the paper and the 5 secret words | [0xf2ada92f…](https://testnet.bscscan.com/tx/0xf2ada92f9e7a250c746a52e570f45df883dc2bf60cce71e0e54c4c715e644252) |
-| B lost the phone and the words, and asks with the paper alone | [0x7cb1aec0…](https://testnet.bscscan.com/tx/0x7cb1aec07eaf79923a0a532fab0bae9a29a1f8116448d875775c6553c12c2dd6) |
-| After the wait, B is back in on a new phone | [0xfb82be2e…](https://testnet.bscscan.com/tx/0xfb82be2e22cd3e2c08f121467052d03b3422bfdbd23e451a7465793320fca501) |
-| A asks to move $5 out of savings | [0xdb83aff3…](https://testnet.bscscan.com/tx/0xdb83aff348c948257fe31807b87dab3050ac69a95423e6a714fc5313ac9c4ca4) |
-| A Refresh after the wait finishes the move | [0xb1d916af…](https://testnet.bscscan.com/tx/0xb1d916af36238c0bf3152f857c1a9889e41a5c28324e85b7fc6ac8721c0b423a) |
-
-I ran the app's code in Node, not in a browser. The last two rows are from a second run that day. The full 72-hour wait has only run in local tests. A Refresh that finishes requests has more logs. That happens to everyone, because every action leaves a request, usually for zero.
-
-All 29 transactions of the first run are in [docs/evidence/recovery-v3.json](docs/evidence/recovery-v3.json).
 
 ## Why each part is there
 

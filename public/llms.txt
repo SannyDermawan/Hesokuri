@@ -4,6 +4,9 @@
 
 Hesokuri is a web wallet (it runs in the phone's browser) for the moment someone forces you to open it. Built for the BNB Privacy Hackathon, Zama track: Confidential Onchain Finance. Testnet prototype, not audited.
 
+## The problem
+Robbers force crypto holders to open their wallets. CertiK verified 52 physical attacks on crypto holders in the first half of 2026, with about $124.1 million at stake. An ordinary wallet shows the robber everything, in the app and on the blockchain.
+
 ## Threat model
 - Built against: a robbery that lasts hours, and anyone who reads the blockchain.
 - Not against: someone who holds you for more than 72 hours and has your 5 secret words.
@@ -25,7 +28,12 @@ Hesokuri is a web wallet (it runs in the phone's browser) for the moment someone
 - Privacy test: 40 real transactions in 8 cases. The 30 that stay in your own wallet (6 kinds, savings moves and cancels included) have the same input size, the same 40 logs and gas within 60 units.
 - Recovery on testnet: a thief with only the 12 backup words must wait 7 days and is stopped by the owner's phone and 5 secret words. The 12 backup words and the 5 secret words together cut a stolen phone off at once.
 - Savings move only 72 hours after you ask. The owner cancels with the 5 secret words and either the phone or the 12 backup words. Nobody can shorten the wait: the contract has no owner, pause or upgrade.
-- 67 contract, trace, key, recovery and gift tests pass.
+- Check it yourself: a Refresh https://testnet.bscscan.com/tx/0x7ad593b903ee384d7c67e858696bb7674e22b172440fa5c148113e8d8ad3c17f and a request to move savings https://testnet.bscscan.com/tx/0xc6a76bfb0b17d939bb39f561acf2228d8db946ce68bc4c99142534edad232d2f look the same: same function, same logs, no amount.
+- 70 contract, trace, key, recovery and gift tests pass.
+
+## Private and public
+- Private: the everyday balance and the savings balance; amounts sent between Hesokuri wallets (only sender and recipient can read them); moving money into or out of savings, and cancelling (they look like any other action).
+- Public: addresses and times; amounts sent to or from an ordinary wallet; that money was added, and when (the amount is hidden on testnet only); that a recovery was asked for, stopped or finished (it says nothing about savings).
 
 ## Limits, sorted
 - True for any wallet: it protects money, not people; someone who holds you for more than 72 hours with your 5 secret words can take the savings.
