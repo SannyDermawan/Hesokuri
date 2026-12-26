@@ -35,7 +35,6 @@ vec3 sky(vec3 d, float detail){
 // colours in these shaders are written as they should appear on screen, so nothing is converted
 const OUT = ``;
 
-export type World = ReturnType<typeof world>;
 export function world(opt: { x0: number; x1: number; safeX: number; safe: boolean; sun?: [number, number] }) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color("#0a0405");
   const sun = { value: new THREE.Vector2(...(opt.sun ?? [0, .12])) }, time = { value: 0 }, cut = { value: 1.25 }, lit = { value: 1 };
@@ -184,7 +183,7 @@ function safe() {
 // ---------- speech bubbles and the phone card: flat cards in the scene, so they stay with the people ----------
 export class Card {
   mesh: THREE.Mesh; private c = document.createElement("canvas"); private tex: THREE.CanvasTexture; private key = ""; private s = 0; private v = 0; h = 1; on = false; w = 1;
-  constructor(scene: THREE.Scene, private W: number, private H: number, private unit: number, private tailX = .5) {
+  constructor(scene: THREE.Scene, private W: number, private H: number, unit: number, private tailX = .5) {
     this.c.width = W; this.c.height = H; this.tex = new THREE.CanvasTexture(this.c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.generateMipmaps = true; this.tex.anisotropy = 4;
     this.w = W * unit; this.h = H * unit; const g = new THREE.PlaneGeometry(this.w, this.h); g.translate((.5 - tailX) * this.w, this.h / 2, 0);
     this.mesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); this.mesh.renderOrder = 50; this.mesh.visible = false; scene.add(this.mesh);

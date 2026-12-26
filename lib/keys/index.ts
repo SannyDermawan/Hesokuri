@@ -10,7 +10,6 @@ import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { gcm } from "@noble/ciphers/aes.js";
 import { randomBytes } from "@noble/ciphers/utils.js";
-import { privateKeyToAccount } from "viem/accounts";
 import { bytesToHex, hexToBytes, type Hex } from "viem";
 import { WORDS } from "./wordlist.ts";
 

@@ -15,7 +15,7 @@ const at = (p: Profile, t: number) => { for (let i = 1; i < p.length; i++) if (t
 const T1 = v3(), T2 = v3(), N = v3(), B = v3(), C = v3(), D = v3();
 class Tube {
   mesh: THREE.Mesh; private pos: THREE.BufferAttribute; private nor: THREE.BufferAttribute; private r: number[] = []; private dr: number[] = []; private ts: number[] = [];
-  constructor(m: THREE.Material, prof: Profile, private rings = 20, private seg = 16, private sx = 1, private sz = 1) {
+  constructor(m: THREE.Material, prof: Profile, rings = 20, private seg = 16, private sx = 1, private sz = 1) {
     // three extra rings close each end like a dome
     const cap = [.0, .45, .8, .96]; const r0 = prof[0][1], r1 = prof[prof.length - 1][1];
     for (const c of cap) { this.ts.push(0); this.r.push(r0 * c); }
@@ -204,7 +204,6 @@ export function person(M: Clothes, kind: "robber" | "leo") {
   draw();
   return { root, head, sack, phone, cur, update, near };
 }
-export type Person = ReturnType<typeof person>;
 
 // ---------- walking ----------
 /** feet and body for a walk; `ph` counts steps, `amt` 0..1 fades the walk out */

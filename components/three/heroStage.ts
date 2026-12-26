@@ -39,7 +39,7 @@ export function createHero(canvas: HTMLCanvasElement, onFirstFrame: () => void) 
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   const onMove = (e: PointerEvent) => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; }; addEventListener("pointermove", onMove, { passive: true });
   let asp = 1.6, narrow = false, shift = 0;
-  const A = new THREE.Vector3(), B = new THREE.Vector3(), Cc = new THREE.Vector3(), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), SC = new THREE.Vector3(1, 1, 1), ZERO = new THREE.Vector3();
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), Cc = new THREE.Vector3(), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), EU = new THREE.Euler(), SC = new THREE.Vector3(1, 1, 1);
 
   const dots = (x: CanvasRenderingContext2D, n: number, of: number, cx: number, y: number, gap: number, rad: number, on: string, off: string) => { for (let i = 0; i < of; i++) { x.beginPath(); x.arc(cx + (i - (of - 1) / 2) * gap, y, rad, 0, Math.PI * 2); x.fillStyle = i < n ? on : off; x.fill(); } };
   function screens() {
