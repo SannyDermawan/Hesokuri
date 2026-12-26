@@ -2,12 +2,15 @@ import { Icon } from "./Icons";
 const CAN: [string, string][] = [
   ["Hide your savings", "The PIN and the 5 everyday words both show only the $300."],
   ["Slow a thief down", "Savings cannot move for 72 hours, even with the 5 secret words."],
-  ["Let you cancel", "Once you are safe, your recovery sheet and your secret words stop the move at once."],
+  ["Let you cancel", "Once you are safe, your 12 backup words and your 5 secret words cancel the move and cut off his phone at once."],
+  ["Stop whoever finds your paper", "With only your 12 backup words he has to wait 7 days. Your phone and your 5 secret words stop him."],
 ];
 const CANNOT: [string, string][] = [
   ["Protect people", "It only protects money. It cannot stop someone from hurting you."],
   ["Stop him from asking", "If he knows this app, he can ask for a second set of 5 words. It gives no sign that you use one."],
   ["Hold out for more than 3 days", "If he has the secret words and holds you longer than that, you can lose the savings."],
+  ["Warn you while the app is closed", "If someone has your paper and you do not open the wallet for 7 days, he gets it."],
+  ["Help if paper and words are found together", "Whoever has your 12 backup words and your 5 secret words takes the wallet at once. Keep them apart."],
   ["Hold real money yet", "It is a test version and has not been audited."],
 ];
 const List = ({ rows, n }: { rows: [string, string][]; n: string }) => <ul>{rows.map(([t, d]) => <li key={t}><i><Icon n={n} /></i><div><b>{t}</b><p>{d}</p></div></li>)}</ul>;

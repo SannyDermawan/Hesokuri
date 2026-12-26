@@ -16,7 +16,7 @@ const ROWS: [string, boolean, string][] = [
   ["Amount you add", false, "Nobody. A one-time address puts it in, and its key is thrown away"],
   ["That you added money, and when", true, "Everyone. Every wallet shows the same $1,000,000 of test dollars being made, whatever it adds"],
   ["Amounts to or from an ordinary wallet, such as MetaMask", true, "Everyone"],
-  ["That the recovery sheet was used or replaced (not why)", true, "Everyone"],
+  ["That a recovery was asked for, stopped or finished", true, "Everyone. It says nothing about savings"],
 ];
 
 export default function Privacy() {
