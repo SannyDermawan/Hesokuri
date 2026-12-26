@@ -21,12 +21,12 @@ import { openLog, sealLog, type Entry, type Log } from "../../lib/keys/log";
 import { mixNote, noteInside, openOutside, readNote, sealNote, settle, type Note } from "../../lib/keys/note";
 import { newRecoveryPhrase, readSheet, recoveryKeyOf, type SheetError } from "../../lib/keys/recovery";
 import { proveRecovery, signKeys, signPaper } from "../../lib/keys/sign";
+import { USD, parseUsd } from "../../lib/usd";
 import { Choice, Copy, Gate, Head, Icon, Logo, PinBox, Qr, SheetBox, StatusLine, WordList, WordsBox, short, type Art, type IconName, type Status } from "./ui";
 
 type Which = "Hesokuri" | "HesokuriDemo";
 const CONTRACTS: Record<Which, `0x${string}`> = { Hesokuri: (deploy as any).Hesokuri.address, HesokuriDemo: (deploy as any).HesokuriDemo.address };
 const STORE = "hesokuri.wallet.v1", NEXT = "hesokuri.next.v1"; // NEXT: new codes on the same phone that wait for a request of the 12 words to finish
-const USD = 1_000_000n;
 const POOL = 1_000_000n * USD; // made in public by every Add money, whatever the amount
 const LOGS = "hesokuri.activity.v1", NOTE = "hesokuri.note.v1", OUTS = "hesokuri.out.v1", IDLE = "hesokuri.autolock";
 const RESERVE = 400_000_000_000_000n; // 0.0004 tBNB kept at the recovery address: enough for a few recoveries
@@ -43,7 +43,6 @@ const load = (): StoredWallet | null => { try { const s = localStorage.getItem(S
 const save = (w: StoredWallet) => localStorage.setItem(STORE, JSON.stringify(w));
 const usd = (v: bigint) => "$" + (Number(v) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 });
 const plain = (v: bigint) => { const f = (v % USD).toString().padStart(6, "0").replace(/0+$/, ""); return `${v / USD}${f ? "." + f : ""}`; };
-const parseUsd = (s: string): bigint | null => { const m = s.trim().replace(/[$,]/g, ""); if (!/^\d+(\.\d{1,6})?$/.test(m)) return null; const [a, b = ""] = m.split("."); return BigInt(a) * USD + BigInt((b + "000000").slice(0, 6)); };
 const bnb = (v: bigint | null) => (v === null ? "…" : `${+Number(formatEther(v)).toFixed(4)} tBNB`);
 
 async function lib() { return import("../../lib/zama/client"); }
