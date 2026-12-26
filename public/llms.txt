@@ -1,0 +1,38 @@
+# Hesokuri
+
+> Robbers see only your everyday money. Your savings stay hidden, even on-chain.
+
+Hesokuri is a web wallet (it runs in the phone's browser) for the moment someone forces you to open it. Built for the BNB Privacy Hackathon, Zama track: Confidential Onchain Finance. Testnet prototype, not audited.
+
+## How it works
+- A 6-digit PIN and 5 everyday words open the same small everyday balance (for example $300).
+- 5 secret words, typed in the same box, open the savings (for example $250,000).
+- Nothing shows that there is more. On the screen, the everyday wallet and the savings wallet have the same screens, buttons and Settings; only the balance differs. Users may skip the 5 secret words, and the phone looks the same either way. On the blockchain, both balances are encrypted with Zama FHE, every wallet has a savings slot, and saving, moving and cancelling use the same function as any other action.
+
+## Why Zama FHE is needed
+- Both balances are encrypted (euint64). The contract adds and moves them without revealing amounts.
+- The 5 secret words are checked on chain against an encrypted 128-bit tag (FHE.eq). A wrong try looks like a right one.
+- FHE.select sends zero instead of failing, so no action reverts or emits differently depending on a balance.
+- Cancels use an encrypted counter. Each action reads with a new one-time key, so opening savings leaves no fixed trail at Zama's gateway.
+- Without FHE, anyone could look up the savings.
+
+## Built and tested
+- 2 contracts live on BNB testnet (chain 97): Hesokuri 0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b (savings wait 72 hours) and HesokuriDemo 0xDCab49b87138AdFba404890632F18715C99db5B5 (2-minute wait, for demos).
+- Privacy test: 40 real transactions in 8 cases. The 30 that stay in your own wallet (6 kinds, savings moves and cancels included) have the same input size, the same 40 logs and gas within 60 units.
+- Recovery on testnet: a thief with only the 12 backup words must wait 7 days and is stopped by the owner's phone and 5 secret words. The 12 backup words and the 5 secret words together cut a stolen phone off at once.
+- Savings move only 72 hours after you ask, and can be cancelled. Nobody can shorten the wait: the contract has no owner, pause or upgrade.
+- 67 contract, trace, key, recovery and gift tests pass.
+
+## Limits, sorted
+- True for any wallet: it protects money, not people; someone who holds you for more than 72 hours with your 5 secret words can take the savings.
+- Chosen on purpose: you wait 72 hours too; the app cannot warn you if you mix up the two sets of words, because a warning would be a sign.
+- Not built yet: an audit, mainnet (BNB Chain has no private dollar yet; the plan is a 1:1 USDT wrapper like Zama's on Ethereum), and a full 72-hour wait run on testnet (so far only in local tests; the 2-minute demo contract ran end to end).
+
+## Links
+- Live demo, no wallet needed: https://hesokuri-liart.vercel.app
+- Wallet app: https://hesokuri-liart.vercel.app/app
+- Every limit: https://hesokuri-liart.vercel.app/limits
+- What stays encrypted: https://hesokuri-liart.vercel.app/privacy
+- Code and README: https://github.com/SannyDermawan/Hesokuri
+- Trace report: https://github.com/SannyDermawan/Hesokuri/blob/main/docs/TRACE-REPORT.md
+- Demo video: https://youtu.be/aY2FYINFHvY

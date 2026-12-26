@@ -3,7 +3,7 @@ import { GitHub, Icon, Mark } from "./Icons";
 
 const COLS: [string, [string, string][]][] = [
   ["Product", [["Live demo", "/#demo"], ["Try the wallet", "/app"], ["Privacy", "/#chain"], ["Security", "/#why"], ["FAQ", "/#faq"]]],
-  ["Developers", [["Source code", LINKS.repo], ["Wallet contract", LINKS.hesokuri], ["Demo contract", LINKS.demo], ["Test report", LINKS.testReport]]],
+  ["Developers", [["Source code", LINKS.repo], ["Wallet contract", LINKS.hesokuri], ["Demo contract", LINKS.demo], ["Test report", LINKS.testReport], ["Summary for AI", "/llms.txt"]]],
   ["Trust", [["What stays encrypted", "/privacy"], ["Every limit", "/limits"], ["Trace report", LINKS.traceReport], ["News sources", "/limits#sources"]]],
 ];
 const out = (h: string) => (h.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {});

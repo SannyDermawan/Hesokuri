@@ -11,7 +11,15 @@ Hesokuri is a crypto wallet for the moment someone forces you to open it. Your 6
 
 **If the robber gets more than that:** savings can only move 72 hours after you ask, and you can cancel. A stolen phone is cut off at once, and a thief with only your backup paper has to wait 7 days, and you can stop the request. ([Why not two PINs?](#why-not-two-pins)) *Hesokuri* is the Japanese word for money you save in secret.
 
-**Demo video (2:55):** https://youtu.be/aY2FYINFHvY · **Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b)
+| At a glance | |
+|---|---|
+| What it is | A web wallet (it runs in the phone's browser) with two encrypted balances in one account on BNB Chain |
+| The problem | Robbers force crypto holders to open their wallets: [52 verified attacks](https://www.certik.com/blog/intel3d-wrench-h1-2026) in the first half of 2026 |
+| Why Zama FHE | The contract checks the secret words and moves both balances while they stay encrypted. Without FHE the savings would be public |
+| What works | 2 contracts live on BNB testnet, the wallet app, recovery, private payments, and a privacy test of 40 real transactions ([details](#what-works-today)) |
+| Status | Testnet prototype, not audited. Everything listed under [Limits](#limits) is marked as either a deliberate choice or not built yet |
+
+**Demo video (2:55):** https://youtu.be/aY2FYINFHvY · **Live demo:** https://hesokuri-liart.vercel.app (no wallet, no account) · **Wallet app:** [/app](https://hesokuri-liart.vercel.app/app) · **Trace report:** [docs/TRACE-REPORT.md](docs/TRACE-REPORT.md) · **Plain-text summary:** [llms.txt](https://hesokuri-liart.vercel.app/llms.txt) · **Contract:** [Hesokuri on BscScan](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b)
 
 ![The live demo after tapping PIN: the robber says "Only $300?" and the phone shows a balance of $300](docs/readme/hero.jpg)
 
@@ -21,7 +29,7 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 
 | | |
 |---|---|
-| Can the chain tell a savings action from a normal one? | I compared **30 real transactions** of 6 kinds: same input size, same 40 logs in the same order, gas within 60 units |
+| Can the chain tell a savings action from a normal one? | No. I ran **40 real transactions** in 8 cases. The **30** that stay inside your own wallet (6 kinds, savings moves and cancels included) have the same input size, the same 40 logs in the same order, and gas within 60 units of each other. The other 10 are sends to another person, which differ only because the recipient is public |
 | Do both wallets look the same? | I compared the page code of 8 screens: home, Send, Review, Receive, Add money, Activity, Settings and the lock screen. Only the amounts and the address I typed differ. A [testnet run](docs/evidence/same-wallet.json) on 25 December 2026 sends, cancels and moves money in both. [What can still differ](#limits) |
 | Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 2 minutes |
 | Paying, saving and recovery on testnet | Run on 24 December 2026: a thief with the 12 backup words is stopped, and a savings move finishes after the demo's 2-minute wait. See [the proof](#proof-a-thief-with-the-recovery-paper-is-stopped) |
@@ -102,6 +110,8 @@ flowchart LR
 | Read savings without leaving a trail | A new one-time key for every action | `act`, step 6 |
 
 **The leak I found.** Zama's gateway publishes every decryption request with the address that asked. My first version had one fixed address for reading savings, so anyone could see when savings were opened. Now every action creates a new one-time key and reads one value with it: the savings if the secret words were right, zero if not. Reading savings leaves the same kind of record as anything else. See the [trace report](docs/TRACE-REPORT.md#opening-savings-the-gateway-check).
+
+**Who can read a balance.** Only an address that the contract grants access to can ask for a balance, and the answer is encrypted again for that address's key. The decryption itself is done by Zama's threshold key network, so Hesokuri trusts Zama's network the way every app built on it does. The secret words never leave the phone; the contract only compares an encrypted tag made from them.
 
 ## What is private, and what is public
 
@@ -191,7 +201,7 @@ All 29 transactions of the first run are in [docs/evidence/recovery-v3.json](doc
 
 ## Why each part is there
 
-Every part answers one attack or one mistake.
+Every part answers one attack or one mistake. All of these are built and tested.
 
 | What could go wrong | What Hesokuri does about it |
 |---|---|
@@ -210,26 +220,26 @@ Every part answers one attack or one mistake.
 
 ## Limits
 
-Hesokuri protects money, not people. It cannot stop violence. These are the limits that matter most. [Every limit I know about](https://hesokuri-liart.vercel.app/limits) is on the site.
+Hesokuri protects money, not people. It cannot stop violence. Each limit below is in one of three groups: true for any wallet, a trade-off I chose on purpose, or work not built yet. [Every limit I know about](https://hesokuri-liart.vercel.app/limits) is on the site.
 
-**What no app can solve**
+**True for any wallet (no app can solve these)**
 - **He can keep asking.** A robber who knows you are rich, or knows this app, can ask for a second set of 5 words. He cannot check your answer, but you cannot prove it either. Two PINs would not stop that.
 - **More than 72 hours.** If someone gets your 5 secret words and holds you for longer, you can lose the savings.
 - **Seven days without looking.** If a thief has your paper and you do not open the wallet for 7 days, the thief gets it. There is no notification while the app is closed.
 - **Paper and words together.** Whoever has both can take the wallet at once.
 
-**What I chose**
+**Chosen on purpose (a trade-off, not a bug)**
 - **The everyday balance can be lost.** Keep only what you can afford to lose there, for example about $2,000.
 - **You wait 72 hours too.** A fast way out for you is a fast way out for a robber.
+- **A savings move shows its wait.** Opening either wallet shows nothing different. But savings can be sent only to your own address, and after such a send the app shows the time left, so a robber who forces a savings move sees the wait. That is the 72-hour rule doing its job.
 - **Mixing up the two sets shows the savings.** The app cannot warn you, because a warning would be a sign. The savings still wait 72 hours, and you can cancel.
 - **Without the 5 secret words, you cannot stop a thief** who has your paper. That is the price of skipping them.
 - **New paper counts after 7 days.** Until then the old paper still works together with the 5 secret words, so that a robber with your phone cannot shut you out.
 
-**What this version does not do yet**
+**Not built yet (planned)**
 - **It has not been audited**, and it runs only on testnet.
 - **The PIN can be guessed** by someone who copies the phone's storage. That is why it opens only the everyday balance.
 - **Hidden deposits work only with test money.** Those are free to make. On mainnet, the amount would show when dollars are locked in and when they come out ([the plan](#path-to-mainnet)).
-- **The two wallets look the same but do not act the same.** Savings can be sent only to your own address, and after such a send the app shows the time left. A robber who makes you send money can notice that.
 - **Patterns can show.** Transaction times are public, and money that came from savings is missing from the Activity list.
 - **A move can take longer than 72 hours** after many actions, because each action finishes at most four requests. Press Refresh again.
 - **Money from an ordinary wallet waits at your phone's address** until your next action. If the phone is lost before that, the paper cannot bring it back. The same goes for the few seconds in the middle of a send to an ordinary wallet. If only the app closes, it finishes the send the next time you open it.
