@@ -180,7 +180,7 @@ main > section > .lead { color: rgba(255,255,255,.78); font-size: clamp(17px, 1.
 .pane { height: 50cqh; } .show > img { height: 42cqh; } .show .say { bottom: 19cqh; font-size: clamp(16px, 4cqw, 22px); }
 
 /* LIMITS: two lists that read at a glance */
-.lims { display: grid; grid-template-columns: 5fr 7fr; gap: var(--gap); }
+.lims { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .lm { border-radius: 26px; padding: clamp(22px, 3.4svh, 36px) clamp(22px, 2.6vw, 40px); display: flex; flex-direction: column; border: 1px solid var(--line); }
 .lm.can { background: linear-gradient(160deg, #ff5a26, #a51c06 60%, #6d1205); border-color: transparent; }
 .lm.cannot { background: #160808; }
@@ -260,7 +260,7 @@ footer.site { position: relative; isolation: isolate; overflow: hidden; margin-t
   main > section, main > footer.site { min-height: 100svh; margin-top: 0; padding-block: 100px clamp(32px, 6svh, 60px); display: flex; flex-direction: column; justify-content: center; }
   main > section > h2 { margin-bottom: clamp(20px, 4svh, 44px); }
   .duel { flex: 1 1 0; min-height: 300px; max-height: 760px; } .duel .pn { height: auto; }
-  #real .two, .lims { flex: 1 1 auto; max-height: 720px; }
+  #real .two { flex: 1 1 auto; max-height: 720px; } .lims { flex: 1 1 auto; } /* lims grows with its lists, so they never spill into the FAQ */
   .act { margin-top: clamp(18px, 3svh, 30px); }
   #chain, #why, #lost { padding-bottom: clamp(18px, 4svh, 44px); } #chain > h2, #why > h2, #lost > h2, #reasons > h2 { margin-bottom: 24px; } .whys { flex: 1 1 0; min-height: 420px; max-height: 720px; } .show { min-height: 0; } .look { flex: 1 1 0; min-height: 320px; max-height: 720px; }
   main > section.lock { padding: 0; } .lk { min-height: 0; height: max(100svh, 560px); box-sizing: border-box; width: calc(var(--px) * 2 + min(500px, 42vw)); padding-top: 78px; } .lk h2 { font-size: min(46px, 3.85vw, 6.6svh); line-height: 1.12; margin-bottom: clamp(12px, 3svh, 28px); }
