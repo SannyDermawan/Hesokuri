@@ -3,7 +3,7 @@ import { concat, keccak256, toHex, type Hex } from "viem";
 
 export const GIFT = 6_000_000_000_000_000n; // 0.006 test BNB: opens the account and leaves room to try everything many times
 export const DAILY = 300_000_000n, SAVINGS = 5_000_000_000n; // $300 and $5,000, for every wallet, also without the 5 secret words
-export const PER_DAY = 15, PER_VISITOR = 3; // wallets in any 24 hours
+export const PER_DAY = 20, PER_VISITOR = 3; // wallets in any 24 hours
 export const FILL_GAS = 1_700_000n; // of each of the two deposits
 /** The test dollars come from a wallet of their own, so that the number of its transactions, and of the other's, is a clear count. */
 export const dollarKey = (key: Hex): Hex => keccak256(concat([key, toHex("dollars")]));
