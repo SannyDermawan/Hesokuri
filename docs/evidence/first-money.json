@@ -1,44 +1,62 @@
 {
- "at": "2026-12-26T03:33:38Z",
+ "at": "2026-12-26T08:41:38Z",
  "contract": "HesokuriDemo (waits of 2 minutes)",
- "how": "The real app components, the real client and the real /api/gift route in Node with jsdom, not a browser. Test BNB comes from 0xaace0bf354B5f8bA8A173166F8FeD1280B2E9A6B and the encrypted test dollars from 0x94a320BdBbA079CCAc90e0745c102529579e9b20; their transactions are on BscScan. Encryption ran in the worker file of the production build, on a Node worker thread. longestFreezeSeconds is the longest time that the page thread stood still.",
+ "how": "The real app components, the real client and the real /api/gift route in Node with jsdom, not a browser. Test BNB comes from 0xaace0bf354B5f8bA8A173166F8FeD1280B2E9A6B and the encrypted test dollars from 0x94a320BdBbA079CCAc90e0745c102529579e9b20; their transactions are on BscScan. Encryption ran in the worker file of the production build, on a Node worker thread. longestFreezeSeconds is the longest time that the page thread stood still. seconds counts from opening the page.",
  "runs": [
   {
-   "who": "with the 5 secret words",
-   "pace": "as fast as possible",
-   "secondsFromContractChoiceToHome": 19.5,
-   "secondsWaitedAfterHome": 9.2,
-   "longestFreezeSeconds": 0.311,
-   "left": "0.00551373212",
+   "who": "a robot without any pause",
+   "seconds": {
+    "encrypting starts": 0.4,
+    "contract chosen": 0.8,
+    "last click": 1.7,
+    "gift 1 asked": 1.7,
+    "gift 1 answered": 3.1,
+    "encrypting done": 14.9,
+    "wallet open": 15.4,
+    "gift 2 asked": 16.5,
+    "gift 2 answered": 18.3,
+    "$300 shows": 18.4
+   },
+   "secondsWaitedAfterLastClick": 16.7,
+   "longestFreezeSeconds": 0.513,
    "txs": [
     {
      "call": "createAccount",
-     "hash": "0xd883978785386cab517256e23e616a023bf8f801a95802d2fbaa22a855dbc1d9",
+     "hash": "0xffa648d910cffc2ea80e49b022bef43dffcdccbae21ebfb53af9726dc76160c7",
      "gas": 697899
     },
     {
      "call": "send tBNB",
-     "hash": "0x8526b62188f6cab3c2002f48c36012b730fcc0568ed9b779e5cbada8b2fae00c",
+     "hash": "0x898ef30af1a27f3855423cd3ab80ea03acb1c101aa0199526f426d8ab10ee5af",
      "gas": 21000
     }
    ]
   },
   {
-   "who": "without the 5 secret words",
-   "pace": "40 s for the 12 words",
-   "secondsFromContractChoiceToHome": 40.3,
-   "secondsWaitedAfterHome": 0.2,
-   "longestFreezeSeconds": 0.244,
-   "left": "0.00551373356",
+   "who": "a fast person: 2 s on the first screen, 4 s for the PIN, 1.5 s for every other screen",
+   "seconds": {
+    "encrypting starts": 0.5,
+    "encrypting done": 11.7,
+    "contract chosen": 12.8,
+    "gift 1 asked": 13.7,
+    "gift 1 answered": 15,
+    "last click": 17.7,
+    "gift 2 asked": 18.1,
+    "wallet open": 18.2,
+    "gift 2 answered": 19.5,
+    "$300 shows": 19.6
+   },
+   "secondsWaitedAfterLastClick": 1.9,
+   "longestFreezeSeconds": 0.316,
    "txs": [
     {
      "call": "createAccount",
-     "hash": "0x9e5f6d249980a7112bfaa5713c0bfc08377ff30011ee759b741a5e5a0f31be23",
-     "gas": 697887
+     "hash": "0x04b48b12c47680936f82307687276eaeefa7c5c1b0677ce11b98c6798bcc9177",
+     "gas": 697899
     },
     {
      "call": "send tBNB",
-     "hash": "0x72acc7c3faad582a54e256eef1ab0322837d367630331b956f8b7e168532d746",
+     "hash": "0x52cf413e435aaecfd9fd846c923bac1e3802a43819cb471ef1cf7647db521c4e",
      "gas": 21000
     }
    ]

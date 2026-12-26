@@ -4,7 +4,7 @@ import { bscTestnet, sepolia } from "viem/chains";
 import { BSC_RPC, SEPOLIA_RPC } from "./chain";
 
 export type Sealed = { encryptedValues: Hex[]; inputProof: Hex };
-export const pc = createPublicClient({ chain: bscTestnet, transport: http(BSC_RPC), pollingInterval: 1000 });
+export const pc = createPublicClient({ chain: bscTestnet, transport: http(BSC_RPC), pollingInterval: 300 });
 
 let clientP: Promise<any> | null = null;
 export function fhevm() {

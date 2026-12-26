@@ -83,6 +83,7 @@ function Replaced({ create, recover }: { create: () => void; recover: () => void
 }
 
 function Welcome({ create, recover }: { create: () => void; recover: () => void }) {
+  useEffect(() => { draft ??= newDraft(); }, []);
   return (
     <Gate art="savings" tall link>
       <h1 className="big">One wallet, two balances</h1>
@@ -214,14 +215,29 @@ const SecretWords = ({ words }: { words: string[] }) => <>
 
 const CREATE_ART: Art[] = ["robber", "robber", "savings", "sea", "vault", "vault", "sea"];
 
+/** The keys and words of a wallet that may be made. Encrypting takes many seconds, so it starts on the first screen already, before
+ *  anyone could skip the secret words: both tags go in, in random order, and one is used. All of it stays in memory until then. */
+function newDraft() {
+  const daily = newDailyKeys(), salt = randomSalt(), sets = generateTwoSets(), secret = sets.secret.join(" "), me = privateKeyToAccount(daily.phoneKey).address;
+  const make = async (C: Hex) => {
+    const real = await deriveSavings(secret, salt), none = randomSavingsSlot(), at = crypto.getRandomValues(new Uint8Array(1))[0] & 1;
+    const sealed = lib().then(({ encrypt }) => encrypt(C, me, (at ? [none, real] : [real, none]).map((x) => ({ type: "euint128", value: x.tag })))); sealed.catch(() => { delete tags[C]; });
+    return { real, none, at, sealed };
+  };
+  const tags: Record<string, ReturnType<typeof make>> = {}, tagsFor = (C: Hex) => (tags[C] ??= make(C));
+  tagsFor(CONTRACTS.HesokuriDemo); return { daily, salt, sets, tagsFor };
+}
+let draft: ReturnType<typeof newDraft> | null = null;
+const takeDraft = () => { const d = draft ?? newDraft(); draft = null; return d; }; // every start gets its own words
+
 function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => void; back: () => void }) {
+  const [{ sets: fresh, tagsFor, ...keys }] = useState(takeDraft);
   const [step, setStep] = useState(0);
   const [which, setWhich] = useState<Which>("HesokuriDemo");
   const [pin, setPin] = useState("");
-  const [sets, setSets] = useState<ReturnType<typeof generateTwoSets> | null>(null);
+  const [sets, setSets] = useState<ReturnType<typeof generateTwoSets> | null>(fresh);
   const [skip, setSkip] = useState(false);
   const [err, setErr] = useState("");
-  const keys = useMemo(() => ({ daily: newDailyKeys(), salt: randomSalt() }), []);
   const phoneAddr = privateKeyToAccount(keys.daily.phoneKey).address;
   const prep = useRef<Promise<{ w: StoredWallet }> | null>(null);
   // The phrase exists only until it is on paper. After that only the public address of its key is kept.
@@ -232,28 +248,19 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
     rec.current = { addr: privateKeyToAccount(key).address, proof: (C) => made[C] }; }, [phoneAddr]);
   const [st, setSt] = useState<Status>(null);
 
-  useEffect(() => { setSets((x) => x ?? generateTwoSets()); }, []);
-
   const toWords = () => { if (!isValidPin(pin)) return setErr("Use exactly 6 digits for the PIN."); setErr(""); setStep(1); };
   // The account is opened on the chain in the background, as soon as nothing in it can change any more. If that fails, or there is
   // no test BNB left, the wallet is made all the same and opens its account when test BNB comes.
-  // The secret words are gone by then, so their tag is encrypted now and waits on the device in that form. That takes many seconds,
-  // so it starts with the first step, before anyone could skip the words: both tags go in, in random order, and one is used.
-  const tags = useRef<Record<string, Promise<{ real: Savings; none: Savings; at: number; enc: { encryptedValues: Hex[]; inputProof: Hex } }>>>({});
-  const tagsFor = (C: Hex, words: string[]) => (tags.current[C] ??= (async () => {
-    const { encrypt } = await lib(), real = await deriveSavings(words.join(" "), keys.salt), none = randomSavingsSlot(), at = crypto.getRandomValues(new Uint8Array(1))[0] & 1;
-    return { real, none, at, enc: await encrypt(C, phoneAddr, (at ? [none, real] : [real, none]).map((x) => ({ type: "euint128", value: x.tag }))) };
-  })().catch((e) => { delete tags.current[C]; throw e; }));
-  useEffect(() => { if (sets) tagsFor(CONTRACTS.HesokuriDemo, sets.secret).catch(() => {}); }, [sets]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The secret words are gone by then, so their tag is encrypted before and waits on the device in that form. See newDraft.
   const prepare = async () => {
     if (!sets || !rec.current) throw new Error("no words");
     const C = CONTRACTS[which], everyday = sets.everyday.join(" "), secret = skip ? null : sets.secret.join(" ");
-    const { real, none, at, enc } = await tagsFor(C, sets.secret), slot = skip ? none : real;
-    const wraps = await makeBoxes({ pin, everyday, secret, savings: slot, salt: keys.salt, keys: keys.daily });
+    const { real, none, at, sealed } = await tagsFor(C), slot = skip ? none : real;
+    const wraps = await makeBoxes({ pin, everyday, secret, savings: slot, salt: keys.salt, keys: keys.daily }), enc = await sealed;
     const w: StoredWallet = { v: 3, chainId: 97, contract: C, accountId: "0", salt: keys.salt, wraps, gift: true, pending: { rec: rec.current.addr, recProof: await rec.current.proof(C), words: privateKeyToAccount(slot.wordsKey).address, tag: enc.encryptedValues[skip ? 1 - at : at], proof: enc.inputProof } };
     return { w };
   };
-  const start = () => { prep.current = prepare(); prep.current.then(({ w }) => launch(w, keys.daily)).catch(() => {}); };
+  const start = () => { prep.current = prepare(); launch({ contract: CONTRACTS[which], gift: true }, keys.daily, prep.current.then(({ w }) => w)).catch(() => {}); };
   const finish = async () => {
     setSt({ kind: "wait", text: "Getting your wallet ready on this device." });
     try {
@@ -449,7 +456,7 @@ function Home({ s, keep, lock, sleep, swap, recover }: { s: Session; keep: (w: S
     const { pending, gift, ...rest } = wref.current;
     if (!pending && !gift) { const id = BigInt(rest.accountId); await spare(id); return id; }
     say?.("opening your account, only this once.");
-    const { id, filled } = await launch(wref.current, s.keys);
+    const { id, filled } = await launch(wref.current, s.keys, wref.current);
     if (filled) { write({ k: "add", v: String(DAILY) }); acts.current++; setDaily((d) => (d ?? 0n) + DAILY); jot({ bal: String(SAVINGS), waits: [], old: "0" }); }
     wref.current = { ...rest, accountId: String(id) }; kref.current(wref.current); return id;
   }, [jot, s.keys, spare, write]);
@@ -755,14 +762,14 @@ const launches = new Map<Hex, Promise<{ id: bigint; filled: boolean }>>();
 /** Opens the account of a new wallet on the chain and fills it. Create starts this while the 12 backup words are being written down,
  *  and the open wallet goes on with the same run. What is already done is read from the chain, so it can also go on after the app
  *  was closed. Nothing here knows whether there are 5 secret words. */
-function launch(w: StoredWallet, keys: DailyKeys) {
+function launch({ contract: C, gift }: Pick<StoredWallet, "contract" | "gift">, keys: DailyKeys, wallet: StoredWallet | Promise<StoredWallet>) {
   const run = async () => {
-    const { walletFor, pc, gasPrice } = await lib(), C = w.contract, wc = walletFor(keys.phoneKey), me = privateKeyToAccount(keys.phoneKey).address, rest = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+    const { walletFor, pc, gasPrice } = await lib(), wc = walletFor(keys.phoneKey), me = privateKeyToAccount(keys.phoneKey).address, rest = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
     const find = () => pc.readContract({ address: C, abi: hesokuriAbi, functionName: "accountOfPhoneKey", args: [me] }) as Promise<bigint>;
     let [id, mine] = await Promise.all([find(), pc.getBalance({ address: me })]);
     if (!id) {
-      if (!mine) { if (!w.gift || !await ask(me, C)) throw { none: true }; for (let i = 0; i < 20 && !mine; i++) { if (i) await rest(300); mine = await pc.getBalance({ address: me }); } } // not every node knows it at once
-      const p = w.pending!, gp = await gasPrice(), nonce = await pc.getTransactionCount({ address: me }), gas = 1_000_000n; // it takes about 700,000
+      if (!mine) { if (!gift || !await ask(me, C)) throw { none: true }; for (let i = 0; i < 20 && !mine; i++) { if (i) await rest(300); mine = await pc.getBalance({ address: me }); } } // not every node knows it at once
+      const w = await wallet, p = w.pending!, gp = await gasPrice(), nonce = await pc.getTransactionCount({ address: me }), gas = 1_000_000n; // it takes about 700,000
       const sent = [await wc.writeContract({ address: C, abi: hesokuriAbi, functionName: "createAccount", gas, gasPrice: gp, nonce, args: [p.rec, p.words, privateKeyToAccount(keys.dailyViewerKey).address, w.salt, p.recProof, p.tag, p.proof] })];
       if (mine >= gas * gp + RESERVE + LOW) sent.push(await wc.sendTransaction({ to: p.rec, value: RESERVE, gas: 21_000n, gasPrice: gp, nonce: nonce + 1 })); // see spare
       const [r] = await Promise.all(sent.map((hash) => pc.waitForTransactionReceipt({ hash })));
@@ -770,7 +777,7 @@ function launch(w: StoredWallet, keys: DailyKeys) {
       for (let i = 0; i < 20 && !id; i++) { if (i) await rest(300); id = await find(); }
       if (!id) throw new Error("no account");
     }
-    return { id, filled: !!w.gift && await ask(me, C) };
+    return { id, filled: !!gift && await ask(me, C) };
   };
   const p = launches.get(keys.phoneKey) ?? run().catch((e) => { if (e.none || e.hash) throw e; return run(); }); launches.set(keys.phoneKey, p); p.catch(() => launches.delete(keys.phoneKey)); return p;
 }
