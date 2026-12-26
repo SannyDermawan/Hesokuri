@@ -63,7 +63,7 @@ Every step is a transaction on BNB testnet that you can open. A and B are two te
 | A asks to move $5 out of savings | [0xdb83aff3…](https://testnet.bscscan.com/tx/0xdb83aff348c948257fe31807b87dab3050ac69a95423e6a714fc5313ac9c4ca4) |
 | A Refresh after the wait finishes the move | [0xb1d916af…](https://testnet.bscscan.com/tx/0xb1d916af36238c0bf3152f857c1a9889e41a5c28324e85b7fc6ac8721c0b423a) |
 
-I ran the app's code in Node, not in a browser. The last two rows are from a second run that day. The full 72-hour wait has only run in local tests. A Refresh that finishes requests has more logs. That happens to everyone, because every action leaves a request, usually for zero.
+I ran the app's code in Node, not in a browser. The last two rows are from a second run that day. The full 72-hour wait is running on the main contract now: a new wallet [asked to move $5 out of savings](https://testnet.bscscan.com/tx/0x3f67e62ebefedf6397ab469d59fc5936a2eec54cabe673bd81f4adc4c0f227e6) on 26 December 2026 at 11:02 UTC, and the move can finish from 29 December at 11:03 UTC. A Refresh that finishes requests has more logs. That happens to everyone, because every action leaves a request, usually for zero.
 
 All 29 transactions of the first run are in [docs/evidence/recovery-v3.json](docs/evidence/recovery-v3.json).
 

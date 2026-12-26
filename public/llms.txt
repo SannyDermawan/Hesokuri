@@ -38,7 +38,7 @@ Robbers force crypto holders to open their wallets. CertiK verified 52 physical 
 ## Limits, sorted
 - True for any wallet: it protects money, not people; someone who holds you for more than 72 hours with your 5 secret words can take the savings.
 - Chosen on purpose: you wait 72 hours too; the app cannot warn you if you mix up the two sets of words, because a warning would be a sign.
-- Not built yet: an audit, mainnet (BNB Chain has no private dollar yet; the plan is a 1:1 USDT wrapper like Zama's on Ethereum), and a full 72-hour wait run on testnet (so far only in local tests; the 2-minute demo contract ran end to end).
+- Not built yet: an audit, mainnet (BNB Chain has no private dollar yet; the plan is a 1:1 USDT wrapper like Zama's on Ethereum), and the end of a full 72-hour wait on testnet: a request to move savings on the main contract was made on 26 December 2026 at 11:02 UTC (https://testnet.bscscan.com/tx/0x3f67e62ebefedf6397ab469d59fc5936a2eec54cabe673bd81f4adc4c0f227e6) and can finish from 29 December at 11:03 UTC. The 2-minute demo contract ran end to end.
 
 ## Links
 - Live demo, no wallet needed: https://hesokuri-liart.vercel.app
