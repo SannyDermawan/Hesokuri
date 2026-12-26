@@ -1097,3 +1097,4 @@ function Recover({ own, onDone, back }: { own: Own | null; onDone: (w: StoredWal
     </Gate>
   );
 }
+export { Home as HomeForTest };
