@@ -25,6 +25,7 @@ import { captionOf, practiceSays } from "../../lib/create";
 import { DAILY, SAVINGS } from "../../lib/gift";
 import { LOW, RESCUE, RESERVE, enough } from "../../lib/fees";
 import { USD, parseUsd } from "../../lib/usd";
+import { forget } from "../../lib/forget";
 import { Choice, Copy, Gate, Head, Icon, Logo, PinBox, Qr, SheetBox, StatusLine, WordList, WordsBox, short, type Art, type IconName, type Status } from "./ui";
 
 type Which = "Hesokuri" | "HesokuriDemo";
@@ -100,7 +101,7 @@ function Welcome({ create, recover }: { create: () => void; recover: () => void 
 function Unlock({ w, idle, onOpen, onRecover }: { w: StoredWallet; idle: boolean; onOpen: (k: DailyKeys, secret: Savings | null) => void; onRecover: () => void }) {
   const [way, setWay] = useState<"pin" | "password">("pin");
   const [pin, setPin] = useState("");
-  const box = useRef<HTMLInputElement>(null); const [n, setN] = useState(0);
+  const box = useRef<HTMLInputElement>(null), sure = useRef<HTMLDialogElement>(null); const [n, setN] = useState(0);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const turn = (x: "pin" | "password") => { setWay(x); setPin(""); setN(0); setErr(""); };
@@ -125,6 +126,16 @@ function Unlock({ w, idle, onOpen, onRecover }: { w: StoredWallet; idle: boolean
         <button className="pill out" disabled={busy} onClick={() => turn(way === "pin" ? "password" : "pin")}>{way === "pin" ? "Use 5 words" : "Use PIN"}</button>
       </div>
       <p className="note">Lost your phone or codes? <button className="link" onClick={onRecover}>Use your recovery sheet</button></p>
+      <p className="note"><button className="link" onClick={() => sure.current?.showModal()}>Remove this wallet from this device</button></p>
+      <dialog ref={sure} className="ask" aria-labelledby="rm">
+        <h2 id="rm">Remove this wallet?</h2>
+        <p>Are you sure? Have you saved your 12 backup words, also called a seed phrase? They are the only way back to this wallet and its money.</p>
+        <div className="status bad"><Icon n="alert" /><span>Hesokuri cannot recover it for you. We never have your PIN, your words or your keys.</span></div>
+        <div className="stack">
+          <button className="pill out" onClick={() => sure.current?.close()}>Keep my wallet</button>
+          <button className="pill red" onClick={() => { forget(localStorage); location.reload(); }}>Yes, remove it</button> {/* loading again also ends what still runs for it */}
+        </div>
+      </dialog>
     </Gate>
   );
 }

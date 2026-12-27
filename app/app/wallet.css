@@ -25,6 +25,13 @@
 .choice + .row2, .sheet + .row2, .plain + .row2, .note + .row2 { margin-top: 26px; }
 .arrive + .stack { margin-top: 22px; }
 
+/* the question before a wallet is removed */
+.ask { margin: auto; width: min(420px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--ln); border-radius: 24px; background: #150b0e; color: #fff; }
+.ask::backdrop { background: rgba(0,0,0,.72); }
+.wl .ask h2 { font-size: 22px; }
+.wl .ask > p { color: var(--dim); font-size: 16px; line-height: 1.5; margin-top: 10px; }
+.wl .red { background: #c8191f; }
+
 /* fields */
 .field { margin-top: 20px; }
 .field label, .lbl { display: block; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
