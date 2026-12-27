@@ -72,6 +72,11 @@ export function looksLikeFiveWords(input: string): boolean {
   return parts.length === 5 && parts.every((w) => WORDS_SET.has(w));
 }
 const WORDS_SET = new Set(WORDS);
+/** Added to the message when 5 words are refused. It looks only at what was typed, so it tells nothing about the wallet. */
+export function misspelt(input: string): string {
+  const i = normalizeWords(input).split(" ").findIndex((w) => !WORDS_SET.has(w));
+  return i < 0 ? "" : ` Word ${i + 1} is not on our word list. Check its spelling.`;
+}
 
 async function argon(secret: string, salt: Hex, label: string): Promise<Uint8Array> {
   await new Promise((r) => setTimeout(r)); // a quarter of a second of pure computing follows: let the screen draw first

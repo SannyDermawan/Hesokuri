@@ -13,7 +13,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import deploy from "../../deployments/bscTestnet.json";
 import { CUSDC, USDC, hesokuriAbi, tokenAbi, addrUrl } from "../../lib/zama/chain";
 import {
-  generateTwoSets, normalizeWords, deriveSavings, randomSavingsSlot, newDailyKeys, makeBoxes, openWallet,
+  generateTwoSets, normalizeWords, misspelt, deriveSavings, randomSavingsSlot, newDailyKeys, makeBoxes, openWallet,
   isValidPin, randomSalt, randomTag, newPeekKey, WRONG_CODE, type StoredWallet, type DailyKeys, type Savings,
 } from "../../lib/keys";
 import { openOuts, sealOuts, type Out } from "../../lib/keys/out";
@@ -112,7 +112,7 @@ function Unlock({ w, idle, onOpen, onRecover }: { w: StoredWallet; idle: boolean
     // Both sets of words and the PIN take exactly this path. Wrong is always "Wrong code".
     const o = await openWallet(code, w).catch(() => null);
     setBusy(false);
-    if (o) onOpen(o.keys, o.secret); else setErr(WRONG_CODE);
+    if (o) onOpen(o.keys, o.secret); else { const hint = way === "pin" ? "" : misspelt(code); setErr(WRONG_CODE + (hint && "." + hint)); }
   };
   return (
     <Gate art="sea" tall>
@@ -153,7 +153,7 @@ function Practice({ everyday, secret, done, back }: { everyday: string[]; secret
     const el = box.current; if (!el) return;
     const typed = normalizeWords(el.value); el.value = ""; setN(0);
     if (typed === sets[i].w.join(" ")) { setErr(""); if (i + 1 < sets.length) setI(i + 1); else done(); }
-    else setErr(sets.some((x) => x.w.join(" ") === typed) ? "Those are the other 5 words. Look at your paper and try again." : "Not the same. Look at your paper and try again.");
+    else setErr(sets.some((x) => x.w.join(" ") === typed) ? "Those are the other 5 words. Look at your paper and try again." : "Not the same. Look at your paper and try again." + misspelt(typed));
   };
   return <>
     <Head title="Try them once">{practiceSays(!secret)}</Head>
@@ -984,7 +984,7 @@ function NewSheet({ s, C, id, rec, turn, done, back }: { s: Session; C: Hex; id:
   const check = async () => {
     const t = box.current?.value ?? ""; if (busy || !t.trim()) return; setBusy(true); setErr("");
     const d = await deriveSavings(t, s.wallet.salt); setBusy(false);
-    if (privateKeyToAccount(d.wordsKey).address === rec.words) { if (box.current) box.current.value = ""; setKey(d.wordsKey); } else setErr("Those are not the 5 secret words of this wallet.");
+    if (privateKeyToAccount(d.wordsKey).address === rec.words) { if (box.current) box.current.value = ""; setKey(d.wordsKey); } else setErr("Those are not the 5 secret words of this wallet." + misspelt(t));
   };
   const send = async () => {
     setOk(true); setSt({ kind: "wait", text: rec.claimAt ? "Stopping them and changing the sheet…" : "Changing the sheet…" });
@@ -1056,7 +1056,7 @@ function Recover({ own, onDone, back }: { own: Own | null; onDone: (w: StoredWal
   const prove = async () => {
     const t = wbox.current?.value ?? ""; if (busy || !t.trim() || !at) return; setBusy(true); setErr("");
     const d = await deriveSavings(t, at.salt); setBusy(false);
-    if (privateKeyToAccount(d.wordsKey).address === at.words) { setWords(d.wordsKey); go(2); } else setErr("Those are not the 5 secret words of this wallet.");
+    if (privateKeyToAccount(d.wordsKey).address === at.words) { setWords(d.wordsKey); go(2); } else setErr("Those are not the 5 secret words of this wallet." + misspelt(t));
   };
   const alone = () => {
     if (at!.claimAt) return setErr(`Someone already asked for this wallet with these 12 backup words, and it is held until ${when(at!.claimAt)}. Only your 5 secret words can take it back before that.`);

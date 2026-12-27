@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  generateSecretWords, deriveSavings, newDailyKeys, randomSalt, looksLikeFiveWords, randomSavingsSlot,
+  generateSecretWords, deriveSavings, newDailyKeys, randomSalt, looksLikeFiveWords, misspelt, randomSavingsSlot,
   isValidPin, normalizeWords, generateTwoSets, makeBoxes, openWallet, type StoredWallet,
 } from "../lib/keys/index.ts";
 import { WORDS } from "../lib/keys/wordlist.ts";
@@ -61,4 +61,10 @@ test("a wallet that skipped the secret words is stored in the same shape", async
 
 test("the two sets never share a word", () => {
   for (let i = 0; i < 2000; i++) { const t = generateTwoSets(); assert.equal(new Set([...t.everyday, ...t.secret]).size, 10); }
+});
+
+test("a word that is not on the list is pointed out by its place, and never repeated", () => {
+  assert.equal(misspelt("comma gravel pebble lunar azone"), " Word 5 is not on our word list. Check its spelling.");
+  assert.equal(misspelt("Comma  gravel, pebble lunar stoic"), " Word 2 is not on our word list. Check its spelling."); // the comma after it
+  assert.equal(misspelt("comma gravel pebble lunar stoic"), ""); // real words, so nothing is said about whose they are
 });
