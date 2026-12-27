@@ -127,7 +127,7 @@ function Unlock({ w, idle, onOpen, onRecover }: { w: StoredWallet; idle: boolean
       </div>
       <p className="note">Lost your phone or codes? <button className="link" onClick={onRecover}>Use your recovery sheet</button></p>
       <p className="note"><button className="link" onClick={() => sure.current?.showModal()}>Remove this wallet from this device</button></p>
-      <dialog ref={sure} className="ask" aria-labelledby="rm">
+      <dialog ref={sure} className="sure" aria-labelledby="rm">
         <h2 id="rm">Remove this wallet?</h2>
         <p>Are you sure? Have you saved your 12 backup words, also called a seed phrase? They are the only way back to this wallet and its money.</p>
         <div className="status bad"><Icon n="alert" /><span>Hesokuri cannot recover it for you. We never have your PIN, your words or your keys.</span></div>
