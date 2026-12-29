@@ -1,0 +1,58 @@
+{
+ "at": "2026-12-29T14:50:52.185Z",
+ "contract": "HesokuriDemo 0x9D3280E3dCC3AaB5FF6EC637BAdA50308b9D6471 (waits of 30 seconds)",
+ "how": "The real app components and client in Node with jsdom, not a browser; test money from the live /api/gift.",
+ "steps": [
+  {
+   "step": "New wallet on the demo contract, filled by the live /api/gift: $300 everyday",
+   "at": "2026-12-29T14:49:16.202Z",
+   "txs": [
+    {
+     "call": "createAccount",
+     "hash": "0x5ae9bc4526bd06a33ffb6c6fa21efbefd5aa1c0a92c470685e08b1d2080d2e90",
+     "gas": 697899,
+     "ok": true,
+     "block": 151320384
+    },
+    {
+     "call": "send tBNB",
+     "hash": "0x30af9e12c4efc78d8ea1db0b47da24b664881a8e20ca761e730bcec7ff1f3fed",
+     "gas": 21000,
+     "ok": true,
+     "block": 151320384
+    }
+   ]
+  },
+  {
+   "step": "With the 5 secret words: $100 to the own address. The app says \"Ready in 0:30\"",
+   "at": "2026-12-29T14:49:50.232Z",
+   "txs": [
+    {
+     "call": "act",
+     "hash": "0x7fc1bfd3f8aa78b856041c57929299ebc970179f1c09df2ed55cf79a2d9e71d0",
+     "gas": 1193910,
+     "ok": true,
+     "block": 151320461
+    }
+   ]
+  },
+  {
+   "step": "Refresh 61 s after the send: savings $4,900",
+   "at": "2026-12-29T14:50:35.720Z",
+   "txs": [
+    {
+     "call": "act",
+     "hash": "0x5271783757017189edf2cd156ca2e3d76c8a8502eb2085aaa03a0422ad832b66",
+     "gas": 1421896,
+     "ok": true,
+     "block": 151320563
+    }
+   ]
+  },
+  {
+   "step": "PIN: everyday $400, the $100 arrived",
+   "at": "2026-12-29T14:50:52.185Z",
+   "txs": []
+  }
+ ]
+}
