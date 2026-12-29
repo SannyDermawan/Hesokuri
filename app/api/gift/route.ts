@@ -6,7 +6,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { bscTestnet } from "viem/chains";
 import sealed from "../../../deployments/gift.json";
 import { FILL_GAS, GIFT, dollarKey, next } from "../../../lib/gift";
-import { BSC_RPC, hesokuriAbi } from "../../../lib/zama/chain";
+import { BSC_RPC, CUSDC, hesokuriAbi, tokenAbi } from "../../../lib/zama/chain";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -34,8 +34,11 @@ async function give(to: Hex, C: keyof typeof sealed, visitor: string): Promise<"
   visits.set(visitor, mine.set(to, Date.now()));
   const wc = createWalletClient({ account, chain: bscTestnet, transport: http(BSC_RPC) }), { handles: h, proof } = sealed[C] as { handles: Hex[]; proof: Hex };
   // The dollars are the same two encrypted amounts for everyone, made once by scripts/prepare-gift.ts. They are no secret.
-  const put = (i: number) => wc.writeContract({ ...read, functionName: "deposit", args: [id, h[2 * i], h[2 * i + 1], proof], gas: FILL_GAS, gasPrice, nonce: nonce + i });
-  const hashes = what === "bnb" ? [await wc.sendTransaction({ to, value: GIFT, gas: 21_000n, gasPrice, nonce })] : [await put(0), await put(1)];
+  // A contract added to gift.json later may not take the dollars yet: allow it first, once, with the next nonce.
+  const allow = what === "usd" && !(await pc.readContract({ address: CUSDC, abi: tokenAbi, functionName: "isOperator", args: [address, C as Hex] }));
+  const first = allow ? [await wc.writeContract({ address: CUSDC, abi: tokenAbi, functionName: "setOperator", args: [C as Hex, 2 ** 40], gas: 100_000n, gasPrice, nonce })] : [], n = nonce + first.length;
+  const put = (i: number) => wc.writeContract({ ...read, functionName: "deposit", args: [id, h[2 * i], h[2 * i + 1], proof], gas: FILL_GAS, gasPrice, nonce: n + i });
+  const hashes = what === "bnb" ? [await wc.sendTransaction({ to, value: GIFT, gas: 21_000n, gasPrice, nonce })] : [...first, await put(0), await put(1)];
   for (const hash of hashes) if ((await pc.waitForTransactionReceipt({ hash, timeout: 30_000 })).status !== "success") throw new Error("reverted");
   return "sent";
 }

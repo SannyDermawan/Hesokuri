@@ -39,10 +39,20 @@
     "block": 150283456,
     "gasUsed": 2505186
   },
+  "v3demo": {
+    "HesokuriDemo": {
+      "address": "0xDCab49b87138AdFba404890632F18715C99db5B5",
+      "tx": "0xae183ec3b629881f1587517a8626547478788f6943f46aa09174f94d26197bb2",
+      "block": 150283466,
+      "gasUsed": 2511808
+    },
+    "note": "Demo contract with waits of 2 minutes (24 Dec 2026). Replaced on 29 Dec 2026 by one with 30-second waits, so a visitor can try every feature in a few minutes. The 24 Dec proof runs used it."
+  },
   "HesokuriDemo": {
-    "address": "0xDCab49b87138AdFba404890632F18715C99db5B5",
-    "tx": "0xae183ec3b629881f1587517a8626547478788f6943f46aa09174f94d26197bb2",
-    "block": 150283466,
-    "gasUsed": 2511808
+    "address": "0x9D3280E3dCC3AaB5FF6EC637BAdA50308b9D6471",
+    "tx": "0xacaf7df9201b440cce1e6ea4b3727458e83ed12b38e2254ff375a7cd0c3b5caa",
+    "block": 151318650,
+    "gasUsed": 2511832,
+    "deployer": "0xeefa63a6cac0dc5de6cbcfc33adccaf741f11987"
   }
 }

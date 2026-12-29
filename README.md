@@ -23,8 +23,8 @@ Built for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Pr
 |---|---|
 | Can the chain tell a savings action from a normal one? | No. I ran **40 real transactions** in 8 cases. The **30** that stay inside your own wallet (6 kinds, savings moves and cancels included) have the same input size, the same 40 logs in the same order, and gas within 60 units of each other. The other 10 are sends to another person, which differ only because the recipient is public |
 | Do both wallets look the same? | I compared the page code of 8 screens: home, Send, Review, Receive, Add money, Activity, Settings and the lock screen. Only the amounts and the address I typed differ. A [testnet run](docs/evidence/same-wallet.json) on 25 December 2026 sends, cancels and moves money in both. [What can still differ](#limits) |
-| Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 2 minutes |
-| Paying, saving and recovery on testnet | Run on 24 December 2026: a thief with the 12 backup words is stopped, and a savings move finishes after the demo's 2-minute wait. See [the proof](#proof-a-thief-with-the-recovery-paper-is-stopped) |
+| Contracts on BNB testnet | 2: the real one waits **72 hours**, the demo one waits 30 seconds |
+| Paying, saving and recovery on testnet | Run on 24 December 2026: a thief with the 12 backup words is stopped, and a savings move finishes after the wait of the earlier demo contract (2 minutes). See [the proof](#proof-a-thief-with-the-recovery-paper-is-stopped) |
 | Tests | 72 contract, trace, key, recovery and gift tests pass. Browser tests are in `e2e/` |
 | Owner, admin, pause or upgrade in the contract | None. A test checks for it |
 
@@ -49,7 +49,7 @@ The demo runs on a public account with test money, and its codes are in this rep
 
 ## Proof: a thief with the recovery paper is stopped
 
-Every step is a transaction on BNB testnet that you can open. A and B are two test wallets on `HesokuriDemo`, on 24 December 2026. There, both waits are 2 minutes.
+Every step is a transaction on BNB testnet that you can open. A and B are two test wallets on the earlier demo contract ([`0xDCab…B5B5`](https://testnet.bscscan.com/address/0xDCab49b87138AdFba404890632F18715C99db5B5)), on 24 December 2026. There, both waits were 2 minutes. The demo contract now waits 30 seconds.
 
 | Step | Transaction |
 |---|---|
@@ -149,7 +149,7 @@ Everything runs on BNB Smart Chain testnet (chain 97).
 | Contract | What it is |
 |---|---|
 | [`Hesokuri`](https://testnet.bscscan.com/address/0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b) | The real rule: savings wait 72 hours |
-| [`HesokuriDemo`](https://testnet.bscscan.com/address/0xDCab49b87138AdFba404890632F18715C99db5B5) | The same code with a 2-minute wait, so you can watch a move finish |
+| [`HesokuriDemo`](https://testnet.bscscan.com/address/0x9D3280E3dCC3AaB5FF6EC637BAdA50308b9D6471) | The same code with a 30-second wait, so you can try every feature in a few minutes. The proof runs above used the [earlier one](https://testnet.bscscan.com/address/0xDCab49b87138AdFba404890632F18715C99db5B5), which waited 2 minutes |
 | [`cUSDCMock`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) | Zama's confidential test dollar (ERC-7984) |
 
 **How money moves in and out.** On testnet, a new wallet gets its first test BNB from us ([`/api/gift`](app/api/gift/route.ts), 20 wallets a day), opens its account by itself, and gets $300 to spend and $5,000 in savings, while you write down your backup words. Every wallet gets the same, also one that skipped the 5 secret words, so it tells nobody who has savings ([all transactions](docs/evidence/first-money.json)). Until the account is open it counts as an ordinary wallet. Between Hesokuri accounts, money lands in the other balance at once. Test dollars from an ordinary wallet show in your balance too, and your next action puts them to use. To an ordinary wallet, you press Send as usual. The app sees what kind of address it is, turns the private dollars back into ordinary ones, and they arrive ready to use. On testnet that took 41 seconds and about 2.3 million gas, against 1.4 million for a private send ([all transactions](docs/evidence/send-ordinary.json)).
@@ -289,7 +289,7 @@ First remove the two addresses in `deployments/bscTestnet.json`, or `deploy.ts` 
 Solidity, Zama FHEVM, Hardhat 3, viem, Next.js 16, React 19, Three.js, Playwright.
 
 ```
-contracts/     HesokuriCore (all the logic), Hesokuri (72 hours), HesokuriDemo (2 minutes)
+contracts/     HesokuriCore (all the logic), Hesokuri (72 hours), HesokuriDemo (30 seconds)
 lib/keys/      PIN and the two sets of 5 words (Argon2id, AES-GCM), backup words (BIP-39)
 lib/zama/      encryption and decryption through Zama's relayer
 app/           the site, the wallet (app/app) and the demo API

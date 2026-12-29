@@ -77,7 +77,7 @@ function Replaced({ create, recover }: { create: () => void; recover: () => void
   return (
     <Gate art="sea" tall link>
       <h1 className="big">This test wallet has retired</h1>
-      <p className="sub">It belongs to an earlier test contract. A newer and safer one has replaced it, and the test money stays behind. Test money is free, so a new wallet takes only a few minutes.</p>
+      <p className="sub">It belongs to an earlier test contract. A newer one has replaced it, and the test money stays behind. Test money is free, so a new wallet takes only a few minutes.</p>
       <div className="stack"><button className="pill hot" onClick={create}>Create a new wallet</button><button className="pill out" onClick={recover}>Use recovery sheet</button></div>
     </Gate>
   );
@@ -302,8 +302,8 @@ function Create({ onDone, back }: { onDone: (w: StoredWallet, k: DailyKeys) => v
       </>}
       {step === 3 && sets && <Practice everyday={sets.everyday} secret={skip ? null : sets.secret} done={() => setStep(4)} back={() => setStep(2)} />}
       {step === 4 && <>
-        <Head title="How long should savings wait?">The real rule is 72 hours. The demo contract waits 2 minutes, so you can watch a move finish.</Head>
-        <Choice on={which === "HesokuriDemo"} name="Demo contract" text="Waits 2 minutes. Best for trying it out." pick={() => setWhich("HesokuriDemo")} />
+        <Head title="How long should savings wait?">The real rule is 72 hours. The demo contract waits 30 seconds, so you can watch a move finish.</Head>
+        <Choice on={which === "HesokuriDemo"} name="Demo contract" text="Waits 30 seconds. Best for trying it out." pick={() => setWhich("HesokuriDemo")} />
         <Choice on={which === "Hesokuri"} name="Main contract" text="Waits 72 hours. No one can change it." pick={() => setWhich("Hesokuri")} />
         <div className="row2"><button className="pill out" onClick={() => setStep(3)}>Back</button><button className="pill hot" onClick={() => { start(); setStep(5); }}>Next</button></div>
       </>}
@@ -969,7 +969,7 @@ function Deposit({ s, busy, back, done, run, paid, turn, open, fee, write, mine,
   );
 }
 
-const span = (sec: number) => (sec > 3 * 86400 ? `${Math.round(sec / 86400)} days` : sec >= 3600 ? `${sec / 3600} hours` : `${sec / 60} minutes`);
+const span = (sec: number) => (sec > 3 * 86400 ? `${Math.round(sec / 86400)} days` : sec >= 3600 ? `${sec / 3600} hours` : sec >= 60 ? `${sec / 60} minutes` : `${sec} seconds`);
 function left(ms: number) {
   const t = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), x = t % 60;
   return h ? `${h} h ${m} min` : `${m}:${String(x).padStart(2, "0")}`;

@@ -200,13 +200,13 @@ describe("Hesokuri: money rules", () => {
 });
 
 describe("Hesokuri: fixed rules", () => {
-  it("the real contract waits exactly 72 hours and the demo exactly 2 minutes", async () => {
+  it("the real contract waits exactly 72 hours and the demo exactly 30 seconds", async () => {
     const a = await setup("Hesokuri");
     assert.equal(await a.heso.read.delay(), 72n * 3600n);
     const b = await setup("HesokuriDemo");
-    assert.equal(await b.heso.read.delay(), 120n);
+    assert.equal(await b.heso.read.delay(), 30n);
     assert.equal(await a.heso.read.claimDelay(), 7n * DAY);
-    assert.equal(await b.heso.read.claimDelay(), 120n);
+    assert.equal(await b.heso.read.claimDelay(), 30n);
   });
 
   it("has no admin, owner, pause, upgrade or setter in its ABI", async () => {

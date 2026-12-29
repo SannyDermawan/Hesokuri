@@ -1,6 +1,6 @@
-// Sets up the demo account "Leo" on HesokuriDemo (2-minute wait). TEST MONEY ONLY.
+// Sets up the demo account "Leo" on HesokuriDemo (30-second wait). TEST MONEY ONLY.
 // Leo's demo PIN, everyday password and 5 secret words are public on purpose: they only open test money.
-// Steps: keys -> account -> deposit $250,300 to savings -> ask to move $300 -> wait 2 min -> refresh.
+// Steps: keys -> account -> deposit $250,300 to savings -> ask to move $300 -> wait 30 s -> refresh.
 // Result: daily $300 (PIN and everyday password), savings $250,000 (secret words), one finished move.
 // The demo's five-word action leaves a "peek" of the savings for a one-time key. That key is
 // public in demo.json (test money only) so the site can decrypt the peek live without a relayer.
@@ -76,8 +76,8 @@ if (!demo.txs.move) {
 }
 const ch = await base.viem.getContractAt("HesokuriDemo", C);
 if (!demo.txs.refresh) {
-  console.log("waiting 125 s for the demo wait to pass");
-  await sleep(125_000);
+  console.log("waiting 35 s for the demo wait to pass");
+  await sleep(35_000);
   // The five-word holder's refresh: settles the finished move and leaves a savings peek.
   const peekKey = newPeekKey();
   const r = await act(t, "HesokuriDemo", phone, id, { to: phone.account.address, tag: sav.tag, peekKey });

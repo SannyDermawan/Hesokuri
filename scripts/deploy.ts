@@ -1,4 +1,4 @@
-// Deploys Hesokuri (72 h, 7 days for recovery by the paper alone) and HesokuriDemo (2 min for both) to BNB testnet against Zama's cUSDCMock.
+// Deploys Hesokuri (72 h, 7 days for recovery by the paper alone) and HesokuriDemo (30 s for both) to BNB testnet against Zama's cUSDCMock.
 import { connect, loadDeploy, saveDeploy, CUSDC } from "./testnet-lib.ts";
 
 const { viem, pc, deployer } = await connect();

@@ -4,7 +4,7 @@ import { createWalletClient, createPublicClient, http, parseEther, type Hex } fr
 import { mnemonicToAccount, privateKeyToAccount } from "viem/accounts";
 import { bscTestnet } from "viem/chains";
 
-// Real wallet flow on BNB testnet (HesokuriDemo, 2-minute wait). Run with TESTNET_E2E=1.
+// Real wallet flow on BNB testnet (HesokuriDemo, 30-second wait). Run with TESTNET_E2E=1.
 // The test funds the new phone and recovery keys with a little tBNB from the deployer key
 // in .env.local (read here, never printed). Every transaction is recorded in docs/evidence.
 test.skip(!process.env.TESTNET_E2E, "set TESTNET_E2E=1 to run on BNB testnet");
@@ -31,7 +31,7 @@ const pin = async (page: Page, code: string) => { await page.getByLabel("6-digit
 const password = async (page: Page, words: string) => { await page.getByRole("button", { name: "Use 5 words" }).click(); await page.getByLabel("5 words", { exact: true }).fill(words); await page.getByRole("button", { name: "Open" }).click(); };
 const refresh = async (page: Page, step: string) => { await page.getByRole("button", { name: "Refresh" }).click(); await done(page, step); };
 
-test("create, add money, send, two sets of words, move after 2 min, cancel, recover", async ({ page }) => {
+test("create, add money, send, two sets of words, move after 30 s, cancel, recover", async ({ page }) => {
   page.on("console", (m) => { if (m.type() === "error") console.log("browser:", m.text().slice(0, 200)); });
   await page.goto("/app");
   await page.getByRole("button", { name: "Create wallet" }).click();
@@ -105,16 +105,16 @@ test("create, add money, send, two sets of words, move after 2 min, cancel, reco
   await done(page, "add 2000");
   await expect(bal(page)).toHaveText("$7,000", { timeout: 120_000 });
   await sendOwn("300");
-  await page.waitForTimeout(130_000);
+  await page.waitForTimeout(40_000);
   // Every action writes a slot and at most four ready ones settle per action, oldest first.
-  for (let i = 1; i <= 3; i++) await refresh(page, `refresh ${i} after 2 min`);
+  for (let i = 1; i <= 3; i++) await refresh(page, `refresh ${i} after 30 s`);
   await expect(bal(page)).toHaveText("$6,700", { timeout: 120_000 });
 
-  // Send 500, then cancel; after 2 minutes nothing moves
+  // Send 500, then cancel; after 30 seconds nothing moves
   await sendOwn("500");
   await page.locator(".toast").getByRole("button", { name: "Cancel" }).click();
   await expect(page.locator(".toast")).toContainText("Canceled.", { timeout: 240_000 });
-  await page.waitForTimeout(130_000);
+  await page.waitForTimeout(40_000);
   for (let i = 1; i <= 3; i++) await refresh(page, `refresh ${i} after cancel`);
   await expect(bal(page)).toHaveText("$6,700", { timeout: 120_000 });
 
