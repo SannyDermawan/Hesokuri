@@ -1,0 +1,68 @@
+{
+ "contract": "Hesokuri (main, waits 72 hours) 0x2c25fB9C8Ae1F13c51EE977D0838fB0fB4ceB94b",
+ "wallet": "0x1df0d557Fc5cbdA600f385A5d88e637C9D3FFf92",
+ "how": "The real app components and the real client in Node with jsdom, not a browser, with the live site's gift route.",
+ "ask": {
+  "contract": "Hesokuri (main, waits 72 hours)",
+  "how": "The real app components and the real client in Node with jsdom, not a browser, with the live site's gift route.",
+  "steps": [
+   {
+    "at": "2026-12-26T11:02:08.153Z",
+    "what": "New wallet 0x1df0d557Fc5cbdA600f385A5d88e637C9D3FFf92 on the main contract opened with $300 from the gift"
+   },
+   {
+    "at": "2026-12-26T11:02:18.834Z",
+    "what": "The 5 secret words show $5,000 of savings"
+   },
+   {
+    "at": "2026-12-26T11:02:47.081Z",
+    "what": "Asked to move $5 from savings to the same address: 0x3f67e62ebefedf6397ab469d59fc5936a2eec54cabe673bd81f4adc4c0f227e6"
+   }
+  ],
+  "txs": [
+   {
+    "call": "createAccount",
+    "hash": "0x08d2b765233a1c919bcc3a8ec48cd0a021f07b8ad0288ca97e61e55abcd409dd",
+    "block": 150715344,
+    "gas": 697846
+   },
+   {
+    "call": "send tBNB",
+    "hash": "0x36398cf7b7df2a5550686e8d3dfa247362178b7650cb02f1d089af754961ed19",
+    "block": 150715344,
+    "gas": 21000
+   },
+   {
+    "call": "act",
+    "hash": "0x3f67e62ebefedf6397ab469d59fc5936a2eec54cabe673bd81f4adc4c0f227e6",
+    "block": 150715401,
+    "gas": 1193731
+   }
+  ]
+ },
+ "finish": {
+  "contract": "Hesokuri (main, waits 72 hours)",
+  "steps": [
+   {
+    "at": "2026-12-29T11:33:23.312Z",
+    "what": "Savings before finishing: 5000"
+   },
+   {
+    "at": "2026-12-29T11:33:51.548Z",
+    "what": "After 72 hours and 1 Refresh, savings: 4995"
+   },
+   {
+    "at": "2026-12-29T11:34:03.581Z",
+    "what": "Everyday money after: $305"
+   }
+  ],
+  "txs": [
+   {
+    "call": "act",
+    "hash": "0x5b7cc017ea17f966dae2966e68f398ec4c1f822582f1785e4edbe0b0aea8f3ae",
+    "block": 151294380,
+    "gas": 1620503
+   }
+  ]
+ }
+}

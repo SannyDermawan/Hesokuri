@@ -63,7 +63,7 @@ Every step is a transaction on BNB testnet that you can open. A and B are two te
 | A asks to move $5 out of savings | [0xdb83aff3…](https://testnet.bscscan.com/tx/0xdb83aff348c948257fe31807b87dab3050ac69a95423e6a714fc5313ac9c4ca4) |
 | A Refresh after the wait finishes the move | [0xb1d916af…](https://testnet.bscscan.com/tx/0xb1d916af36238c0bf3152f857c1a9889e41a5c28324e85b7fc6ac8721c0b423a) |
 
-I ran the app's code in Node, not in a browser. The last two rows are from a second run that day. The full 72-hour wait is running on the main contract now: a new wallet [asked to move $5 out of savings](https://testnet.bscscan.com/tx/0x3f67e62ebefedf6397ab469d59fc5936a2eec54cabe673bd81f4adc4c0f227e6) on 26 December 2026 at 11:02 UTC, and the move can finish from 29 December at 11:03 UTC. A Refresh that finishes requests has more logs. That happens to everyone, because every action leaves a request, usually for zero.
+I ran the app's code in Node, not in a browser. The last two rows are from a second run that day. The full 72-hour wait also ran on the main contract: a new wallet [asked to move $5 out of savings](https://testnet.bscscan.com/tx/0x3f67e62ebefedf6397ab469d59fc5936a2eec54cabe673bd81f4adc4c0f227e6) on 26 December 2026 at 11:02 UTC, and [a Refresh finished the move](https://testnet.bscscan.com/tx/0x5b7cc017ea17f966dae2966e68f398ec4c1f822582f1785e4edbe0b0aea8f3ae) on 29 December at 11:33 UTC. Savings went from $5,000 to $4,995 and everyday money from $300 to $305 ([both runs](docs/evidence/savings-72h.json)). A Refresh that finishes requests has more logs. That happens to everyone, because every action leaves a request, usually for zero.
 
 All 29 transactions of the first run are in [docs/evidence/recovery-v3.json](docs/evidence/recovery-v3.json).
 
@@ -239,7 +239,7 @@ Hesokuri protects money, not people. It cannot stop violence. Each limit below i
 
 ## Path to mainnet
 
-1. Try this version in more browsers and on real phones, and run a savings move with the full 72-hour wait on testnet.
+1. Try this version in more browsers and on real phones.
 2. Get an independent audit of `HesokuriCore` and of how the app handles keys.
 3. Run a private pilot on testnet with about 10 people whose wealth is public: founders, speakers, traders.
 4. Move to BNB Chain mainnet. Zama's [core contracts are already there](https://docs.zama.org/protocol/addresses/mainnet/core), but no private dollar: Zama's [list](https://docs.zama.org/protocol/addresses/mainnet/apps) has private USDT and USDC only on Ethereum (checked 26 December 2026). I plan to add one the way Zama does it there, with a wrapper that follows the ERC-7984 standard. You lock 100 USDT in a contract and get 100 private dollars, and you can swap them back at any time. It needs no money from me, because the locked USDT backs every private dollar.
